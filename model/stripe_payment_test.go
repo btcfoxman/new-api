@@ -16,7 +16,11 @@ import (
 
 func stripeFixture(t *testing.T, method string) (TopUp, StripePaymentEvidence) {
 	t.Helper()
-	require.NoError(t, DB.AutoMigrate(&TopUp{}, &SubscriptionOrder{}, &SubscriptionPlan{}, &UserSubscription{}))
+	for _, table := range []interface{}{&TopUp{}, &SubscriptionOrder{}, &SubscriptionPlan{}, &UserSubscription{}} {
+		if !DB.Migrator().HasTable(table) {
+			require.NoError(t, DB.AutoMigrate(table))
+		}
+	}
 	user := User{Username: fmt.Sprintf("payment_%d", time.Now().UnixNano()), Quota: 123, Status: 1}
 	require.NoError(t, DB.Create(&user).Error)
 	binding, err := NewStripeCheckoutBinding("cs_fixture", "usd", 5000, false)
