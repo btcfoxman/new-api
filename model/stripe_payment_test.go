@@ -21,7 +21,7 @@ func stripeFixture(t *testing.T, method string) (TopUp, StripePaymentEvidence) {
 			require.NoError(t, DB.AutoMigrate(table))
 		}
 	}
-	user := User{Username: fmt.Sprintf("payment_%d", time.Now().UnixNano()), Quota: 123, Status: 1}
+	user := User{Username: fmt.Sprintf("payment_%d", time.Now().UnixNano()), AffCode: common.GetRandomString(4), Quota: 123, Status: 1}
 	require.NoError(t, DB.Create(&user).Error)
 	binding, err := NewStripeCheckoutBinding("cs_fixture", "usd", 5000, false)
 	require.NoError(t, err)
@@ -32,7 +32,7 @@ func stripeFixture(t *testing.T, method string) (TopUp, StripePaymentEvidence) {
 		DB.Where("user_id = ?", user.Id).Delete(&TopUp{})
 		DB.Where("user_id = ?", user.Id).Delete(&SubscriptionOrder{})
 		DB.Where("user_id = ?", user.Id).Delete(&UserSubscription{})
-		DB.Delete(&user)
+		DB.Unscoped().Delete(&user)
 	})
 	return order, StripePaymentEvidence{SessionID: "cs_fixture", Currency: "usd", AmountTotal: 5000, Paid: true}
 }
