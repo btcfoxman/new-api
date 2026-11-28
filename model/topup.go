@@ -10,6 +10,7 @@ import (
 
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 type TopUp struct {
@@ -99,14 +100,21 @@ func CompleteExtPayTopUp(tradeNo string, externalOrderNo string, uid string, amo
 
 	err := DB.Transaction(func(tx *gorm.DB) error {
 		topUp := &TopUp{}
-		if err := tx.Set("gorm:query_option", "FOR UPDATE").Where(refCol+" = ?", tradeNo).First(topUp).Error; err != nil {
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where(refCol+" = ?", tradeNo).First(topUp).Error; err != nil {
 			return errors.New("充值订单不存在")
 		}
 
-		if uid != "" && strconv.Itoa(topUp.UserId) != uid {
+		if topUp.PaymentMethod != "extpay" {
+			return errors.New("payment provider mismatch")
+		}
+
+		if uid == "" || strconv.Itoa(topUp.UserId) != uid {
 			return errors.New("订单用户不匹配")
 		}
 
+		if !amount.GreaterThan(decimal.Zero) {
+			return errors.New("invalid payment amount")
+		}
 		if amount.GreaterThan(decimal.Zero) {
 			money := decimal.NewFromFloat(topUp.Money).Round(2)
 			if !money.Equal(amount.Round(2)) {
@@ -197,12 +205,13 @@ func UpdateExtPayQueryInfo(tradeNo string, lastQueryTime int64, queryRetryCount 
 	return DB.Model(&TopUp{}).Where("trade_no = ?", tradeNo).Updates(updates).Error
 }
 
-func Recharge(referenceId string, customerId string) (err error) {
+func Recharge(referenceId string, customerId string, proof StripePaymentEvidence) (err error) {
 	if referenceId == "" {
 		return errors.New("未提供支付单号")
 	}
 
 	var quota float64
+	var completed bool
 	topUp := &TopUp{}
 
 	refCol := "`trade_no`"
@@ -211,20 +220,33 @@ func Recharge(referenceId string, customerId string) (err error) {
 	}
 
 	err = DB.Transaction(func(tx *gorm.DB) error {
-		err := tx.Set("gorm:query_option", "FOR UPDATE").Where(refCol+" = ?", referenceId).First(topUp).Error
+		err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where(refCol+" = ?", referenceId).First(topUp).Error
 		if err != nil {
 			return errors.New("充值订单不存在")
 		}
 
+		if topUp.PaymentMethod != "stripe" {
+			return errors.New("payment provider mismatch")
+		}
+		if err := validateStripePayment(topUp.PaymentExtra, proof); err != nil {
+			return err
+		}
+		if topUp.Status == common.TopUpStatusSuccess {
+			return nil
+		}
 		if topUp.Status != common.TopUpStatusPending {
 			return errors.New("充值订单状态错误")
 		}
 
 		topUp.CompleteTime = common.GetTimestamp()
 		topUp.Status = common.TopUpStatusSuccess
-		err = tx.Save(topUp).Error
-		if err != nil {
-			return err
+		update := tx.Model(&TopUp{}).Where("id = ? AND status = ? AND payment_method = ?", topUp.Id, common.TopUpStatusPending, "stripe").
+			Updates(map[string]interface{}{"complete_time": topUp.CompleteTime, "status": topUp.Status})
+		if update.Error != nil {
+			return update.Error
+		}
+		if update.RowsAffected != 1 {
+			return errors.New("payment completion conflict")
 		}
 
 		quota = topUp.Money * common.QuotaPerUnit
@@ -232,6 +254,7 @@ func Recharge(referenceId string, customerId string) (err error) {
 		if err != nil {
 			return err
 		}
+		completed = true
 
 		return nil
 	})
@@ -241,7 +264,9 @@ func Recharge(referenceId string, customerId string) (err error) {
 		return errors.New("充值失败，请稍后重试")
 	}
 
-	RecordLog(topUp.UserId, LogTypeTopup, fmt.Sprintf("使用在线充值成功，充值金额: %v，支付金额：%d", logger.FormatQuota(int(quota)), topUp.Amount))
+	if completed {
+		RecordLog(topUp.UserId, LogTypeTopup, fmt.Sprintf("Stripe充值成功，充值额度: %v，订单: %s，支付金额（最小货币单位）: %d %s", logger.FormatQuota(int(quota)), referenceId, proof.AmountTotal, proof.Currency))
+	}
 
 	return nil
 }
@@ -462,9 +487,13 @@ func RechargeCreem(referenceId string, customerEmail string, customerName string
 	}
 
 	err = DB.Transaction(func(tx *gorm.DB) error {
-		err := tx.Set("gorm:query_option", "FOR UPDATE").Where(refCol+" = ?", referenceId).First(topUp).Error
+		err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where(refCol+" = ?", referenceId).First(topUp).Error
 		if err != nil {
 			return errors.New("充值订单不存在")
+		}
+
+		if topUp.PaymentMethod != "creem" {
+			return errors.New("payment provider mismatch")
 		}
 
 		if topUp.Status != common.TopUpStatusPending {
@@ -533,9 +562,13 @@ func RechargeWaffo(tradeNo string) (err error) {
 	}
 
 	err = DB.Transaction(func(tx *gorm.DB) error {
-		err := tx.Set("gorm:query_option", "FOR UPDATE").Where(refCol+" = ?", tradeNo).First(topUp).Error
+		err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where(refCol+" = ?", tradeNo).First(topUp).Error
 		if err != nil {
 			return errors.New("充值订单不存在")
+		}
+
+		if topUp.PaymentMethod != "waffo" {
+			return errors.New("payment provider mismatch")
 		}
 
 		if topUp.Status == common.TopUpStatusSuccess {

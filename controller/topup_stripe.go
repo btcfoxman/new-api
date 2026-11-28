@@ -66,6 +66,10 @@ func (*StripeAdaptor) RequestAmount(c *gin.Context, req *StripePayRequest) {
 }
 
 func (*StripeAdaptor) RequestPay(c *gin.Context, req *StripePayRequest) {
+	if !stripeWebhookConfigured() {
+		common.ApiErrorMsg(c, "Stripe payment is not configured")
+		return
+	}
 	if req.PaymentMethod != PaymentMethodStripe {
 		c.JSON(200, gin.H{"message": "error", "data": "不支持的支付渠道"})
 		return
@@ -96,21 +100,29 @@ func (*StripeAdaptor) RequestPay(c *gin.Context, req *StripePayRequest) {
 	reference := fmt.Sprintf("new-api-ref-%d-%d-%s", user.Id, time.Now().UnixMilli(), randstr.String(4))
 	referenceId := "ref_" + common.Sha1([]byte(reference))
 
-	payLink, err := genStripeLink(referenceId, user.StripeCustomer, user.Email, req.Amount, req.SuccessURL, req.CancelURL)
+	checkout, err := genStripeLink(referenceId, user.StripeCustomer, user.Email, req.Amount, req.SuccessURL, req.CancelURL)
 	if err != nil {
 		log.Println("获取Stripe Checkout支付链接失败", err)
 		c.JSON(200, gin.H{"message": "error", "data": "拉起支付失败"})
 		return
 	}
 
+	binding, err := model.NewStripeCheckoutBinding(checkout.ID, string(checkout.Currency), checkout.AmountTotal, setting.StripePromotionCodesEnabled)
+	if err != nil {
+		common.ApiError(c, err)
+		return
+	}
+
 	topUp := &model.TopUp{
-		UserId:        id,
-		Amount:        req.Amount,
-		Money:         chargedMoney,
-		TradeNo:       referenceId,
-		PaymentMethod: PaymentMethodStripe,
-		CreateTime:    time.Now().Unix(),
-		Status:        common.TopUpStatusPending,
+		UserId:          id,
+		Amount:          req.Amount,
+		Money:           chargedMoney,
+		TradeNo:         referenceId,
+		PaymentMethod:   PaymentMethodStripe,
+		PaymentExtra:    binding,
+		ExternalOrderNo: checkout.ID,
+		CreateTime:      time.Now().Unix(),
+		Status:          common.TopUpStatusPending,
 	}
 	err = topUp.Insert()
 	if err != nil {
@@ -120,7 +132,7 @@ func (*StripeAdaptor) RequestPay(c *gin.Context, req *StripePayRequest) {
 	c.JSON(200, gin.H{
 		"message": "success",
 		"data": gin.H{
-			"pay_link": payLink,
+			"pay_link": checkout.URL,
 		},
 	})
 }
@@ -145,115 +157,90 @@ func RequestStripePay(c *gin.Context) {
 	stripeAdaptor.RequestPay(c, &req)
 }
 
+func stripeWebhookConfigured() bool {
+	key := strings.TrimSpace(setting.StripeApiSecret)
+	return strings.TrimSpace(setting.StripeWebhookSecret) != "" &&
+		(strings.HasPrefix(key, "sk_") || strings.HasPrefix(key, "rk_"))
+}
+
 func StripeWebhook(c *gin.Context) {
-	payload, err := io.ReadAll(c.Request.Body)
-	if err != nil {
-		log.Printf("解析Stripe Webhook参数失败: %v\n", err)
+	// An empty HMAC key is public knowledge, not webhook authentication.
+	if !stripeWebhookConfigured() {
 		c.AbortWithStatus(http.StatusServiceUnavailable)
 		return
 	}
-
-	signature := c.GetHeader("Stripe-Signature")
-	endpointSecret := setting.StripeWebhookSecret
-	event, err := webhook.ConstructEventWithOptions(payload, signature, endpointSecret, webhook.ConstructEventOptions{
-		IgnoreAPIVersionMismatch: true,
-	})
-
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 1<<20)
+	payload, err := io.ReadAll(c.Request.Body)
 	if err != nil {
-		log.Printf("Stripe Webhook验签失败: %v\n", err)
 		c.AbortWithStatus(http.StatusBadRequest)
 		return
 	}
-
-	switch event.Type {
-	case stripe.EventTypeCheckoutSessionCompleted:
-		sessionCompleted(event)
-	case stripe.EventTypeCheckoutSessionExpired:
-		sessionExpired(event)
-	default:
-		log.Printf("不支持的Stripe Webhook事件类型: %s\n", event.Type)
+	event, err := webhook.ConstructEventWithOptions(payload, c.GetHeader("Stripe-Signature"), setting.StripeWebhookSecret, webhook.ConstructEventOptions{
+		IgnoreAPIVersionMismatch: true,
+	})
+	if err != nil {
+		c.AbortWithStatus(http.StatusBadRequest)
+		return
 	}
-
+	switch event.Type {
+	case stripe.EventTypeCheckoutSessionCompleted, stripe.EventTypeCheckoutSessionAsyncPaymentSucceeded:
+		err = sessionCompleted(event)
+	case stripe.EventTypeCheckoutSessionExpired:
+		err = sessionExpired(event)
+	default:
+		c.Status(http.StatusOK)
+		return
+	}
+	if err != nil {
+		log.Printf("Stripe webhook settlement rejected: %v", err)
+		c.AbortWithStatus(http.StatusBadRequest)
+		return
+	}
 	c.Status(http.StatusOK)
 }
 
-func sessionCompleted(event stripe.Event) {
-	customerId := event.GetObjectValue("customer")
-	referenceId := event.GetObjectValue("client_reference_id")
-	status := event.GetObjectValue("status")
-	if "complete" != status {
-		log.Println("错误的Stripe Checkout完成状态:", status, ",", referenceId)
-		return
+func sessionCompleted(event stripe.Event) error {
+	var checkout stripe.CheckoutSession
+	if event.Data == nil || common.Unmarshal(event.Data.Raw, &checkout) != nil ||
+		checkout.ClientReferenceID == "" || checkout.ID == "" || checkout.Status != stripe.CheckoutSessionStatusComplete {
+		return errors.New("invalid Stripe checkout completion")
 	}
-
-	// Try complete subscription order first
-	LockOrder(referenceId)
-	defer UnlockOrder(referenceId)
-	payload := map[string]any{
-		"customer":     customerId,
-		"amount_total": event.GetObjectValue("amount_total"),
-		"currency":     strings.ToUpper(event.GetObjectValue("currency")),
-		"event_type":   string(event.Type),
+	// Checkout completion alone does not prove payment for asynchronous methods.
+	if checkout.PaymentStatus != stripe.CheckoutSessionPaymentStatusPaid {
+		return errors.New("Stripe checkout is not paid")
 	}
-	if err := model.CompleteSubscriptionOrder(referenceId, common.GetJsonString(payload)); err == nil {
-		return
-	} else if err != nil && !errors.Is(err, model.ErrSubscriptionOrderNotFound) {
-		log.Println("complete subscription order failed:", err.Error(), referenceId)
-		return
+	reference := checkout.ClientReferenceID
+	customer := ""
+	if checkout.Customer != nil {
+		customer = checkout.Customer.ID
 	}
-
-	err := model.Recharge(referenceId, customerId)
-	if err != nil {
-		log.Println(err.Error(), referenceId)
-		return
+	proof := model.StripePaymentEvidence{SessionID: checkout.ID, Currency: string(checkout.Currency), AmountTotal: checkout.AmountTotal, Paid: true}
+	LockOrder(reference)
+	defer UnlockOrder(reference)
+	// The model validates provider and immutable checkout binding inside its transaction.
+	if err := model.CompleteStripeSubscriptionOrder(reference, string(event.Data.Raw), proof); err == nil {
+		return nil
+	} else if !errors.Is(err, model.ErrSubscriptionOrderNotFound) {
+		return err
 	}
-
-	total, _ := strconv.ParseFloat(event.GetObjectValue("amount_total"), 64)
-	currency := strings.ToUpper(event.GetObjectValue("currency"))
-	log.Printf("收到款项：%s, %.2f(%s)", referenceId, total/100, currency)
+	return model.Recharge(reference, customer, proof)
 }
 
-func sessionExpired(event stripe.Event) {
-	referenceId := event.GetObjectValue("client_reference_id")
-	status := event.GetObjectValue("status")
-	if "expired" != status {
-		log.Println("错误的Stripe Checkout过期状态:", status, ",", referenceId)
-		return
+func sessionExpired(event stripe.Event) error {
+	var checkout stripe.CheckoutSession
+	if event.Data == nil || common.Unmarshal(event.Data.Raw, &checkout) != nil ||
+		checkout.ClientReferenceID == "" || checkout.ID == "" || checkout.Status != stripe.CheckoutSessionStatusExpired {
+		return errors.New("invalid Stripe checkout expiration")
 	}
-
-	if len(referenceId) == 0 {
-		log.Println("未提供支付单号")
-		return
+	reference := checkout.ClientReferenceID
+	LockOrder(reference)
+	defer UnlockOrder(reference)
+	if err := model.ExpireStripeSubscriptionOrder(reference, checkout.ID); err == nil {
+		return nil
+	} else if !errors.Is(err, model.ErrSubscriptionOrderNotFound) {
+		return err
 	}
-
-	// Subscription order expiration
-	LockOrder(referenceId)
-	defer UnlockOrder(referenceId)
-	if err := model.ExpireSubscriptionOrder(referenceId); err == nil {
-		return
-	} else if err != nil && !errors.Is(err, model.ErrSubscriptionOrderNotFound) {
-		log.Println("过期订阅订单失败", referenceId, ", err:", err.Error())
-		return
-	}
-
-	topUp := model.GetTopUpByTradeNo(referenceId)
-	if topUp == nil {
-		log.Println("充值订单不存在", referenceId)
-		return
-	}
-
-	if topUp.Status != common.TopUpStatusPending {
-		log.Println("充值订单状态错误", referenceId)
-	}
-
-	topUp.Status = common.TopUpStatusExpired
-	err := topUp.Update()
-	if err != nil {
-		log.Println("过期充值订单失败", referenceId, ", err:", err.Error())
-		return
-	}
-
-	log.Println("充值订单已过期", referenceId)
+	return model.ExpireStripeTopUp(reference, checkout.ID)
 }
 
 // genStripeLink generates a Stripe Checkout session URL for payment.
@@ -268,9 +255,9 @@ func sessionExpired(event stripe.Event) {
 //   - cancelURL: custom URL to redirect when payment is canceled (empty for default)
 //
 // Returns the checkout session URL or an error if the session creation fails.
-func genStripeLink(referenceId string, customerId string, email string, amount int64, successURL string, cancelURL string) (string, error) {
+func genStripeLink(referenceId string, customerId string, email string, amount int64, successURL string, cancelURL string) (*stripe.CheckoutSession, error) {
 	if !strings.HasPrefix(setting.StripeApiSecret, "sk_") && !strings.HasPrefix(setting.StripeApiSecret, "rk_") {
-		return "", fmt.Errorf("无效的Stripe API密钥")
+		return nil, fmt.Errorf("无效的Stripe API密钥")
 	}
 
 	stripe.Key = setting.StripeApiSecret
@@ -309,10 +296,10 @@ func genStripeLink(referenceId string, customerId string, email string, amount i
 
 	result, err := session.New(params)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 
-	return result.URL, nil
+	return result, nil
 }
 
 func GetChargedAmount(count float64, user model.User) float64 {

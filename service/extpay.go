@@ -255,6 +255,9 @@ func QueryExtPayOrder(topUp *model.TopUp) (*ExtPayQueryOrderResponse, error) {
 }
 
 func VerifyExtPayNotify(payload *ExtPayNotifyPayload) error {
+	if !ExtPayAvailable() || strings.TrimSpace(extPayStringSetting("ExtPaySecret", setting.ExtPaySecret)) == "" {
+		return errors.New("ExtPay payment is not configured")
+	}
 	if payload.AppID != extPayStringSetting("ExtPayAppId", setting.ExtPayAppId) {
 		return fmt.Errorf("invalid appId")
 	}

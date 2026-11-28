@@ -12,6 +12,7 @@ import (
 	"github.com/QuantumNous/new-api/pkg/cachex"
 	"github.com/samber/hot"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 // Subscription duration units
@@ -455,7 +456,7 @@ func CreateUserSubscriptionFromPlanTx(tx *gorm.DB, userId int, plan *Subscriptio
 			return nil, errors.New("已达到该套餐购买上限")
 		}
 	}
-	nowUnix := GetDBTimestamp()
+	nowUnix := getDBTimestampTx(tx)
 	now := time.Unix(nowUnix, 0)
 	endUnix, err := calcPlanEndTime(now, plan)
 	if err != nil {
@@ -506,6 +507,10 @@ func CreateUserSubscriptionFromPlanTx(tx *gorm.DB, userId int, plan *Subscriptio
 
 // Complete a subscription order (idempotent). Creates a UserSubscription snapshot from the plan.
 func CompleteSubscriptionOrder(tradeNo string, providerPayload string) error {
+	return completeSubscriptionOrder(tradeNo, providerPayload, nil)
+}
+
+func completeSubscriptionOrder(tradeNo string, providerPayload string, validate func(*SubscriptionOrder) error) error {
 	if tradeNo == "" {
 		return errors.New("tradeNo is empty")
 	}
@@ -520,8 +525,15 @@ func CompleteSubscriptionOrder(tradeNo string, providerPayload string) error {
 	var upgradeGroup string
 	err := DB.Transaction(func(tx *gorm.DB) error {
 		var order SubscriptionOrder
-		if err := tx.Set("gorm:query_option", "FOR UPDATE").Where(refCol+" = ?", tradeNo).First(&order).Error; err != nil {
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where(refCol+" = ?", tradeNo).First(&order).Error; err != nil {
 			return ErrSubscriptionOrderNotFound
+		}
+		if validate != nil {
+			if err := validate(&order); err != nil {
+				return err
+			}
+		} else if order.PaymentMethod == "stripe" {
+			return errors.New("Stripe payment evidence required")
 		}
 		if order.Status == common.TopUpStatusSuccess {
 			return nil
@@ -529,7 +541,7 @@ func CompleteSubscriptionOrder(tradeNo string, providerPayload string) error {
 		if order.Status != common.TopUpStatusPending {
 			return ErrSubscriptionOrderStatusInvalid
 		}
-		plan, err := GetSubscriptionPlanById(order.PlanId)
+		plan, err := getSubscriptionPlanByIdTx(tx, order.PlanId)
 		if err != nil {
 			return err
 		}
@@ -606,6 +618,10 @@ func upsertSubscriptionTopUpTx(tx *gorm.DB, order *SubscriptionOrder) error {
 }
 
 func ExpireSubscriptionOrder(tradeNo string) error {
+	return expireSubscriptionOrder(tradeNo, nil)
+}
+
+func expireSubscriptionOrder(tradeNo string, validate func(*SubscriptionOrder) error) error {
 	if tradeNo == "" {
 		return errors.New("tradeNo is empty")
 	}
@@ -615,8 +631,15 @@ func ExpireSubscriptionOrder(tradeNo string) error {
 	}
 	return DB.Transaction(func(tx *gorm.DB) error {
 		var order SubscriptionOrder
-		if err := tx.Set("gorm:query_option", "FOR UPDATE").Where(refCol+" = ?", tradeNo).First(&order).Error; err != nil {
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where(refCol+" = ?", tradeNo).First(&order).Error; err != nil {
 			return ErrSubscriptionOrderNotFound
+		}
+		if validate != nil {
+			if err := validate(&order); err != nil {
+				return err
+			}
+		} else if order.PaymentMethod == "stripe" {
+			return errors.New("Stripe checkout binding required")
 		}
 		if order.Status != common.TopUpStatusPending {
 			return nil

@@ -1,8 +1,8 @@
-name: Build Image And Deploy Backend
+name: Production Docker
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "fix/payment-channel-isolation-20261129" ]
     paths-ignore:
       - "web/**"
       - "new-api-docs/**"
@@ -14,7 +14,7 @@ on:
         description: "Registry for this deployment"
         required: false
         type: choice
-        default: tcr
+        default: ghcr
         options:
           - tcr
           - ghcr
@@ -26,15 +26,31 @@ on:
         description: "How to transfer the image to the production host"
         required: false
         type: choice
-        default: registry
+        default: ssh_stream
         options:
           - registry
           - ssh_stream
+
+concurrency:
+  group: new-api-production
+  cancel-in-progress: false
 
 jobs:
   build_and_push:
     environment: Guangzhou
     runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: payment_fixture
+          POSTGRES_PASSWORD: payment_fixture_only
+          POSTGRES_DB: payment_fixture
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U payment_fixture"
+          --health-interval 5s --health-timeout 3s --health-retries 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -45,10 +61,11 @@ jobs:
           go-version-file: go.mod
           cache-dependency-path: go.sum
 
-      - name: Verify asynchronous task polling and billing
+      - name: Verify payment security, concurrent settlement and task billing
         env:
           CGO_ENABLED: '1'
-        run: go test ./service ./relay/channel/task/sora ./relay/channel/task/suno ./model
+          PAYMENT_TEST_POSTGRES_DSN: host=127.0.0.1 port=5432 user=payment_fixture password=payment_fixture_only dbname=payment_fixture sslmode=disable
+        run: go test -timeout 4m ./controller ./model ./service ./relay/channel/task/sora ./relay/channel/task/suno
 
       - name: Set image tags
         id: tags
@@ -56,7 +73,7 @@ jobs:
           SHA_TAG: ${{ inputs.existing_image_sha || github.sha }}
           EXISTING_IMAGE_SHA: ${{ inputs.existing_image_sha }}
           GH_OWNER: ${{ github.repository_owner }}
-          REGISTRY_TARGET_SECRET: ${{ inputs.registry_target || secrets.REGISTRY_TARGET }}
+          REGISTRY_TARGET_SECRET: ${{ inputs.registry_target || 'ghcr' }}
           ACR_REGISTRY: ${{ secrets.ACR_REGISTRY }}
           ACR_USERNAME: ${{ secrets.ACR_USERNAME }}
           ACR_PASSWORD: ${{ secrets.ACR_PASSWORD }}
@@ -199,8 +216,47 @@ jobs:
           context: .
           file: ./Dockerfile
           platforms: linux/amd64
-          push: true
+          push: false
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
           tags: ${{ steps.tags.outputs.all_tags }}
+
+      - name: Verify built application before publication
+        if: ${{ inputs.existing_image_sha == '' }}
+        shell: bash
+        env:
+          CANDIDATE_IMAGE: ${{ steps.tags.outputs.deploy_image }}
+        run: |
+          set -euo pipefail
+          container="newapi-payment-smoke-${GITHUB_RUN_ID}"
+          trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
+          docker run -d --name "$container" --network none \
+            -e SESSION_SECRET=isolated-fixture-only -e SQLITE_PATH=/tmp/payment-fixture.db \
+            "$CANDIDATE_IMAGE" >/dev/null
+          healthy=false
+          for attempt in $(seq 1 40); do
+            if docker exec "$container" wget -qO- http://127.0.0.1:3000/api/status | python3 -c 'import json,sys; assert json.load(sys.stdin).get("success") is True'; then
+              healthy=true
+              break
+            fi
+            sleep 2
+          done
+          test "$healthy" = true
+          response="$(docker exec "$container" wget -S -O /dev/null --post-data='{}' http://127.0.0.1:3000/api/stripe/webhook 2>&1 || true)"
+          printf '%s' "$response" | grep -q '503 Service Unavailable'
+          echo "Isolated application healthy; unconfigured Stripe webhook rejected; no upstream network"
+
+      - name: Publish verified images
+        if: ${{ inputs.existing_image_sha == '' }}
+        shell: bash
+        env:
+          VERIFIED_TAGS: ${{ steps.tags.outputs.all_tags }}
+        run: |
+          set -euo pipefail
+          while IFS= read -r tag; do
+            if [ -n "$tag" ]; then docker push "$tag"; fi
+          done <<< "$VERIFIED_TAGS"
 
       - name: Mirror existing GHCR image to TCR
         if: ${{ inputs.existing_image_sha != '' && steps.tags.outputs.target == 'tcr' }}
@@ -228,7 +284,7 @@ jobs:
         env:
           SHA_TAG: ${{ inputs.existing_image_sha || github.sha }}
           GH_OWNER: ${{ github.repository_owner }}
-          REGISTRY_TARGET_SECRET: ${{ inputs.registry_target || secrets.REGISTRY_TARGET }}
+          REGISTRY_TARGET_SECRET: ${{ inputs.registry_target || 'ghcr' }}
           ACR_REGISTRY: ${{ secrets.ACR_REGISTRY }}
           ACR_NAMESPACE: ${{ secrets.ACR_NAMESPACE }}
           ACR_REPOSITORY: ${{ secrets.ACR_REPOSITORY }}
@@ -289,7 +345,7 @@ jobs:
           echo "push_tcr=${{ steps.deploy_meta.outputs.push_tcr }}"
 
       - name: Log in to GHCR for image transfer
-        if: ${{ inputs.deploy_transport == 'ssh_stream' }}
+        if: ${{ inputs.deploy_transport != 'registry' }}
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
@@ -297,7 +353,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Prepare SSH key for image transfer
-        if: ${{ inputs.deploy_transport == 'ssh_stream' }}
+        if: ${{ inputs.deploy_transport != 'registry' }}
         shell: bash
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
@@ -309,7 +365,7 @@ jobs:
           ssh-keygen -y -f "$HOME/.ssh/newapi_image_transfer" >/dev/null
 
       - name: Transfer GHCR image in resumable chunks
-        if: ${{ inputs.deploy_transport == 'ssh_stream' }}
+        if: ${{ inputs.deploy_transport != 'registry' }}
         shell: bash
         env:
           DEPLOY_IMAGE: ${{ steps.deploy_meta.outputs.deploy_image }}
@@ -326,7 +382,7 @@ jobs:
           PUSH_TCR: ${{ steps.deploy_meta.outputs.push_tcr }}
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SKIP_PULL: ${{ inputs.deploy_transport == 'ssh_stream' && 'true' || 'false' }}
+          SKIP_PULL: ${{ inputs.deploy_transport != 'registry' && 'true' || 'false' }}
         with:
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
@@ -369,5 +425,26 @@ jobs:
             else
               docker compose pull new-api
             fi
+            previous_image="$(docker inspect --format '{{.Config.Image}}' new-api)"
             docker compose up -d --no-build --pull never new-api
+            healthy=false
+            for attempt in $(seq 1 30); do
+              if curl --fail --silent --max-time 5 http://127.0.0.1:3000/api/status | python3 -c 'import json,sys; assert json.load(sys.stdin).get("success") is True'; then
+                healthy=true
+                break
+              fi
+              sleep 2
+            done
+            if [ "$healthy" != true ]; then
+              previous_repo="${previous_image%:*}"
+              previous_path="${previous_repo#*/}"
+              export IMAGE_REGISTRY="${previous_repo%%/*}"
+              export IMAGE_NAMESPACE="${previous_path%/*}"
+              export IMAGE_REPOSITORY="${previous_path##*/}"
+              export IMAGE_TAG="${previous_image##*:}"
+              docker compose up -d --no-build --pull never new-api
+              echo "Health check failed; previous image restored" >&2
+              exit 1
+            fi
+            test "$(docker inspect --format '{{.Config.Image}}' new-api)" = "$DEPLOY_IMAGE"
             docker compose ps

@@ -371,6 +371,12 @@ func EpayNotify(c *gin.Context) {
 			log.Printf("易支付回调未找到订单: %v", verifyInfo)
 			return
 		}
+		if topUp.PaymentMethod != params["type"] || topUp.PaymentMethod == "extpay" ||
+			topUp.PaymentMethod == "stripe" || topUp.PaymentMethod == "creem" || topUp.PaymentMethod == "waffo" {
+			log.Println("Epay payment provider mismatch")
+			return
+		}
+
 		if topUp.Status == "pending" {
 			topUp.Status = "success"
 			err := topUp.Update()
