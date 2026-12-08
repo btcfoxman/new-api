@@ -1,36 +1,60 @@
 package relay
 
-import "strings"
+import (
+	"github.com/QuantumNous/new-api/common"
+	"strings"
+)
 
-// Inspect media fields only. Billing/usage/metadata declarations cannot create
-// a billable reference, and an empty list is not an input video.
-func taskHasVideoReferences(body map[string]any) bool {
-	for _, key := range []string{"video", "video_url", "video_urls", "videos", "reference_video", "reference_videos", "reference_video_urls"} {
-		switch v := body[key].(type) {
-		case string:
-			if strings.TrimSpace(v) != "" {
-				return true
+func hasReferenceURL(value any) bool {
+	switch v := value.(type) {
+	case string:
+		text := strings.TrimSpace(v)
+		if strings.HasPrefix(text, "[") || strings.HasPrefix(text, "{") {
+			var decoded any
+			if common.Unmarshal([]byte(text), &decoded) == nil {
+				return hasReferenceURL(decoded)
 			}
-		case []any:
-			if len(v) > 0 {
-				return true
-			}
-		case []string:
-			if len(v) > 0 {
-				return true
-			}
-		case map[string]any:
-			if url, _ := v["url"].(string); strings.TrimSpace(url) != "" {
+			return false
+		}
+		return strings.HasPrefix(text, "https://") || strings.HasPrefix(text, "http://")
+	case []any:
+		for _, item := range v {
+			if hasReferenceURL(item) {
 				return true
 			}
 		}
+	case []string:
+		for _, item := range v {
+			if hasReferenceURL(item) {
+				return true
+			}
+		}
+	case map[string]any:
+		return hasReferenceURL(v["url"]) || hasReferenceURL(v["video_url"])
+	}
+	return false
+}
+
+// Inspect reference-media fields only; declarations and empty lists are not media.
+func taskHasVideoReferences(body map[string]any) bool {
+	for _, key := range []string{"video", "video_url", "video_urls", "videos", "reference_video", "reference_videos", "reference_video_urls"} {
+		if hasReferenceURL(body[key]) {
+			return true
+		}
 	}
 	for _, key := range []string{"content", "contents", "media"} {
-		if items, ok := body[key].([]any); ok {
+		value := body[key]
+		if text, ok := value.(string); ok {
+			var decoded any
+			if common.Unmarshal([]byte(text), &decoded) == nil {
+				value = decoded
+			}
+		}
+		if items, ok := value.([]any); ok {
 			for _, item := range items {
 				if media, ok := item.(map[string]any); ok {
 					kind, _ := media["type"].(string)
-					if kind == "video" || kind == "video_url" || kind == "reference_video" {
+					if (kind == "video" || kind == "video_url" || kind == "reference_video") && hasReferenceURL(media) {
 						return true
 					}
 				}

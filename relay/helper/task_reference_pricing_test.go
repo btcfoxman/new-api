@@ -32,3 +32,18 @@ func TestReferencePricingAddsSecondsAtOneResolvedRate(t *testing.T) {
 		require.Error(t, decision.Error)
 	}
 }
+
+func TestReferencePricingLegacyDoubaoKeepsOutputOnly(t *testing.T) {
+	for _, name := range []string{"doubao-seedance-2-0-260128", "doubao-seedance-2-0-mini-260615-480p"} {
+		installTaskPricingRules(t, map[string]any{name: map[string]any{"default": map[string]any{
+			"billing_mode": "per_second", "base_price": 0.35,
+			"reference_video": map[string]any{"mode": "same_output", "default_seconds": 15, "max_seconds": 300},
+		}}})
+		info := taskPricingInfo(name, "default", 0.35, 1)
+		decision := ResolveTaskGroupPricing(info, TaskPricingInput{Duration: 4, HasInputVideo: true}, nil)
+		require.NoError(t, decision.Error)
+		require.Nil(t, decision.ReferenceVideo)
+		require.Equal(t, 0.35, decision.Price)
+		require.Equal(t, 4.0, decision.OtherRatios["seconds"])
+	}
+}

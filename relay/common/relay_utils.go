@@ -206,6 +206,17 @@ func validateMultipartTaskRequest(c *gin.Context, info *RelayInfo, action string
 		}
 	}
 
+	if values, present := formData["input_video_seconds"]; present {
+		if len(values) != 1 {
+			return req, fmt.Errorf("input_video_seconds must be one finite number")
+		}
+		seconds, err := strconv.ParseFloat(values[0], 64)
+		if err != nil || !dto.FiniteVideoSeconds(seconds, 3600) {
+			return req, fmt.Errorf("input_video_seconds must be a finite number between 0 and 3600")
+		}
+		req.InputVideoSeconds = &seconds
+	}
+
 	if images := formData["images"]; len(images) > 0 {
 		req.Images = images
 	}

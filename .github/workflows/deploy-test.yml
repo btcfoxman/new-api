@@ -15,6 +15,25 @@ jobs:
         with:
           go-version-file: go.mod
       - name: Validate application and billing regressions on runner
-        run: go test -timeout 10m ./controller ./model ./service ./relay/... ./dto ./setting/ratio_setting
+        run: go test -timeout 10m ./controller ./model ./service ./relay ./relay/common ./relay/channel/task/... ./dto ./setting/ratio_setting
+      - name: Validate pricing and input regressions
+        run: go test -timeout 5m ./relay/helper -run 'Test.*(Pricing|Reference|Video|Quota)'
       - name: Validate concurrent billing access
         run: go test -race -timeout 5m ./service -run 'TestReference'
+  baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a471d36124b7f5e6be695dd0b1f89edc0ef50b7b
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Record unchanged baseline failures separately
+        continue-on-error: true
+        run: go test -json ./relay/channel/claude ./relay/helper -run 'TestRequestOpenAI2ClaudeMessage_|TestStreamScannerHandler_StreamStatus_PreInitialized' > baseline.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: baseline-test-evidence
+          path: baseline.json

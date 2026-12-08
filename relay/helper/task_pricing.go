@@ -51,7 +51,7 @@ func ResolveTaskGroupPricing(info *relaycommon.RelayInfo, input TaskPricingInput
 		return decision
 	}
 	rule, ok := ratio_setting.GetTaskGroupPricingRule(info.OriginModelName, info.UsingGroup)
-	if !ok || rule.ReferenceVideo == nil {
+	if !ok || rule.ReferenceVideo == nil || strings.HasPrefix(strings.ToLower(info.OriginModelName), "doubao-seedance-") {
 		return decision
 	}
 	policy := rule.ReferenceVideo
