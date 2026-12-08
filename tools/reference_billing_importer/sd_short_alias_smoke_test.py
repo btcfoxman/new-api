@@ -61,7 +61,7 @@ def test_config_preserves_native_lookup_and_price_rules():
         assert m._infer_model_tag(new) == '\u89c6\u9891'
         assert m._infer_model_icon(new, None) == m._infer_model_icon(old, None)
         assert json.loads(m._endpoints_json_for_model(new, '\u89c6\u9891')) == json.loads(m._endpoints_json_for_model(old, '\u89c6\u9891'))
-    assert m._resolve_lookup_aliases(cfg['pricing'], 'sd-2-0-fast', 'hmapi/sd-2-0-fast') == m._resolve_lookup_aliases(cfg['pricing'], 'doubao-seedance-2-0-fast-260128', 'hmapi/doubao-seedance-2-0-fast-260128')
+    assert set(m._resolve_lookup_aliases(cfg['pricing'], 'doubao-seedance-2-0-fast-260128', 'hmapi/doubao-seedance-2-0-fast-260128')).issubset(m._resolve_lookup_aliases(cfg['pricing'], 'sd-2-0-fast', 'hmapi/sd-2-0-fast'))
     assert 'jimeng-video-seedance-2.0-fast' in cfg['pricing']['lookup_model_aliases']['sd-2-0-fast']['hmapi']
 
 

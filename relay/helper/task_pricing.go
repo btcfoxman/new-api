@@ -66,7 +66,9 @@ func ResolveTaskGroupPricing(info *relaycommon.RelayInfo, input TaskPricingInput
 	}
 	estimate := 0.0
 	if input.HasInputVideo {
-		estimate = policy.DefaultSeconds
+		// A missing caller estimate reserves the model input-video maximum,
+		// independently from output duration and any historical default.
+		estimate = policy.MaxSeconds
 		if input.InputVideoSeconds != nil {
 			estimate = *input.InputVideoSeconds
 		}

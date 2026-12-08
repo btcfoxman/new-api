@@ -35,10 +35,28 @@ def reference_enabled(name, vendor=""):
     return str(name).lower().startswith("sd-2-") or str(vendor).lower() == "alibaba"
 
 
-def reference_rule():
-    # An absent caller estimate reserves fifteen seconds. Final usage is trusted,
-    # independently measured, and capped. Explicit zero remains a valid estimate.
-    return {"mode": "same_output", "default_seconds": 15, "max_seconds": 3600}
+# Aggregate reference-video durations, never output duration or per-file limits.
+# Seedance/Wan/HappyWan follow the maintained provider reference_limits catalog.
+# Per-model configuration can override these when a routed provider expands limits.
+REFERENCE_TOTAL_SECONDS = (
+    ("sd-2-0", 15), ("sd-2-5", 30), ("happywan", 45),
+    ("wan-3.0", 15), ("happyhorse-1.0", 15), ("happyhorse-1.1", 15),
+)
+
+
+def reference_rule(name="sd-2-0", configured=None):
+    configured = configured or {}
+    maximum = configured.get("max_seconds")
+    if maximum is None:
+        maximum = next((seconds for prefix, seconds in REFERENCE_TOTAL_SECONDS
+                        if name == prefix or name.startswith(prefix + "-")), None)
+    if maximum is None:
+        raise ValueError(f"Reference-video total-duration limit is not configured for {name}")
+    maximum = Decimal(str(maximum))
+    if not maximum.is_finite() or not 0 < maximum <= 3600:
+        raise ValueError("Reference-video total-duration limit must be between 0 and 3600")
+    # Keep default_seconds equal to max_seconds for older compatible consumers.
+    return {"mode": "same_output", "default_seconds": float(maximum), "max_seconds": float(maximum)}
 
 
 def apply_config(config, vendor_for):
@@ -47,10 +65,14 @@ def apply_config(config, vendor_for):
     descriptions = config.setdefault("model_description_overrides", {})
     for model, target in TARGET_PRICES.items():
         price = reverse_price(target)
-        overrides.setdefault(model, {})["default"] = {
-            "billing_mode": "per_second", "base_price": price,
+        current = overrides.setdefault(model, {}).get("default") or {}
+        reference = current.get("reference_video")
+        overrides[model]["default"] = {
+            **current, "billing_mode": "per_second", "base_price": price,
             "dimensions": {"mode": "per_second", "price": price},
         }
+        if reference is not None:
+            overrides[model]["default"]["reference_video"] = reference
     names = set(overrides) | set(descriptions) | set(config.get("include_models", []))
     for name in names:
         enabled = reference_enabled(name, vendor_for(name))
@@ -59,9 +81,9 @@ def apply_config(config, vendor_for):
         for rule in (overrides.get(name) or {}).values():
             if not isinstance(rule, dict):
                 continue
-            rule.pop("reference_video", None)
+            existing = rule.pop("reference_video", None)
             if enabled and rule.get("billing_mode") == "per_second":
-                rule["reference_video"] = reference_rule()
+                rule["reference_video"] = reference_rule(name, existing)
         if enabled and isinstance(descriptions.get(name), str):
             if DESCRIPTION not in descriptions[name]:
                 descriptions[name] = descriptions[name].rstrip() + "；" + DESCRIPTION + "。"
@@ -86,7 +108,7 @@ def apply_plan_rules(after, before, models, vendor_for):
             continue
         for rule in (after.get(name) or {}).values():
             if isinstance(rule, dict) and rule.get("billing_mode") == "per_second":
-                rule["reference_video"] = reference_rule()
+                rule["reference_video"] = reference_rule(name, rule.get("reference_video"))
 
 
 def preserve_legacy_prices(after, before):

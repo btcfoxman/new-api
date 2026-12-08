@@ -24,7 +24,8 @@ func TestReferencePricingAddsSecondsAtOneResolvedRate(t *testing.T) {
 	}
 	info := taskPricingInfo("reference-fixture", "default", 0.2, 1)
 	decision := ResolveTaskGroupPricing(info, TaskPricingInput{Duration: 4, HasInputVideo: true}, nil)
-	require.Equal(t, 15.0, decision.ReferenceVideo.EstimatedInputSeconds)
+	require.Equal(t, 300.0, decision.ReferenceVideo.EstimatedInputSeconds)
+	require.Equal(t, 304.0, decision.OtherRatios["seconds"])
 	decision = ResolveTaskGroupPricing(info, TaskPricingInput{Duration: 4}, nil)
 	require.Zero(t, decision.ReferenceVideo.EstimatedInputSeconds)
 	for _, invalid := range []float64{-1, 301, math.NaN(), math.Inf(1)} {

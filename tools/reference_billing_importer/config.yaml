@@ -1,18 +1,18 @@
 model_description_overrides:
   sd-2-0-mini-480p: Seedance 2.0 Mini 原生480P视频生成，支持文生、图生和多模态参考，4～15秒；参考视频输出同价。
-  sd-2-5-4k: Seedance 2.5 视频生成，固定 4K，时长 4～30 秒。支持文本、图片、视频及音频参考。；参考视频输出同价。
-  sd-2-5-flash: Seedance 2.5 Flash 视频生成，固定 720P，时长 4～30 秒。支持文本、图片、视频及音频参考。；参考视频输出同价。
-  sd-2-5-flash-480p: Seedance 2.5 Flash 视频生成，固定 480P，时长 4～30 秒。支持文本、图片、视频及音频参考。；参考视频输出同价。
+  sd-2-5-4k: Seedance 2.5 视频生成，固定 4K，时长 4～30 秒。支持文本、图片、视频及音频参考；参考视频输出同价。
+  sd-2-5-flash: Seedance 2.5 Flash 视频生成，固定 720P，时长 4～30 秒。支持文本、图片、视频及音频参考；参考视频输出同价。
+  sd-2-5-flash-480p: Seedance 2.5 Flash 视频生成，固定 480P，时长 4～30 秒。支持文本、图片、视频及音频参考；参考视频输出同价。
   happywan-480p: HappyWan 视频生成，固定 480p，时长 4～45 秒。支持文生、首尾帧及多模态参考；最多 50 张图、10 段视频、10
-    段音频，共 70 份素材。支持 OpenAI 视频与 Ark 任务接口。；参考视频输出同价。
+    段音频，共 70 份素材。支持 OpenAI 视频与 Ark 任务接口；参考视频输出同价。
   happywan: HappyWan 视频生成，固定 720p，时长 4～45 秒。支持文生、首尾帧及多模态参考；最多 50 张图、10 段视频、10 段音频，共
-    70 份素材。支持 OpenAI 视频与 Ark 任务接口。；参考视频输出同价。
+    70 份素材。支持 OpenAI 视频与 Ark 任务接口；参考视频输出同价。
   happywan-1080p: HappyWan 视频生成，固定 1080p，时长 4～45 秒。支持文生、首尾帧及多模态参考；最多 50 张图、10 段视频、10
-    段音频，共 70 份素材。支持 OpenAI 视频与 Ark 任务接口。；参考视频输出同价。
-  happyhorse-1.1: HappyHorse 1.1 视频生成，固定 720P，时长 4～15 秒。支持文本及图片参考。；参考视频输出同价。
-  happyhorse-1.1-1080p: HappyHorse 1.1 视频生成，固定 1080P，时长 4～15 秒。支持文本及图片参考。；参考视频输出同价。
-  wan-3.0-prime: Wan 3.0 Prime 视频生成，固定 720P，时长 4～15 秒。支持文本、图片、视频及音频参考。；参考视频输出同价。
-  wan-3.0-prime-1080p: Wan 3.0 Prime 视频生成，固定 1080P，时长 4～15 秒。支持文本、图片、视频及音频参考。；参考视频输出同价。
+    段音频，共 70 份素材。支持 OpenAI 视频与 Ark 任务接口；参考视频输出同价。
+  happyhorse-1.1: HappyHorse 1.1 视频生成，固定 720P，时长 4～15 秒。支持文本及图片参考；参考视频输出同价。
+  happyhorse-1.1-1080p: HappyHorse 1.1 视频生成，固定 1080P，时长 4～15 秒。支持文本及图片参考；参考视频输出同价。
+  wan-3.0-prime: Wan 3.0 Prime 视频生成，固定 720P，时长 4～15 秒。支持文本、图片、视频及音频参考；参考视频输出同价。
+  wan-3.0-prime-1080p: Wan 3.0 Prime 视频生成，固定 1080P，时长 4～15 秒。支持文本、图片、视频及音频参考；参考视频输出同价。
   seedream-5.0-flash: Seedream 5.0 Flash 图片生成，支持文本和图片参考，分辨率可选 1.5K、2K。
   seedream-5.0-pro: Seedream 5.0 Pro 图片生成，支持文本和图片参考，分辨率可选 1.5K、2K。
   seedream-5.5: Seedream 5.5 图片生成，支持文本和图片参考，分辨率可选 1.5K、2K。
@@ -60,32 +60,32 @@ model_description_overrides:
   gpt-6.1-sol: GPT-6.1 Sol 是 OpenAI 面向复杂实际工作与智能体任务的高性能大语言模型，以更低成本提供接近 GPT-6 Astra
     的能力，适合编程、推理和多步骤工具调用。
   gpt-6-luna: GPT-6 Luna 是 OpenAI 面向聚焦任务与高并发工作流的高效率大语言模型，侧重响应速度和使用成本，适合批量内容处理与常规智能体任务。
-  sd-2-0-fast: Sd 2.0 fast 720p 独立计价模型，支持文生、图生、多帧参考、全能参考，default分组支持4~15秒。；参考视频输出同价。
-  sd-2-0-fast-480p: Sd 2.0 fast 480P 独立计价模型，支持文生、图生、多帧参考、全能参考，支持4~15秒，固定480P。；参考视频输出同价。
-  sd-2-0-mini: Sd 2.0 mini 720p 独立计价模型，支持文生、图生、多帧参考、全能参考，default分组支持4~15秒。；参考视频输出同价。
-  sd-2-0: Sd 2.0 720p 视频生成模型，支持文生、图生、多帧参考、全能参考，支持4~15秒，720p。；参考视频输出同价。
-  sd-2-0-480p: Seedance 2.0 480P 独立计价模型，支持文生、图生、多帧参考、全能参考，支持4~15秒，固定480P。；参考视频输出同价。
-  sd-2-0-1080p: Sd 2.0 1080P 独立计价模型，支持文生、图生、多帧参考、全能参考，支持4~15秒，固定1080P。；参考视频输出同价。
-  sd-2-0-4k: Sd 2.0 4K 独立计价模型，支持文生、图生、多帧参考、全能参考，支持4~15秒，固定4K。；参考视频输出同价。
+  sd-2-0-fast: Sd 2.0 fast 720p 独立计价模型，支持文生、图生、多帧参考、全能参考，default分组支持4~15秒；参考视频输出同价。
+  sd-2-0-fast-480p: Sd 2.0 fast 480P 独立计价模型，支持文生、图生、多帧参考、全能参考，支持4~15秒，固定480P；参考视频输出同价。
+  sd-2-0-mini: Sd 2.0 mini 720p 独立计价模型，支持文生、图生、多帧参考、全能参考，default分组支持4~15秒；参考视频输出同价。
+  sd-2-0: Sd 2.0 720p 视频生成模型，支持文生、图生、多帧参考、全能参考，支持4~15秒，720p；参考视频输出同价。
+  sd-2-0-480p: Seedance 2.0 480P 独立计价模型，支持文生、图生、多帧参考、全能参考，支持4~15秒，固定480P；参考视频输出同价。
+  sd-2-0-1080p: Sd 2.0 1080P 独立计价模型，支持文生、图生、多帧参考、全能参考，支持4~15秒，固定1080P；参考视频输出同价。
+  sd-2-0-4k: Sd 2.0 4K 独立计价模型，支持文生、图生、多帧参考、全能参考，支持4~15秒，固定4K；参考视频输出同价。
   sd-2-5: Sd 2.5 视频生成模型，支持文生、图生、多模态参考及纯音频输入；最多支持 30 张图片、10 个视频和 10 个音频，且总素材数不超过 50
-    个；参考视频、参考音频及纯音频时长均为 2～30 秒；支持生成 4～30 秒视频，固定 720P。；参考视频输出同价。
+    个；参考视频、参考音频及纯音频时长均为 2～30 秒；支持生成 4～30 秒视频，固定 720P；参考视频输出同价。
   sd-2-5-480p: Sd 2.5 480P 独立计价模型，支持文生、图生、多模态参考及纯音频输入；最多支持 30 张图片、10 个视频和 10 个音频，且总素材数不超过
-    50 个；参考视频、参考音频及纯音频时长均为 2～30 秒；支持生成 4～30 秒视频，固定 480P。；参考视频输出同价。
+    50 个；参考视频、参考音频及纯音频时长均为 2～30 秒；支持生成 4～30 秒视频，固定 480P；参考视频输出同价。
   sd-2-5-1080p: Sd 2.5 1080P 独立计价模型，支持文生、图生、多模态参考及纯音频输入；最多支持 30 张图片、10 个视频和 10 个音频，且总素材数不超过
-    50 个；参考视频、参考音频及纯音频时长均为 2～30 秒；支持生成 4～30 秒视频，固定 1080P。；参考视频输出同价。
-  wan-3.0: Wan 3.0 720p 是阿里巴巴推出的新一代 AI 视频生成模型，支持最长 30 秒的高清视听内容创作，支持10图5音频5视频。；参考视频输出同价。
-  wan-3.0-480p: Wan 3.0 480p 是阿里巴巴推出的新一代 AI 视频生成模型，支持最长 30 秒的高清视听内容创作，支持10图5音频5视频。；参考视频输出同价。
-  wan-3.0-1080p: Wan 3.0 1080p 是阿里巴巴推出的新一代 AI 视频生成模型，支持最长 30 秒的高清视听内容创作，支持10图5音频5视频。；参考视频输出同价。
+    50 个；参考视频、参考音频及纯音频时长均为 2～30 秒；支持生成 4～30 秒视频，固定 1080P；参考视频输出同价。
+  wan-3.0: Wan 3.0 720p 是阿里巴巴推出的新一代 AI 视频生成模型，支持最长 30 秒的高清视听内容创作，支持10图5音频5视频；参考视频输出同价。
+  wan-3.0-480p: Wan 3.0 480p 是阿里巴巴推出的新一代 AI 视频生成模型，支持最长 30 秒的高清视听内容创作，支持10图5音频5视频；参考视频输出同价。
+  wan-3.0-1080p: Wan 3.0 1080p 是阿里巴巴推出的新一代 AI 视频生成模型，支持最长 30 秒的高清视听内容创作，支持10图5音频5视频；参考视频输出同价。
   grok-imagine-1.0-video: Grok 超清视频模型，支持 720p。
   grok-imagine-video-1.5-preview: Grok 1.5 视频模型，支持 720p。
   happyhorse-1.0: HappyHorse 1.0 阿里视频生成聚合模型，通过 mode 区分文生视频、首帧图生视频、参考图生视频和视频编辑，官方支持
-    720P/1080P。default/stable仅支持720p。支持5~15秒。；参考视频输出同价。
+    720P/1080P。default/stable仅支持720p。支持5~15秒；参考视频输出同价。
   happyhorse-1.0-t2v: HappyHorse 1.0 文生视频模型，支持 prompt、duration、ratio、resolution、watermark、seed
-    等参数。官方支持 720P/1080P。default/stable仅支持720p。支持5~15秒。；参考视频输出同价。
-  happyhorse-1.0-i2v: HappyHorse 1.0 首帧图生视频模型，支持 first_frame 图像与文本提示词生成视频。官方支持 720P/1080P。default/stable仅支持720p。支持5~15秒。；参考视频输出同价。
+    等参数。官方支持 720P/1080P。default/stable仅支持720p。支持5~15秒；参考视频输出同价。
+  happyhorse-1.0-i2v: HappyHorse 1.0 首帧图生视频模型，支持 first_frame 图像与文本提示词生成视频。官方支持 720P/1080P。default/stable仅支持720p。支持5~15秒；参考视频输出同价。
   happyhorse-1.0-r2v: HappyHorse 1.0 参考生视频模型，支持 1~9 张 reference_image 与文本提示词生成视频。官方支持
-    720P/1080P。default/stable仅支持720p。支持5~15秒。；参考视频输出同价。
-  happyhorse-1.0-video-edit: HappyHorse 1.0 视频编辑模型，支持输入视频、参考图与指令式 prompt。官方支持 720P/1080P。default/stable仅支持720p。支持5~15秒。；参考视频输出同价。
+    720P/1080P。default/stable仅支持720p。支持5~15秒；参考视频输出同价。
+  happyhorse-1.0-video-edit: HappyHorse 1.0 视频编辑模型，支持输入视频、参考图与指令式 prompt。官方支持 720P/1080P。default/stable仅支持720p。支持5~15秒；参考视频输出同价。
   viduq3-turbo: Vidu Q3 Turbo 视频生成模型，支持文生视频、图生视频和首尾帧生视频，覆盖 540P/720P/1080P 分辨率。支持5~15秒。
   vidu-q4: Vidu Q4 视频生成模型，支持单图与多图参考，至少需要 1 张图片，最多支持 15 张参考图及 3 段 MP3 参考音频；每段音频 3～12
     秒、最大 50MB，暂不支持参考视频、纯文生及指定首尾帧；支持生成 3～16 秒视频，固定 720P。
@@ -192,7 +192,7 @@ pricing:
         ignore_other_ratios: true
         dimensions:
           mode: per_second
-          price: 3.72
+          price: 3.3
     sd-2-5-flash:
       default:
         billing_mode: per_second
@@ -200,7 +200,7 @@ pricing:
         ignore_other_ratios: true
         dimensions:
           mode: per_second
-          price: 0.72
+          price: 0.48
     sd-2-5-flash-480p:
       default:
         billing_mode: per_second
@@ -208,7 +208,7 @@ pricing:
         ignore_other_ratios: true
         dimensions:
           mode: per_second
-          price: 0.34
+          price: 0.24
     happywan-480p:
       default:
         billing_mode: per_second
@@ -216,7 +216,7 @@ pricing:
         ignore_other_ratios: true
         dimensions:
           mode: per_second
-          price: 0.23
+          price: 0.18
     happywan:
       default:
         billing_mode: per_second
@@ -224,7 +224,7 @@ pricing:
         ignore_other_ratios: true
         dimensions:
           mode: per_second
-          price: 0.47
+          price: 0.36
     happywan-1080p:
       default:
         billing_mode: per_second
@@ -232,7 +232,7 @@ pricing:
         ignore_other_ratios: true
         dimensions:
           mode: per_second
-          price: 0.84
+          price: 0.66
     happyhorse-1.1:
       default:
         billing_mode: per_second

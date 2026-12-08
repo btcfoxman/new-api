@@ -120,3 +120,14 @@ def test_maintained_public_config_and_imported_descriptions():
             assert policy.DESCRIPTION not in description
         elif policy.reference_enabled(name, vendor(name)):
             assert policy.DESCRIPTION in description
+
+
+def test_default_precharge_uses_total_reference_limit_not_output_duration():
+    for model, expected in [("sd-2-0-mini-480p", 15), ("sd-2-5-flash", 30),
+                            ("happywan-1080p", 45), ("wan-3.0-1080p", 15)]:
+        rule = policy.reference_rule(model)
+        assert rule["default_seconds"] == rule["max_seconds"] == expected
+    assert policy.reference_rule("sd-2-5", {"max_seconds": 60})["default_seconds"] == 60
+    import pytest
+    with pytest.raises(ValueError):
+        policy.reference_rule("new-unreviewed-alibaba-model")

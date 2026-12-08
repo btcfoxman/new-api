@@ -8,7 +8,8 @@ import (
 // ReferenceVideoRule is opt-in. The reference rate is always the resolved
 // output rate; it cannot be independently marked up or multiplied by duration.
 type ReferenceVideoRule struct {
-	Mode           string  `json:"mode"`
+	Mode string `json:"mode"`
+	// DefaultSeconds is retained for old rule JSON; missing estimates use MaxSeconds.
 	DefaultSeconds float64 `json:"default_seconds"`
 	MaxSeconds     float64 `json:"max_seconds"`
 }
