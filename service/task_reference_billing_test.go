@@ -62,3 +62,60 @@ func TestReferenceUsageNeverSettlesAnEstimateOrUnrelatedTask(t *testing.T) {
 	_, _, valid = verifiedTaskInputSeconds(task, result)
 	require.True(t, valid)
 }
+
+func TestReferenceUnderestimateDebitsOnlyVerifiedDifference(t *testing.T) {
+	truncate(t)
+	require.NoError(t, model.DB.AutoMigrate(&model.TaskVideoSettlement{}))
+	t.Cleanup(func() { model.DB.Exec("DELETE FROM task_video_settlements") })
+	seedUser(t, 802, 10000)
+	seedToken(t, 802, 802, "verified-extra", 10000)
+	seedChannel(t, 802)
+	task := makeTask(802, 802, 400, 802, "wallet", 0)
+	task.TaskID = "verified-extra"
+	task.PrivateData.UpstreamTaskID = "remote-extra"
+	task.PrivateData.BillingContext.ReferenceVideo = &dto.TaskReferenceBilling{OutputSeconds: 4, HasReference: true, MaxInputSeconds: 300, QuotaPerSecond: 100}
+	require.NoError(t, task.Insert())
+	task.Status = model.TaskStatusSuccess
+	seconds := 2.5
+	result := &relaycommon.TaskInfo{TaskID: "remote-extra", Status: model.TaskStatusSuccess,
+		BillingUsage: &dto.VideoBillingUsage{Version: 1, InputVideoSeconds: &seconds, InputVideoSecondsSource: "verified"}}
+	require.NoError(t, settleReferenceVideoUsage(context.Background(), task, result))
+	require.Equal(t, 9750, getUserQuota(t, 802))
+	require.Equal(t, 9750, getTokenRemainQuota(t, 802))
+	require.Equal(t, 650, task.Quota)
+	var saved model.Task
+	require.NoError(t, model.DB.First(&saved, task.ID).Error)
+	require.Equal(t, 2.5, *saved.PrivateData.VerifiedVideoUsage.InputVideoSeconds)
+	require.NoError(t, settleReferenceVideoUsage(context.Background(), task, result))
+	require.Equal(t, 9750, getUserQuota(t, 802))
+}
+
+func TestReferenceSettlementFailureRollsBackAllBalances(t *testing.T) {
+	truncate(t)
+	require.NoError(t, model.DB.AutoMigrate(&model.TaskVideoSettlement{}))
+	t.Cleanup(func() { model.DB.Exec("DELETE FROM task_video_settlements") })
+	seedUser(t, 803, 10000)
+	seedToken(t, 803, 803, "verified-subscription", 10000)
+	seedChannel(t, 803)
+	seedSubscription(t, 803, 803, 500, 400)
+	task := makeTask(803, 803, 400, 803, "subscription", 803)
+	task.TaskID = "verified-subscription"
+	task.PrivateData.UpstreamTaskID = "remote-subscription"
+	task.PrivateData.BillingContext.ReferenceVideo = &dto.TaskReferenceBilling{OutputSeconds: 4, HasReference: true, MaxInputSeconds: 300, QuotaPerSecond: 100}
+	require.NoError(t, task.Insert())
+	task.Status = model.TaskStatusSuccess
+	seconds := 2.5
+	result := &relaycommon.TaskInfo{TaskID: "remote-subscription", Status: model.TaskStatusSuccess,
+		BillingUsage: &dto.VideoBillingUsage{Version: 1, InputVideoSeconds: &seconds, InputVideoSecondsSource: "verified"}}
+	require.Error(t, settleReferenceVideoUsage(context.Background(), task, result))
+	require.Equal(t, 400, task.Quota)
+	require.Nil(t, task.PrivateData.VerifiedVideoUsage)
+	require.Equal(t, 10000, getUserQuota(t, 803))
+	require.Equal(t, 10000, getTokenRemainQuota(t, 803))
+	var count int64
+	require.NoError(t, model.DB.Model(&model.TaskVideoSettlement{}).Where("task_id = ?", task.ID).Count(&count).Error)
+	require.Zero(t, count)
+	var sub model.UserSubscription
+	require.NoError(t, model.DB.First(&sub, 803).Error)
+	require.Equal(t, int64(400), sub.AmountUsed)
+}

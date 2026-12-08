@@ -64,10 +64,16 @@ func settleReferenceVideoUsage(ctx context.Context, task *model.Task, result *re
 		return fmt.Errorf("invalid verified video quota")
 	}
 	preQuota := task.Quota
+	task.PrivateData.VerifiedVideoUsage = &dto.VideoBillingUsage{Version: 1, InputVideoSeconds: &seconds, InputVideoSecondsSource: source}
 	actual := int(amount)
 	won, err := model.SettleTaskVideoUsage(task, actual, seconds, source)
-	if err != nil || !won {
+	if err != nil {
+		task.Quota = preQuota // A rolled-back transaction must not alter the refund basis.
+		task.PrivateData.VerifiedVideoUsage = nil
 		return err
+	}
+	if !won {
+		return nil
 	}
 	delta := actual - preQuota
 	if delta != 0 {

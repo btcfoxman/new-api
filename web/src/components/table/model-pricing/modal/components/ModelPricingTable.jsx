@@ -325,6 +325,9 @@ const ModelPricingTable = ({
         ratio: groupRatioValue,
         billingMode,
         billingType: billingModeLabel(billingMode),
+        referenceVideo:
+          !(modelData?.model_name || '').startsWith('doubao-seedance-') &&
+          getGroupRule(group)?.reference_video?.mode === 'same_output',
         priceItems,
         matrixTable: renderMatrixTable(group, groupRatioValue),
         dimensionTable: renderDimensionTable(group, groupRatioValue),
@@ -365,9 +368,16 @@ const ModelPricingTable = ({
       render: (text, record) => {
         const color = billingModeColor(record?.billingMode);
         return (
-          <Tag color={color} size='small' shape='circle'>
-            {text || '-'}
-          </Tag>
+          <div>
+            <Tag color={color} size='small' shape='circle'>
+              {text || '-'}
+            </Tag>
+            {record.referenceVideo && (
+              <div className='mt-1 text-xs text-gray-500'>
+                {t('参考视频输出同价')}
+              </div>
+            )}
+          </div>
         );
       },
     });

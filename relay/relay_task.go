@@ -1062,6 +1062,13 @@ func buildDoubaoOfficialTaskResponseWithMode(originTask *model.Task, pure bool) 
 		}
 	}
 
+	if bc := originTask.PrivateData.BillingContext; bc != nil && bc.ReferenceVideo != nil {
+		officialStatus = mapTaskStatusToSimple(originTask.Status)
+		if originTask.Status != model.TaskStatusSuccess {
+			content = map[string]any{}
+		}
+	}
+
 	metadata := asMap(upstreamPayload["metadata"])
 	parameters := asMap(upstreamPayload["parameters"])
 	size := firstString(upstreamPayload["size"], metadata["size"], parameters["size"])
@@ -1181,6 +1188,9 @@ func buildDoubaoOfficialTaskResponseWithMode(originTask *model.Task, pure bool) 
 		}
 	}
 
+	if originTask.Status == model.TaskStatusSuccess && originTask.PrivateData.VerifiedVideoUsage != nil {
+		respPayload["billing_usage"] = originTask.PrivateData.VerifiedVideoUsage
+	}
 	respPayload["id"] = originTask.TaskID
 	respPayload["model"] = modelName
 	respPayload["status"] = officialStatus
@@ -1493,6 +1503,10 @@ func mapTaskStatusToSimple(status model.TaskStatus) string {
 }
 
 func TaskModel2Dto(task *model.Task) *dto.TaskDto {
+	data, resultURL := task.Data, task.GetResultURL()
+	if bc := task.PrivateData.BillingContext; bc != nil && bc.ReferenceVideo != nil && task.Status != model.TaskStatusSuccess {
+		data, resultURL = nil, ""
+	}
 	return &dto.TaskDto{
 		ID:         task.ID,
 		CreatedAt:  task.CreatedAt,
@@ -1507,13 +1521,13 @@ func TaskModel2Dto(task *model.Task) *dto.TaskDto {
 		Prompt:     task.Prompt,
 		Status:     string(task.Status),
 		FailReason: task.FailReason,
-		ResultURL:  task.GetResultURL(),
+		ResultURL:  resultURL,
 		SubmitTime: task.SubmitTime,
 		StartTime:  task.StartTime,
 		FinishTime: task.FinishTime,
 		Progress:   task.Progress,
 		Properties: task.Properties,
 		Username:   task.Username,
-		Data:       task.Data,
+		Data:       data,
 	}
 }

@@ -444,6 +444,9 @@ func (a *TaskAdaptor) ConvertToOpenAIVideo(originTask *model.Task) ([]byte, erro
 	}
 
 	openAIVideo := dto.NewOpenAIVideo()
+	if originTask.Status == model.TaskStatusSuccess {
+		openAIVideo.BillingUsage = originTask.PrivateData.VerifiedVideoUsage
+	}
 	openAIVideo.ID = originTask.TaskID
 	openAIVideo.TaskID = originTask.TaskID
 	openAIVideo.Status = originTask.Status.ToVideoStatus()

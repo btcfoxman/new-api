@@ -27,12 +27,13 @@ func FiniteVideoSeconds(value, maximum float64) bool {
 // TaskReferenceBilling freezes the selling rate and input policy at submission.
 // QuotaPerSecond includes the chosen group/discount exactly once.
 type TaskReferenceBilling struct {
-	OutputSeconds         float64 `json:"output_seconds"`
-	EstimatedInputSeconds float64 `json:"estimated_input_seconds"`
-	MaxInputSeconds       float64 `json:"max_input_seconds"`
-	QuotaPerSecond        float64 `json:"quota_per_second"`
-	HasReference          bool    `json:"has_reference"`
-	UsageWaitStartedAt    int64   `json:"usage_wait_started_at,omitempty"`
+	SettlementWaitStartedAt int64   `json:"settlement_wait_started_at,omitempty"`
+	OutputSeconds           float64 `json:"output_seconds"`
+	EstimatedInputSeconds   float64 `json:"estimated_input_seconds"`
+	MaxInputSeconds         float64 `json:"max_input_seconds"`
+	QuotaPerSecond          float64 `json:"quota_per_second"`
+	HasReference            bool    `json:"has_reference"`
+	UsageWaitStartedAt      int64   `json:"usage_wait_started_at,omitempty"`
 }
 
 // Only authenticated terminal provider responses may populate VideoBillingUsage.

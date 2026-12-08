@@ -890,10 +890,32 @@ func updateVideoSingleTask(ctx context.Context, adaptor TaskPollingAdaptor, ch *
 		task.Progress = taskResult.Progress
 	}
 
-	isDone := task.Status == model.TaskStatusSuccess || task.Status == model.TaskStatusFailure
+	referencePending := false
 	if shouldSettle && task.PrivateData.BillingContext != nil && task.PrivateData.BillingContext.ReferenceVideo != nil {
-		return settleReferenceVideoUsage(ctx, task, taskResult)
+		if err := settleReferenceVideoUsage(ctx, task, taskResult); err == nil {
+			return nil
+		} else {
+			logger.LogError(ctx, fmt.Sprintf("Reference settlement retry for task %s: %s", task.TaskID, err.Error()))
+		}
+		policy := task.PrivateData.BillingContext.ReferenceVideo
+		if policy.SettlementWaitStartedAt == 0 {
+			policy.SettlementWaitStartedAt = now
+		}
+		task.PrivateData.ResultURL = ""
+		shouldSettle = false
+		if now-policy.SettlementWaitStartedAt >= 300 {
+			task.Status, task.Progress, task.FinishTime = model.TaskStatusFailure, taskcommon.ProgressComplete, now
+			task.FailReason = "生成失败，积分已返还，请重试~"
+			shouldRefund = quota != 0
+		} else {
+			task.Status, task.Progress, task.FinishTime = model.TaskStatusInProgress, "99%", 0
+			referencePending = true
+		}
 	}
+	if bc := task.PrivateData.BillingContext; bc != nil && bc.ReferenceVideo != nil && bc.ReferenceVideo.UsageWaitStartedAt > 0 && task.Status == model.TaskStatusInProgress {
+		referencePending = true
+	}
+	isDone := task.Status == model.TaskStatusSuccess || task.Status == model.TaskStatusFailure
 	if isDone && snap.Status != task.Status {
 		won, err := task.UpdateWithStatus(snap.Status)
 		if err != nil {
@@ -905,7 +927,7 @@ func updateVideoSingleTask(ctx context.Context, adaptor TaskPollingAdaptor, ch *
 			shouldRefund = false
 			shouldSettle = false
 		}
-	} else if !snap.Equal(task.Snapshot()) {
+	} else if referencePending || !snap.Equal(task.Snapshot()) {
 		if _, err := task.UpdateWithStatus(snap.Status); err != nil {
 			logger.LogError(ctx, fmt.Sprintf("Failed to update task %s: %s", task.TaskID, err.Error()))
 		}

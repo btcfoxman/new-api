@@ -888,6 +888,19 @@ func (a *TaskAdaptor) ParseTaskResult(respBody []byte) (*relaycommon.TaskInfo, e
 func (a *TaskAdaptor) ConvertToOpenAIVideo(task *model.Task) ([]byte, error) {
 	data := task.Data
 	var err error
+	if bc := task.PrivateData.BillingContext; bc != nil && bc.ReferenceVideo != nil && task.Status != model.TaskStatusSuccess {
+		data, err = common.Marshal(map[string]any{"id": task.TaskID, "object": "video",
+			"model": task.Properties.OriginModelName, "status": task.Status.ToVideoStatus(), "progress": task.Progress})
+		if err != nil {
+			return nil, err
+		}
+	}
+	if task.Status == model.TaskStatusSuccess && task.PrivateData.VerifiedVideoUsage != nil {
+		data, err = sjson.SetBytes(data, "billing_usage", task.PrivateData.VerifiedVideoUsage)
+		if err != nil {
+			return nil, err
+		}
+	}
 	if data, err = sjson.SetBytes(data, "status", task.Status.ToVideoStatus()); err != nil {
 		return nil, err
 	}
