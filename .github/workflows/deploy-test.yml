@@ -37,7 +37,7 @@ jobs:
       - name: Validate deferred importer preserves live legacy prices
         run: |
           python -m pip install pytest==8.3.5 PyYAML==6.0.3
-          python -m pytest -q tools/reference_billing_importer/reference_video_policy_test.py
+          python -m pytest -q tools/reference_billing_importer/reference_video_policy_test.py tools/reference_billing_importer/sd_short_alias_smoke_test.py
       - name: Validate concurrent billing access
         run: go test -race -timeout 5m ./service ./model -run 'TestReference'
       - uses: oven-sh/setup-bun@v2

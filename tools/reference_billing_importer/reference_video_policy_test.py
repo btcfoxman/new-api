@@ -84,3 +84,39 @@ def test_long_prefix_wins_over_supplier_name_and_nonvideo_modes_do_not_enable():
     after = {"wan-image": {"default": {"billing_mode": "per_call", "base_price": 1}}}
     policy.apply_plan_rules(after, {}, list(after), lambda _: "Alibaba")
     assert "reference_video" not in after["wan-image"]["default"]
+
+
+def test_price_only_never_invents_an_unpublished_legacy_name():
+    cfg = policy.apply_config({"pricing": {}}, vendor)
+    raw = {"GroupRatio": "{}", "ModelPrice": "{}", "ModelPriceByGroup": "{}"}
+    after, report = price_only.build_changes(raw, cfg, [OLD])
+    assert after["ModelPrice"] == after["ModelPriceByGroup"] == {}
+    assert report[0]["preserved"]
+
+
+def test_alias_description_never_claims_reference_billing_for_legacy_names():
+    cfg = {"pricing": {}, "model_description_overrides": {SHORT: "视频模型；" + policy.DESCRIPTION + "。"}}
+    cfg = importer._apply_sd_short_name_config_policy(cfg)
+    cfg = policy.apply_config(cfg, vendor)
+    assert policy.DESCRIPTION in cfg["model_description_overrides"][SHORT]
+    assert policy.DESCRIPTION not in cfg["model_description_overrides"][OLD]
+
+
+def test_maintained_public_config_and_imported_descriptions():
+    source = Path(__file__).with_name("maintained-public-config.json")
+    if source.exists():
+        cfg = json.loads(source.read_text(encoding="utf8"))
+    else:
+        import yaml
+        full = yaml.safe_load(Path(__file__).with_name("config.yaml").read_text(encoding="utf8"))
+        cfg = {k: full[k] for k in ("pricing", "model_description_overrides", "include_models")}
+    for name, target in policy.TARGET_PRICES.items():
+        rule = cfg["pricing"]["model_price_by_group_overrides"][name]["default"]
+        assert rule["base_price"] == rule["dimensions"]["price"] == policy.reverse_price(target)
+    assert "sd-2-0-mini-480p" in cfg["include_models"]
+    effective = policy.apply_config(importer._apply_sd_short_name_config_policy(deepcopy(cfg)), vendor)
+    for name, description in effective["model_description_overrides"].items():
+        if policy.legacy_doubao(name):
+            assert policy.DESCRIPTION not in description
+        elif policy.reference_enabled(name, vendor(name)):
+            assert policy.DESCRIPTION in description

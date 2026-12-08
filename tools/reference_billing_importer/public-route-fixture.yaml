@@ -1,0 +1,2385 @@
+model_list:
+- model_name: agnes-2.0-flash
+  litellm_params:
+    model: agapi/agnes-2.0-flash
+- model_name: agnes-2.0-flash-agapi
+  litellm_params:
+    model: agapi/agnes-2.0-flash
+- model_name: agnes-image-2.1-flash
+  litellm_params:
+    model: agapi/agnes-image-2.1-flash
+- model_name: agnes-image-2.1-flash-agapi
+  litellm_params:
+    model: agapi/agnes-image-2.1-flash
+- model_name: agnes-video-v2.0
+  litellm_params:
+    model: agapi/agnes-video-v2.0
+- model_name: agnes-video-v2.0-agapi
+  litellm_params:
+    model: agapi/agnes-video-v2.0
+- model_name: gemini-3-flash-preview
+  litellm_params:
+    model: openai/gemini-3.0-flash
+- model_name: gemini-web-3.0-pro
+  litellm_params:
+    model: openai/gemini-3.0-pro
+- model_name: gemini-web-3.0-flash
+  litellm_params:
+    model: openai/gemini-3.0-flash
+- model_name: gemini-web-3.0-flash-thinking
+  litellm_params:
+    model: openai/gemini-3.0-flash-thinking
+- model_name: grok-3
+  litellm_params:
+    model: openai/grok-3
+- model_name: grok-3-mini
+  litellm_params:
+    model: openai/grok-3-mini
+- model_name: grok-3-thinking
+  litellm_params:
+    model: openai/grok-3-thinking
+- model_name: grok-4
+  litellm_params:
+    model: openai/grok-4
+- model_name: grok-4-thinking
+  litellm_params:
+    model: openai/grok-4-thinking
+- model_name: grok-4-heavy
+  litellm_params:
+    model: openai/grok-4-heavy
+- model_name: grok-4.1-mini
+  litellm_params:
+    model: openai/grok-4.1-mini
+- model_name: grok-4.1-fast
+  litellm_params:
+    model: openai/grok-4.1-fast
+- model_name: grok-4.1-expert
+  litellm_params:
+    model: openai/grok-4.1-expert
+- model_name: grok-4.1-thinking
+  litellm_params:
+    model: openai/grok-4.1-thinking
+- model_name: grok-4.20-beta
+  litellm_params:
+    model: openai/grok-4.20-beta
+- model_name: grok-imagine-1.0
+  litellm_params:
+    model: openai/grok-imagine-1.0
+- model_name: grok-imagine-1.0-fast
+  litellm_params:
+    model: openai/grok-imagine-1.0-fast
+- model_name: grok-imagine-1.0-edit
+  litellm_params:
+    model: openai/grok-imagine-1.0-edit
+- model_name: grok-imagine-1.0-video
+  litellm_params:
+    model: mkapi/grok-imagine-1.0-video-mkapi
+- model_name: grok-imagine-1.0-video-cyuapi
+  litellm_params:
+    model: cyuapi/grok-imagine-1.0-video-cyuapi
+- model_name: grok-imagine-1.0-video-mkapi
+  litellm_params:
+    model: mkapi/grok-imagine-1.0-video-mkapi
+- model_name: grok-imagine-1.0-video-grok2api
+  litellm_params:
+    model: openai/grok-imagine-1.0-video
+- model_name: grok-imagine-1.0-video-bdwapi
+  litellm_params:
+    model: bdwapi/grok-imagine-1.0-video
+- model_name: grok-imagine-1.0-video-yuapi
+  litellm_params:
+    model: yuapi/grok-imagine-1.0-video-yuapi
+- model_name: grok-imagine-video-1.5-preview
+  litellm_params:
+    model: mkapi/grok-imagine-video-1.5-preview-mkapi
+- model_name: grok-imagine-video-1.5-preview-cyuapi
+  litellm_params:
+    model: cyuapi/grok-imagine-video-1.5-preview-cyuapi
+- model_name: grok-imagine-video-1.5-preview-mkapi
+  litellm_params:
+    model: mkapi/grok-imagine-video-1.5-preview-mkapi
+- model_name: grok-imagine-video-1.5-preview-bdwapi
+  litellm_params:
+    model: bdwapi/grok-imagine-video-1.5-preview
+- model_name: grok-imagine-video-1.5-preview-yuapi
+  litellm_params:
+    model: yuapi/grok-imagine-video-1.5-preview-yuapi
+- model_name: gpt-6-sol
+  litellm_params:
+    model: openai/gpt-6-sol
+- model_name: gpt-6-astra
+  litellm_params:
+    model: openai/gpt-6-astra
+- model_name: gpt-6-luna
+  litellm_params:
+    model: openai/gpt-6-luna
+- model_name: gpt-5.6-luna
+  litellm_params:
+    model: openai/gpt-5.6-luna
+- model_name: gpt-5.6-luna-bjxapi
+  litellm_params:
+    model: openai/gpt-5.6-luna
+- model_name: gpt-5.6-luna-ywapi
+  litellm_params:
+    model: openai/gpt-5.6-luna
+- model_name: gpt-5.6-sol
+  litellm_params:
+    model: openai/gpt-5.6-sol
+- model_name: gpt-5.6-sol-bjxapi
+  litellm_params:
+    model: openai/gpt-5.6-sol
+- model_name: gpt-5.6-sol-ywapi
+  litellm_params:
+    model: openai/gpt-5.6-sol
+- model_name: gpt-5.6-terra
+  litellm_params:
+    model: openai/gpt-5.6-terra
+- model_name: gpt-5.6-terra-bjxapi
+  litellm_params:
+    model: openai/gpt-5.6-terra
+- model_name: gpt-5.6-terra-ywapi
+  litellm_params:
+    model: openai/gpt-5.6-terra
+- model_name: gpt-5.5
+  litellm_params:
+    model: openai/gpt-5.5
+- model_name: gpt-5.4
+  litellm_params:
+    model: openai/gpt-5.4
+- model_name: gpt-5.4-mini
+  litellm_params:
+    model: openai/gpt-5.4-mini
+- model_name: gpt-5.1-codex-mini
+  litellm_params:
+    model: openai/gpt-5.1-codex-mini
+- model_name: gpt-5.1-codex-max
+  litellm_params:
+    model: openai/gpt-5.1-codex-max
+- model_name: gpt-5.2
+  litellm_params:
+    model: openai/gpt-5.2
+- model_name: gpt-5.2-codex
+  litellm_params:
+    model: openai/gpt-5.2-codex
+- model_name: gpt-5.3-codex
+  litellm_params:
+    model: openai/gpt-5.3-codex
+- model_name: gpt-5.5-codex2api
+  litellm_params:
+    model: openai/gpt-5.5
+- model_name: gpt-5.4-codex2api
+  litellm_params:
+    model: openai/gpt-5.4
+- model_name: gpt-5.4-mini-codex2api
+  litellm_params:
+    model: openai/gpt-5.4-mini
+- model_name: gpt-5-codex2api
+  litellm_params:
+    model: openai/gpt-5
+- model_name: gpt-5-codex-codex2api
+  litellm_params:
+    model: openai/gpt-5-codex
+- model_name: gpt-5-codex-mini-codex2api
+  litellm_params:
+    model: openai/gpt-5-codex-mini
+- model_name: gpt-5.1-codex2api
+  litellm_params:
+    model: openai/gpt-5.1
+- model_name: gpt-5.1-codex-codex2api
+  litellm_params:
+    model: openai/gpt-5.1-codex
+- model_name: gpt-5.1-codex-mini-codex2api
+  litellm_params:
+    model: openai/gpt-5.1-codex-mini
+- model_name: gpt-5.1-codex-max-codex2api
+  litellm_params:
+    model: openai/gpt-5.1-codex-max
+- model_name: gpt-5.2-codex2api
+  litellm_params:
+    model: openai/gpt-5.2
+- model_name: gpt-5.2-codex-codex2api
+  litellm_params:
+    model: openai/gpt-5.2-codex
+- model_name: gpt-5.3-codex-codex2api
+  litellm_params:
+    model: openai/gpt-5.3-codex
+- model_name: gpt-6-sol-codex2api
+  litellm_params:
+    model: openai/gpt-6-sol
+- model_name: gpt-6-astra-codex2api
+  litellm_params:
+    model: openai/gpt-6-astra
+- model_name: gpt-6-luna-codex2api
+  litellm_params:
+    model: openai/gpt-6-luna
+- model_name: gpt-5.6-luna-codex2api
+  litellm_params:
+    model: openai/gpt-5.6-luna
+- model_name: gpt-5.6-sol-codex2api
+  litellm_params:
+    model: openai/gpt-5.6-sol
+- model_name: gpt-5.6-terra-codex2api
+  litellm_params:
+    model: openai/gpt-5.6-terra
+- model_name: gpt-5.6-luna-anyapi
+  litellm_params:
+    model: openai/gpt-5.6-luna
+- model_name: gpt-5.6-sol-anyapi
+  litellm_params:
+    model: openai/gpt-5.6-sol
+- model_name: gpt-5.6-terra-anyapi
+  litellm_params:
+    model: openai/gpt-5.6-terra
+- model_name: gpt-5.5-anyapi
+  litellm_params:
+    model: openai/gpt-5.5
+- model_name: gpt-5.4-anyapi
+  litellm_params:
+    model: openai/gpt-5.4
+- model_name: gpt-5.4-mini-anyapi
+  litellm_params:
+    model: openai/gpt-5.4-mini
+- model_name: gpt-5.1-codex-mini-anyapi
+  litellm_params:
+    model: openai/gpt-5.1-codex-mini
+- model_name: gpt-5.1-codex-max-anyapi
+  litellm_params:
+    model: openai/gpt-5.1-codex-max
+- model_name: gpt-5.2-anyapi
+  litellm_params:
+    model: openai/gpt-5.2
+- model_name: gpt-5.2-codex-anyapi
+  litellm_params:
+    model: openai/gpt-5.2-codex
+- model_name: gpt-5.3-codex-anyapi
+  litellm_params:
+    model: openai/gpt-5.3-codex
+- model_name: claude-fable-5
+  litellm_params:
+    model: openai/claude-fable-5
+- model_name: claude-fable-5-bjxapi
+  litellm_params:
+    model: openai/claude-fable-5
+- model_name: claude-fable-5-ywapi
+  litellm_params:
+    model: openai/claude-fable-5
+- model_name: claude-sonnet-5
+  litellm_params:
+    model: openai/claude-sonnet-5
+- model_name: claude-sonnet-5-bjxapi
+  litellm_params:
+    model: openai/claude-sonnet-5
+- model_name: claude-sonnet-5-ywapi
+  litellm_params:
+    model: openai/claude-sonnet-5
+- model_name: claude-opus-4-6
+  litellm_params:
+    model: openai/claude-opus-4-6
+- model_name: claude-opus-4-6-stable
+  litellm_params:
+    model: openai/claude-opus-4-6
+- model_name: claude-opus-4-6-official
+  litellm_params:
+    model: openai/claude-opus-4-6
+- model_name: claude-opus-4-6-bjxapi
+  litellm_params:
+    model: openai/claude-opus-4-6
+- model_name: claude-opus-4-6-ywapi
+  litellm_params:
+    model: openai/claude-opus-4-6
+- model_name: claude-opus-4-6-meapi
+  litellm_params:
+    model: openai/claude-opus-4-6
+- model_name: claude-opus-4-7
+  litellm_params:
+    model: openai/claude-opus-4-7
+- model_name: claude-opus-4-7-stable
+  litellm_params:
+    model: openai/claude-opus-4-7
+- model_name: claude-opus-4-7-official
+  litellm_params:
+    model: openai/claude-opus-4-7
+- model_name: claude-opus-4-7-bjxapi
+  litellm_params:
+    model: openai/claude-opus-4-7
+- model_name: claude-opus-4-7-ywapi
+  litellm_params:
+    model: openai/claude-opus-4-7
+- model_name: claude-opus-4-7-meapi
+  litellm_params:
+    model: openai/claude-opus-4-7
+- model_name: claude-opus-4-8
+  litellm_params:
+    model: openai/claude-opus-4-8
+- model_name: claude-opus-4-8-stable
+  litellm_params:
+    model: openai/claude-opus-4-8
+- model_name: claude-opus-4-8-official
+  litellm_params:
+    model: openai/claude-opus-4-8
+- model_name: claude-opus-4-8-bjxapi
+  litellm_params:
+    model: openai/claude-opus-4-8
+- model_name: claude-opus-4-8-ywapi
+  litellm_params:
+    model: openai/claude-opus-4-8
+- model_name: claude-opus-4-8-meapi
+  litellm_params:
+    model: openai/claude-opus-4-8
+- model_name: claude-sonnet-4-6
+  litellm_params:
+    model: openai/claude-sonnet-4-6
+- model_name: claude-sonnet-4-6-stable
+  litellm_params:
+    model: openai/claude-sonnet-4-6
+- model_name: claude-sonnet-4-6-official
+  litellm_params:
+    model: openai/claude-sonnet-4-6
+- model_name: claude-sonnet-4-6-bjxapi
+  litellm_params:
+    model: openai/claude-sonnet-4-6
+- model_name: claude-sonnet-4-6-ywapi
+  litellm_params:
+    model: openai/claude-sonnet-4-6
+- model_name: claude-sonnet-4-6-meapi
+  litellm_params:
+    model: openai/claude-sonnet-4-6
+- model_name: gpt-image-2
+  litellm_params:
+    model: imgapi/gpt-image-2
+- model_name: gpt-image-2-2k
+  litellm_params:
+    model: imgapi/gpt-image-2-2k
+- model_name: gpt-image-2-4k
+  litellm_params:
+    model: imgapi/gpt-image-2-4k
+- model_name: gpt-image-2.5-flare
+  litellm_params:
+    model: codex2api/gpt-image-2.5-flare
+- model_name: gpt-image-2.5-flare-2k
+  litellm_params:
+    model: codex2api/gpt-image-2.5-flare-2k
+- model_name: gpt-image-2.5-flare-4k
+  litellm_params:
+    model: codex2api/gpt-image-2.5-flare-4k
+- model_name: gpt-image-2.5-sunburst
+  litellm_params:
+    model: codex2api/gpt-image-2.5-sunburst
+- model_name: gpt-image-2.5-sunburst-2k
+  litellm_params:
+    model: codex2api/gpt-image-2.5-sunburst-2k
+- model_name: gpt-image-2.5-sunburst-4k
+  litellm_params:
+    model: codex2api/gpt-image-2.5-sunburst-4k
+- model_name: gpt-image-2-codex2api
+  litellm_params:
+    model: codex2api/gpt-image-2
+- model_name: gpt-image-2-2k-codex2api
+  litellm_params:
+    model: codex2api/gpt-image-2-2k
+- model_name: gpt-image-2-4k-codex2api
+  litellm_params:
+    model: codex2api/gpt-image-2-4k
+- model_name: gpt-image-2.5-flare-codex2api
+  litellm_params:
+    model: codex2api/gpt-image-2.5-flare
+- model_name: gpt-image-2.5-flare-2k-codex2api
+  litellm_params:
+    model: codex2api/gpt-image-2.5-flare-2k
+- model_name: gpt-image-2.5-flare-4k-codex2api
+  litellm_params:
+    model: codex2api/gpt-image-2.5-flare-4k
+- model_name: gpt-image-2.5-sunburst-codex2api
+  litellm_params:
+    model: codex2api/gpt-image-2.5-sunburst
+- model_name: gpt-image-2.5-sunburst-2k-codex2api
+  litellm_params:
+    model: codex2api/gpt-image-2.5-sunburst-2k
+- model_name: gpt-image-2.5-sunburst-4k-codex2api
+  litellm_params:
+    model: codex2api/gpt-image-2.5-sunburst-4k
+- model_name: gpt-image-2-bdwapi
+  litellm_params:
+    model: bdwapi/gpt-image-2
+- model_name: gpt-image-2-2k-bdwapi
+  litellm_params:
+    model: bdwapi/gpt-image-2-2k
+- model_name: gpt-image-2-4k-bdwapi
+  litellm_params:
+    model: bdwapi/gpt-image-2-4k
+- model_name: gpt-image-2-grapi
+  litellm_params:
+    model: grapi/gpt-image-2
+- model_name: gpt-image-2-2k-grapi
+  litellm_params:
+    model: grapi/gpt-image-2-2k
+- model_name: gpt-image-2-4k-grapi
+  litellm_params:
+    model: grapi/gpt-image-2-4k
+- model_name: gpt-image-2-fbapi
+  litellm_params:
+    model: fbapi/gpt-image-2
+- model_name: gpt-image-2-2k-fbapi
+  litellm_params:
+    model: fbapi/gpt-image-2-2k
+- model_name: gpt-image-2-4k-fbapi
+  litellm_params:
+    model: fbapi/gpt-image-2-4k
+- model_name: nano-banana-2-fbapi
+  litellm_params:
+    model: fbapi/nano-banana-2
+- model_name: nano-banana-2-2k-fbapi
+  litellm_params:
+    model: fbapi/nano-banana-2-2k
+- model_name: nano-banana-2-4k-fbapi
+  litellm_params:
+    model: fbapi/nano-banana-2-4k
+- model_name: nano-banana-pro-fbapi
+  litellm_params:
+    model: fbapi/nano-banana-pro
+- model_name: nano-banana-pro-2k-fbapi
+  litellm_params:
+    model: fbapi/nano-banana-pro-2k
+- model_name: nano-banana-pro-4k-fbapi
+  litellm_params:
+    model: fbapi/nano-banana-pro-4k
+- model_name: doubao-seedream-4-5-251128-fbapi
+  litellm_params:
+    model: fbapi/doubao-seedream-4-5-251128
+- model_name: doubao-seedream-5-0-260128-fbapi
+  litellm_params:
+    model: fbapi/doubao-seedream-5-0-260128
+- model_name: doubao-seedream-5-0-pro-260628-fbapi
+  litellm_params:
+    model: fbapi/doubao-seedream-5-0-pro-260628
+- model_name: muse-image
+  litellm_params:
+    model: imgapi/muse-image
+- model_name: gpt-image-2-imgapi
+  litellm_params:
+    model: imgapi/gpt-image-2
+- model_name: gpt-image-2-2k-imgapi
+  litellm_params:
+    model: imgapi/gpt-image-2-2k
+- model_name: gpt-image-2-4k-imgapi
+  litellm_params:
+    model: imgapi/gpt-image-2-4k
+- model_name: nano-banana-2-imgapi
+  litellm_params:
+    model: imgapi/nano-banana-2
+- model_name: nano-banana-2-2k-imgapi
+  litellm_params:
+    model: imgapi/nano-banana-2-2k
+- model_name: nano-banana-2-4k-imgapi
+  litellm_params:
+    model: imgapi/nano-banana-2-4k
+- model_name: nano-banana-pro-imgapi
+  litellm_params:
+    model: imgapi/nano-banana-pro
+- model_name: nano-banana-pro-2k-imgapi
+  litellm_params:
+    model: imgapi/nano-banana-pro-2k
+- model_name: nano-banana-pro-4k-imgapi
+  litellm_params:
+    model: imgapi/nano-banana-pro-4k
+- model_name: doubao-seedream-4-5-251128-imgapi
+  litellm_params:
+    model: imgapi/doubao-seedream-4-5-251128
+- model_name: doubao-seedream-5-0-260128-imgapi
+  litellm_params:
+    model: imgapi/doubao-seedream-5-0-260128
+- model_name: gemini-omni
+  litellm_params:
+    model: flow2api/gemini-omni
+- model_name: gemini-omni-bdwapi
+  litellm_params:
+    model: bdwapi/omni_flash
+- model_name: gemini-2.5-flash-image-landscape
+  litellm_params:
+    model: flow2api/gemini-2.5-flash-image-landscape
+- model_name: gemini-2.5-flash-image-portrait
+  litellm_params:
+    model: flow2api/gemini-2.5-flash-image-portrait
+- model_name: gemini-3.0-pro-image-landscape
+  litellm_params:
+    model: flow2api/gemini-3.0-pro-image-landscape
+- model_name: gemini-3.0-pro-image-portrait
+  litellm_params:
+    model: flow2api/gemini-3.0-pro-image-portrait
+- model_name: gemini-3.0-pro-image-square
+  litellm_params:
+    model: flow2api/gemini-3.0-pro-image-square
+- model_name: gemini-3.0-pro-image-four-three
+  litellm_params:
+    model: flow2api/gemini-3.0-pro-image-four-three
+- model_name: gemini-3.0-pro-image-three-four
+  litellm_params:
+    model: flow2api/gemini-3.0-pro-image-three-four
+- model_name: gemini-3.0-pro-image-landscape-2k
+  litellm_params:
+    model: flow2api/gemini-3.0-pro-image-landscape-2k
+- model_name: gemini-3.0-pro-image-portrait-2k
+  litellm_params:
+    model: flow2api/gemini-3.0-pro-image-portrait-2k
+- model_name: gemini-3.0-pro-image-square-2k
+  litellm_params:
+    model: flow2api/gemini-3.0-pro-image-square-2k
+- model_name: gemini-3.0-pro-image-four-three-2k
+  litellm_params:
+    model: flow2api/gemini-3.0-pro-image-four-three-2k
+- model_name: gemini-3.0-pro-image-three-four-2k
+  litellm_params:
+    model: flow2api/gemini-3.0-pro-image-three-four-2k
+- model_name: gemini-3.0-pro-image-landscape-4k
+  litellm_params:
+    model: flow2api/gemini-3.0-pro-image-landscape-4k
+- model_name: gemini-3.0-pro-image-portrait-4k
+  litellm_params:
+    model: flow2api/gemini-3.0-pro-image-portrait-4k
+- model_name: gemini-3.0-pro-image-square-4k
+  litellm_params:
+    model: flow2api/gemini-3.0-pro-image-square-4k
+- model_name: gemini-3.0-pro-image-four-three-4k
+  litellm_params:
+    model: flow2api/gemini-3.0-pro-image-four-three-4k
+- model_name: gemini-3.0-pro-image-three-four-4k
+  litellm_params:
+    model: flow2api/gemini-3.0-pro-image-three-four-4k
+- model_name: imagen-4.0-generate-preview-landscape
+  litellm_params:
+    model: flow2api/imagen-4.0-generate-preview-landscape
+- model_name: imagen-4.0-generate-preview-portrait
+  litellm_params:
+    model: flow2api/imagen-4.0-generate-preview-portrait
+- model_name: gemini-3.1-flash-image-landscape
+  litellm_params:
+    model: flow2api/gemini-3.1-flash-image-landscape
+- model_name: gemini-3.1-flash-image-portrait
+  litellm_params:
+    model: flow2api/gemini-3.1-flash-image-portrait
+- model_name: gemini-3.1-flash-image-square
+  litellm_params:
+    model: flow2api/gemini-3.1-flash-image-square
+- model_name: gemini-3.1-flash-image-four-three
+  litellm_params:
+    model: flow2api/gemini-3.1-flash-image-four-three
+- model_name: gemini-3.1-flash-image-three-four
+  litellm_params:
+    model: flow2api/gemini-3.1-flash-image-three-four
+- model_name: gemini-3.1-flash-image-landscape-2k
+  litellm_params:
+    model: flow2api/gemini-3.1-flash-image-landscape-2k
+- model_name: gemini-3.1-flash-image-portrait-2k
+  litellm_params:
+    model: flow2api/gemini-3.1-flash-image-portrait-2k
+- model_name: gemini-3.1-flash-image-square-2k
+  litellm_params:
+    model: flow2api/gemini-3.1-flash-image-square-2k
+- model_name: gemini-3.1-flash-image-four-three-2k
+  litellm_params:
+    model: flow2api/gemini-3.1-flash-image-four-three-2k
+- model_name: gemini-3.1-flash-image-three-four-2k
+  litellm_params:
+    model: flow2api/gemini-3.1-flash-image-three-four-2k
+- model_name: gemini-3.1-flash-image-landscape-4k
+  litellm_params:
+    model: flow2api/gemini-3.1-flash-image-landscape-4k
+- model_name: gemini-3.1-flash-image-portrait-4k
+  litellm_params:
+    model: flow2api/gemini-3.1-flash-image-portrait-4k
+- model_name: gemini-3.1-flash-image-square-4k
+  litellm_params:
+    model: flow2api/gemini-3.1-flash-image-square-4k
+- model_name: gemini-3.1-flash-image-four-three-4k
+  litellm_params:
+    model: flow2api/gemini-3.1-flash-image-four-three-4k
+- model_name: gemini-3.1-flash-image-three-four-4k
+  litellm_params:
+    model: flow2api/gemini-3.1-flash-image-three-four-4k
+- model_name: veo_3_1_t2v_fast_portrait
+  litellm_params:
+    model: flow2api/veo_3_1_t2v_fast_portrait
+- model_name: veo_3_1_t2v_fast_landscape
+  litellm_params:
+    model: flow2api/veo_3_1_t2v_fast_landscape
+- model_name: veo_2_1_fast_d_15_t2v_portrait
+  litellm_params:
+    model: flow2api/veo_2_1_fast_d_15_t2v_portrait
+- model_name: veo_2_1_fast_d_15_t2v_landscape
+  litellm_params:
+    model: flow2api/veo_2_1_fast_d_15_t2v_landscape
+- model_name: veo_2_0_t2v_portrait
+  litellm_params:
+    model: flow2api/veo_2_0_t2v_portrait
+- model_name: veo_2_0_t2v_landscape
+  litellm_params:
+    model: flow2api/veo_2_0_t2v_landscape
+- model_name: veo_3_1_t2v_fast_portrait_ultra
+  litellm_params:
+    model: flow2api/veo_3_1_t2v_fast_portrait_ultra
+- model_name: veo_3_1_t2v_fast_ultra
+  litellm_params:
+    model: flow2api/veo_3_1_t2v_fast_ultra
+- model_name: veo_3_1_t2v_fast_portrait_ultra_relaxed
+  litellm_params:
+    model: flow2api/veo_3_1_t2v_fast_portrait_ultra_relaxed
+- model_name: veo_3_1_t2v_fast_ultra_relaxed
+  litellm_params:
+    model: flow2api/veo_3_1_t2v_fast_ultra_relaxed
+- model_name: veo_3_1_t2v_portrait
+  litellm_params:
+    model: flow2api/veo_3_1_t2v_portrait
+- model_name: veo_3_1_t2v_landscape
+  litellm_params:
+    model: flow2api/veo_3_1_t2v_landscape
+- model_name: veo_3_1_i2v_s_fast_portrait_fl
+  litellm_params:
+    model: flow2api/veo_3_1_i2v_s_fast_portrait_fl
+- model_name: veo_3_1_i2v_s_fast_fl
+  litellm_params:
+    model: flow2api/veo_3_1_i2v_s_fast_fl
+- model_name: veo_2_1_fast_d_15_i2v_portrait
+  litellm_params:
+    model: flow2api/veo_2_1_fast_d_15_i2v_portrait
+- model_name: veo_2_1_fast_d_15_i2v_landscape
+  litellm_params:
+    model: flow2api/veo_2_1_fast_d_15_i2v_landscape
+- model_name: veo_2_0_i2v_portrait
+  litellm_params:
+    model: flow2api/veo_2_0_i2v_portrait
+- model_name: veo_2_0_i2v_landscape
+  litellm_params:
+    model: flow2api/veo_2_0_i2v_landscape
+- model_name: veo_3_1_i2v_s_fast_portrait_ultra_fl
+  litellm_params:
+    model: flow2api/veo_3_1_i2v_s_fast_portrait_ultra_fl
+- model_name: veo_3_1_i2v_s_fast_ultra_fl
+  litellm_params:
+    model: flow2api/veo_3_1_i2v_s_fast_ultra_fl
+- model_name: veo_3_1_i2v_s_fast_portrait_ultra_relaxed
+  litellm_params:
+    model: flow2api/veo_3_1_i2v_s_fast_portrait_ultra_relaxed
+- model_name: veo_3_1_i2v_s_fast_ultra_relaxed
+  litellm_params:
+    model: flow2api/veo_3_1_i2v_s_fast_ultra_relaxed
+- model_name: veo_3_1_i2v_s_portrait
+  litellm_params:
+    model: flow2api/veo_3_1_i2v_s_portrait
+- model_name: veo_3_1_i2v_s_landscape
+  litellm_params:
+    model: flow2api/veo_3_1_i2v_s_landscape
+- model_name: veo_3_1_r2v_fast_portrait
+  litellm_params:
+    model: flow2api/veo_3_1_r2v_fast_portrait
+- model_name: veo_3_1_r2v_fast
+  litellm_params:
+    model: flow2api/veo_3_1_r2v_fast
+- model_name: veo_3_1_r2v_fast_portrait_ultra
+  litellm_params:
+    model: flow2api/veo_3_1_r2v_fast_portrait_ultra
+- model_name: veo_3_1_r2v_fast_ultra
+  litellm_params:
+    model: flow2api/veo_3_1_r2v_fast_ultra
+- model_name: veo_3_1_r2v_fast_portrait_ultra_relaxed
+  litellm_params:
+    model: flow2api/veo_3_1_r2v_fast_portrait_ultra_relaxed
+- model_name: veo_3_1_r2v_fast_ultra_relaxed
+  litellm_params:
+    model: flow2api/veo_3_1_r2v_fast_ultra_relaxed
+- model_name: veo_3_1_t2v_fast_portrait_4k
+  litellm_params:
+    model: flow2api/veo_3_1_t2v_fast_portrait_4k
+- model_name: veo_3_1_t2v_fast_4k
+  litellm_params:
+    model: flow2api/veo_3_1_t2v_fast_4k
+- model_name: veo_3_1_t2v_fast_portrait_ultra_4k
+  litellm_params:
+    model: flow2api/veo_3_1_t2v_fast_portrait_ultra_4k
+- model_name: veo_3_1_t2v_fast_ultra_4k
+  litellm_params:
+    model: flow2api/veo_3_1_t2v_fast_ultra_4k
+- model_name: veo_3_1_t2v_fast_portrait_1080p
+  litellm_params:
+    model: flow2api/veo_3_1_t2v_fast_portrait_1080p
+- model_name: veo_3_1_t2v_fast_1080p
+  litellm_params:
+    model: flow2api/veo_3_1_t2v_fast_1080p
+- model_name: veo_3_1_t2v_fast_portrait_ultra_1080p
+  litellm_params:
+    model: flow2api/veo_3_1_t2v_fast_portrait_ultra_1080p
+- model_name: veo_3_1_t2v_fast_ultra_1080p
+  litellm_params:
+    model: flow2api/veo_3_1_t2v_fast_ultra_1080p
+- model_name: veo_3_1_i2v_s_fast_portrait_ultra_fl_4k
+  litellm_params:
+    model: flow2api/veo_3_1_i2v_s_fast_portrait_ultra_fl_4k
+- model_name: veo_3_1_i2v_s_fast_ultra_fl_4k
+  litellm_params:
+    model: flow2api/veo_3_1_i2v_s_fast_ultra_fl_4k
+- model_name: veo_3_1_i2v_s_fast_portrait_ultra_fl_1080p
+  litellm_params:
+    model: flow2api/veo_3_1_i2v_s_fast_portrait_ultra_fl_1080p
+- model_name: veo_3_1_i2v_s_fast_ultra_fl_1080p
+  litellm_params:
+    model: flow2api/veo_3_1_i2v_s_fast_ultra_fl_1080p
+- model_name: veo_3_1_r2v_fast_portrait_ultra_4k
+  litellm_params:
+    model: flow2api/veo_3_1_r2v_fast_portrait_ultra_4k
+- model_name: veo_3_1_r2v_fast_ultra_4k
+  litellm_params:
+    model: flow2api/veo_3_1_r2v_fast_ultra_4k
+- model_name: veo_3_1_r2v_fast_portrait_ultra_1080p
+  litellm_params:
+    model: flow2api/veo_3_1_r2v_fast_portrait_ultra_1080p
+- model_name: veo_3_1_r2v_fast_ultra_1080p
+  litellm_params:
+    model: flow2api/veo_3_1_r2v_fast_ultra_1080p
+- model_name: sora2-landscape-10s
+  litellm_params:
+    model: ywapi/sora2-landscape-10s
+- model_name: sora2-portrait-10s
+  litellm_params:
+    model: ywapi/sora2-portrait-10s
+- model_name: sora2-landscape-15s
+  litellm_params:
+    model: ywapi/sora2-landscape-15s
+- model_name: sora2-portrait-15s
+  litellm_params:
+    model: ywapi/sora2-portrait-15s
+- model_name: sora2-pro-landscape-25s
+  litellm_params:
+    model: ywapi/sora2-pro-landscape-25s
+- model_name: sora2-pro-portrait-25s
+  litellm_params:
+    model: ywapi/sora2-pro-portrait-25s
+- model_name: sora2-pro-portrait-hd-15s
+  litellm_params:
+    model: ywapi/sora2-pro-portrait-hd-15s
+- model_name: sora2-pro-landscape-hd-15s
+  litellm_params:
+    model: ywapi/sora2-pro-landscape-hd-15s
+- model_name: veo3
+  litellm_params:
+    model: ywapi/veo3
+- model_name: veo3-aiapi
+  litellm_params:
+    model: aiapi/veo3
+- model_name: veo3.1
+  litellm_params:
+    model: bdwapi/veo3.1
+- model_name: veo3.1-aiapi
+  litellm_params:
+    model: aiapi/veo3.1
+- model_name: veo3.1-bdwapi
+  litellm_params:
+    model: bdwapi/veo3.1
+- model_name: veo3-fast
+  litellm_params:
+    model: ywapi/veo3-fast
+- model_name: veo3-fast-aiapi
+  litellm_params:
+    model: aiapi/veo3-fast
+- model_name: veo3-fast-frames
+  litellm_params:
+    model: ywapi/veo3-fast-frames
+- model_name: veo3-fast-frames-aiapi
+  litellm_params:
+    model: aiapi/veo3-fast-frames
+- model_name: veo3-frames
+  litellm_params:
+    model: ywapi/veo3-frames
+- model_name: veo3-frames-aiapi
+  litellm_params:
+    model: aiapi/veo3-frames
+- model_name: veo3.1-fast
+  litellm_params:
+    model: bdwapi/veo3.1-fast
+- model_name: veo3.1-fast-aiapi
+  litellm_params:
+    model: aiapi/veo3.1-fast
+- model_name: veo3.1-fast-bdwapi
+  litellm_params:
+    model: bdwapi/veo3.1-fast
+- model_name: veo3-pro
+  litellm_params:
+    model: ywapi/veo3-pro
+- model_name: veo3-pro-aiapi
+  litellm_params:
+    model: aiapi/veo3-pro
+- model_name: veo3-pro-frames
+  litellm_params:
+    model: ywapi/veo3-pro-frames
+- model_name: veo3-pro-frames-aiapi
+  litellm_params:
+    model: aiapi/veo3-pro-frames
+- model_name: veo3.1-pro
+  litellm_params:
+    model: bdwapi/veo3.1-pro
+- model_name: veo3.1-pro-aiapi
+  litellm_params:
+    model: aiapi/veo3.1-pro
+- model_name: veo3.1-pro-bdwapi
+  litellm_params:
+    model: bdwapi/veo3.1-pro
+- model_name: veo3.1-components
+  litellm_params:
+    model: bdwapi/veo3.1-components
+- model_name: veo3.1-components-aiapi
+  litellm_params:
+    model: aiapi/veo3.1-components
+- model_name: veo3.1-components-bdwapi
+  litellm_params:
+    model: bdwapi/veo3.1-components
+- model_name: veo3.1-4k
+  litellm_params:
+    model: bdwapi/veo3.1-4k
+- model_name: veo3.1-4k-aiapi
+  litellm_params:
+    model: aiapi/veo3.1-4k
+- model_name: veo3.1-4k-bdwapi
+  litellm_params:
+    model: bdwapi/veo3.1-4k
+- model_name: veo3.1-pro-4k
+  litellm_params:
+    model: bdwapi/veo3.1-pro-4k
+- model_name: veo3.1-pro-4k-aiapi
+  litellm_params:
+    model: aiapi/veo3.1-pro-4k
+- model_name: veo3.1-pro-4k-bdwapi
+  litellm_params:
+    model: bdwapi/veo3.1-pro-4k
+- model_name: nano-banana
+  litellm_params:
+    model: bdwapi/nano-banana
+- model_name: nano-banana-pro
+  litellm_params:
+    model: imgapi/nano-banana-pro
+- model_name: nano-banana-2
+  litellm_params:
+    model: imgapi/nano-banana-2
+- model_name: nano-banana-pro-2k
+  litellm_params:
+    model: imgapi/nano-banana-pro-2k
+- model_name: nano-banana-pro-4k
+  litellm_params:
+    model: imgapi/nano-banana-pro-4k
+- model_name: nano-banana-2-2k
+  litellm_params:
+    model: imgapi/nano-banana-2-2k
+- model_name: nano-banana-2-4k
+  litellm_params:
+    model: imgapi/nano-banana-2-4k
+- model_name: gemini-3.1-flash-image-preview
+  litellm_params:
+    model: bdwapi/nano-banana-2
+- model_name: gemini-3-pro-image-preview
+  litellm_params:
+    model: bdwapi/nano-banana-pro
+- model_name: nano-banana-bdwapi
+  litellm_params:
+    model: bdwapi/nano-banana
+- model_name: nano-banana-pro-bdwapi
+  litellm_params:
+    model: bdwapi/nano-banana-pro
+- model_name: nano-banana-2-bdwapi
+  litellm_params:
+    model: bdwapi/nano-banana-2
+- model_name: nano-banana-pro-2k-bdwapi
+  litellm_params:
+    model: bdwapi/nano-banana-pro-2k
+- model_name: nano-banana-pro-4k-bdwapi
+  litellm_params:
+    model: bdwapi/nano-banana-pro-4k
+- model_name: nano-banana-2-2k-bdwapi
+  litellm_params:
+    model: bdwapi/nano-banana-2-2k
+- model_name: nano-banana-2-4k-bdwapi
+  litellm_params:
+    model: bdwapi/nano-banana-2-4k
+- model_name: nano-banana-flow2api
+  litellm_params:
+    model: flow2api/nano-banana
+- model_name: nano-banana-pro-flow2api
+  litellm_params:
+    model: flow2api/nano-banana-pro
+- model_name: nano-banana-2-flow2api
+  litellm_params:
+    model: flow2api/nano-banana-2
+- model_name: nano-banana-pro-2k-flow2api
+  litellm_params:
+    model: flow2api/nano-banana-pro-2k
+- model_name: nano-banana-pro-4k-flow2api
+  litellm_params:
+    model: flow2api/nano-banana-pro-4k
+- model_name: nano-banana-2-2k-flow2api
+  litellm_params:
+    model: flow2api/nano-banana-2-2k
+- model_name: nano-banana-2-4k-flow2api
+  litellm_params:
+    model: flow2api/nano-banana-2-4k
+- model_name: nano-banana-grapi
+  litellm_params:
+    model: grapi/nano-banana
+- model_name: nano-banana-pro-grapi
+  litellm_params:
+    model: grapi/nano-banana-pro
+- model_name: nano-banana-2-grapi
+  litellm_params:
+    model: grapi/nano-banana-2
+- model_name: nano-banana-pro-2k-grapi
+  litellm_params:
+    model: grapi/nano-banana-pro-2k
+- model_name: nano-banana-pro-4k-grapi
+  litellm_params:
+    model: grapi/nano-banana-pro-4k
+- model_name: nano-banana-2-2k-grapi
+  litellm_params:
+    model: grapi/nano-banana-2-2k
+- model_name: nano-banana-2-4k-grapi
+  litellm_params:
+    model: grapi/nano-banana-2-4k
+- model_name: nano-banana-aiapi
+  litellm_params:
+    model: aiapi/nano-banana
+- model_name: nano-banana-pro-aiapi
+  litellm_params:
+    model: aiapi/nano-banana-pro
+- model_name: nano-banana-2-aiapi
+  litellm_params:
+    model: aiapi/nano-banana-2
+- model_name: nano-banana-pro-2k-aiapi
+  litellm_params:
+    model: aiapi/nano-banana-pro-2k
+- model_name: nano-banana-pro-4k-aiapi
+  litellm_params:
+    model: aiapi/nano-banana-pro-4k
+- model_name: nano-banana-2-2k-aiapi
+  litellm_params:
+    model: aiapi/nano-banana-2-2k
+- model_name: nano-banana-2-4k-aiapi
+  litellm_params:
+    model: aiapi/nano-banana-2-4k
+- model_name: nano-banana-ywapi
+  litellm_params:
+    model: ywapi/nano-banana
+- model_name: nano-banana-pro-ywapi
+  litellm_params:
+    model: ywapi/nano-banana-pro
+- model_name: nano-banana-2-ywapi
+  litellm_params:
+    model: ywapi/nano-banana-2
+- model_name: nano-banana-pro-2k-ywapi
+  litellm_params:
+    model: ywapi/nano-banana-pro-2k
+- model_name: nano-banana-pro-4k-ywapi
+  litellm_params:
+    model: ywapi/nano-banana-pro-4k
+- model_name: nano-banana-2-2k-ywapi
+  litellm_params:
+    model: ywapi/nano-banana-2-2k
+- model_name: nano-banana-2-4k-ywapi
+  litellm_params:
+    model: ywapi/nano-banana-2-4k
+- model_name: doubao-seedream-4-5-251128
+  litellm_params:
+    model: fbapi/doubao-seedream-4-5-251128
+- model_name: doubao-seedream-5-0-260128
+  litellm_params:
+    model: fbapi/doubao-seedream-5-0-260128
+- model_name: doubao-seedream-5-0-pro-260628
+  litellm_params:
+    model: sdlapi/seedream-5.0-pro
+- model_name: sora2-landscape-10s-ywapi
+  litellm_params:
+    model: ywapi/sora2-landscape-10s
+- model_name: sora2-portrait-10s-ywapi
+  litellm_params:
+    model: ywapi/sora2-portrait-10s
+- model_name: sora2-landscape-15s-ywapi
+  litellm_params:
+    model: ywapi/sora2-landscape-15s
+- model_name: sora2-portrait-15s-ywapi
+  litellm_params:
+    model: ywapi/sora2-portrait-15s
+- model_name: sora2-pro-landscape-25s-ywapi
+  litellm_params:
+    model: ywapi/sora2-pro-landscape-25s
+- model_name: sora2-pro-portrait-25s-ywapi
+  litellm_params:
+    model: ywapi/sora2-pro-portrait-25s
+- model_name: sora2-pro-portrait-hd-15s-ywapi
+  litellm_params:
+    model: ywapi/sora2-pro-portrait-hd-15s
+- model_name: sora2-pro-landscape-hd-15s-ywapi
+  litellm_params:
+    model: ywapi/sora2-pro-landscape-hd-15s
+- model_name: veo3-ywapi
+  litellm_params:
+    model: ywapi/veo3
+- model_name: veo3-fast-ywapi
+  litellm_params:
+    model: ywapi/veo3-fast
+- model_name: veo3-pro-ywapi
+  litellm_params:
+    model: ywapi/veo3-pro
+- model_name: veo3-pro-frames-ywapi
+  litellm_params:
+    model: ywapi/veo3-pro-frames
+- model_name: veo3-fast-frames-ywapi
+  litellm_params:
+    model: ywapi/veo3-fast-frames
+- model_name: veo3-frames-ywapi
+  litellm_params:
+    model: ywapi/veo3-frames
+- model_name: veo3.1-ywapi
+  litellm_params:
+    model: ywapi/veo3.1
+- model_name: veo3.1-fast-ywapi
+  litellm_params:
+    model: ywapi/veo3.1-fast
+- model_name: veo3.1-pro-ywapi
+  litellm_params:
+    model: ywapi/veo3.1-pro
+- model_name: veo3.1-components-ywapi
+  litellm_params:
+    model: ywapi/veo3.1-components
+- model_name: veo3.1-4k-ywapi
+  litellm_params:
+    model: ywapi/veo3.1-4k
+- model_name: veo3.1-pro-4k-ywapi
+  litellm_params:
+    model: ywapi/veo3.1-pro-4k
+- model_name: sora2-landscape-10s-ywapi-official
+  litellm_params:
+    model: ywapi/sora-2
+- model_name: sora2-portrait-10s-ywapi-official
+  litellm_params:
+    model: ywapi/sora-2
+- model_name: sora2-landscape-15s-ywapi-official
+  litellm_params:
+    model: ywapi/sora-2
+- model_name: sora2-portrait-15s-ywapi-official
+  litellm_params:
+    model: ywapi/sora-2
+- model_name: sora2-pro-landscape-25s-ywapi-official
+  litellm_params:
+    model: ywapi/sora-2-pro
+- model_name: sora2-pro-portrait-25s-ywapi-official
+  litellm_params:
+    model: ywapi/sora-2-pro
+- model_name: sora2-pro-portrait-hd-15s-ywapi-official
+  litellm_params:
+    model: ywapi/sora-2-pro
+- model_name: sora2-pro-landscape-hd-15s-ywapi-official
+  litellm_params:
+    model: ywapi/sora-2-pro
+- model_name: sora2-landscape-10s-bdwapi-official
+  litellm_params:
+    model: bdwapi/sora2-landscape-10s-bdwapi-official
+- model_name: sora2-portrait-10s-bdwapi-official
+  litellm_params:
+    model: bdwapi/sora2-portrait-10s-bdwapi-official
+- model_name: sora2-landscape-15s-bdwapi-official
+  litellm_params:
+    model: bdwapi/sora2-landscape-15s-bdwapi-official
+- model_name: sora2-portrait-15s-bdwapi-official
+  litellm_params:
+    model: bdwapi/sora2-portrait-15s-bdwapi-official
+- model_name: sora2-pro-landscape-25s-bdwapi-official
+  litellm_params:
+    model: bdwapi/sora2-pro-landscape-25s-bdwapi-official
+- model_name: sora2-pro-portrait-25s-bdwapi-official
+  litellm_params:
+    model: bdwapi/sora2-pro-portrait-25s-bdwapi-official
+- model_name: sora2-pro-portrait-hd-15s-bdwapi-official
+  litellm_params:
+    model: bdwapi/sora2-pro-portrait-hd-15s-bdwapi-official
+- model_name: sora2-pro-landscape-hd-15s-bdwapi-official
+  litellm_params:
+    model: bdwapi/sora2-pro-landscape-hd-15s-bdwapi-official
+- model_name: sora2-landscape-10s-official
+  litellm_params:
+    model: bdwapi/sora2-landscape-10s-bdwapi-official
+- model_name: sora2-landscape-10s-aiapi-official
+  litellm_params:
+    model: aiapi/sora2-landscape-10s-official
+- model_name: sora2-portrait-10s-official
+  litellm_params:
+    model: bdwapi/sora2-portrait-10s-bdwapi-official
+- model_name: sora2-portrait-10s-aiapi-official
+  litellm_params:
+    model: aiapi/sora2-portrait-10s-official
+- model_name: sora2-landscape-15s-official
+  litellm_params:
+    model: bdwapi/sora2-landscape-15s-bdwapi-official
+- model_name: sora2-landscape-15s-aiapi-official
+  litellm_params:
+    model: aiapi/sora2-landscape-15s-official
+- model_name: sora2-portrait-15s-official
+  litellm_params:
+    model: bdwapi/sora2-portrait-15s-bdwapi-official
+- model_name: sora2-portrait-15s-aiapi-official
+  litellm_params:
+    model: aiapi/sora2-portrait-15s-official
+- model_name: sora2-pro-landscape-25s-official
+  litellm_params:
+    model: bdwapi/sora2-pro-landscape-25s-bdwapi-official
+- model_name: sora2-pro-landscape-25s-aiapi-official
+  litellm_params:
+    model: aiapi/sora2-pro-landscape-25s-official
+- model_name: sora2-pro-portrait-25s-official
+  litellm_params:
+    model: bdwapi/sora2-pro-portrait-25s-bdwapi-official
+- model_name: sora2-pro-portrait-25s-aiapi-official
+  litellm_params:
+    model: aiapi/sora2-pro-portrait-25s-official
+- model_name: sora2-pro-portrait-hd-15s-official
+  litellm_params:
+    model: bdwapi/sora2-pro-portrait-hd-15s-bdwapi-official
+- model_name: sora2-pro-portrait-hd-15s-aiapi-official
+  litellm_params:
+    model: aiapi/sora2-pro-portrait-hd-15s-official
+- model_name: sora2-pro-landscape-hd-15s-official
+  litellm_params:
+    model: bdwapi/sora2-pro-landscape-hd-15s-bdwapi-official
+- model_name: sora2-pro-landscape-hd-15s-aiapi-official
+  litellm_params:
+    model: aiapi/sora2-pro-landscape-hd-15s-official
+- model_name: sora2-landscape-10s-aiapi
+  litellm_params:
+    model: aiapi/sora2-landscape-10s
+- model_name: sora2-portrait-10s-aiapi
+  litellm_params:
+    model: aiapi/sora2-portrait-10s
+- model_name: sora2-landscape-15s-aiapi
+  litellm_params:
+    model: aiapi/sora2-landscape-15s
+- model_name: sora2-portrait-15s-aiapi
+  litellm_params:
+    model: aiapi/sora2-portrait-15s
+- model_name: sora2-pro-landscape-25s-aiapi
+  litellm_params:
+    model: aiapi/sora2-pro-landscape-25s
+- model_name: sora2-pro-portrait-25s-aiapi
+  litellm_params:
+    model: aiapi/sora2-pro-portrait-25s
+- model_name: sora2-pro-portrait-hd-15s-aiapi
+  litellm_params:
+    model: aiapi/sora2-pro-portrait-hd-15s
+- model_name: sora2-pro-landscape-hd-15s-aiapi
+  litellm_params:
+    model: aiapi/sora2-pro-landscape-hd-15s
+- model_name: sora2-landscape-10s-ywapi-stable
+  litellm_params:
+    model: ywapi/sora2-landscape-10s
+- model_name: sora2-portrait-10s-ywapi-stable
+  litellm_params:
+    model: ywapi/sora2-portrait-10s
+- model_name: sora2-landscape-15s-ywapi-stable
+  litellm_params:
+    model: ywapi/sora2-landscape-15s
+- model_name: sora2-portrait-15s-ywapi-stable
+  litellm_params:
+    model: ywapi/sora2-portrait-15s
+- model_name: sora2-pro-landscape-25s-ywapi-stable
+  litellm_params:
+    model: ywapi/sora2-pro-landscape-25s
+- model_name: sora2-pro-portrait-25s-ywapi-stable
+  litellm_params:
+    model: ywapi/sora2-pro-portrait-25s
+- model_name: sora2-pro-portrait-hd-15s-ywapi-stable
+  litellm_params:
+    model: ywapi/sora2-pro-portrait-hd-15s
+- model_name: sora2-pro-landscape-hd-15s-ywapi-stable
+  litellm_params:
+    model: ywapi/sora2-pro-landscape-hd-15s
+- model_name: sora2-pro-landscape-hd-15s-stable
+  litellm_params:
+    model: aiapi/sora2-pro-landscape-hd-15s-stable
+- model_name: sora2-pro-landscape-hd-15s-stable-aiapi
+  litellm_params:
+    model: aiapi/sora2-pro-landscape-hd-15s-stable
+- model_name: sora2-landscape-10s-stable
+  litellm_params:
+    model: aiapi/sora2-landscape-10s-stable
+- model_name: sora2-landscape-10s-stable-aiapi
+  litellm_params:
+    model: aiapi/sora2-landscape-10s-stable
+- model_name: sora2-portrait-10s-stable
+  litellm_params:
+    model: aiapi/sora2-portrait-10s-stable
+- model_name: sora2-portrait-10s-stable-aiapi
+  litellm_params:
+    model: aiapi/sora2-portrait-10s-stable
+- model_name: sora2-landscape-15s-stable
+  litellm_params:
+    model: aiapi/sora2-landscape-15s-stable
+- model_name: sora2-landscape-15s-stable-aiapi
+  litellm_params:
+    model: aiapi/sora2-landscape-15s-stable
+- model_name: sora2-portrait-15s-stable
+  litellm_params:
+    model: aiapi/sora2-portrait-15s-stable
+- model_name: sora2-portrait-15s-stable-aiapi
+  litellm_params:
+    model: aiapi/sora2-portrait-15s-stable
+- model_name: sora2-pro-landscape-25s-stable
+  litellm_params:
+    model: aiapi/sora2-pro-landscape-25s-stable
+- model_name: sora2-pro-landscape-25s-stable-aiapi
+  litellm_params:
+    model: aiapi/sora2-pro-landscape-25s-stable
+- model_name: sora2-pro-portrait-25s-stable
+  litellm_params:
+    model: aiapi/sora2-pro-portrait-25s-stable
+- model_name: sora2-pro-portrait-25s-stable-aiapi
+  litellm_params:
+    model: aiapi/sora2-pro-portrait-25s-stable
+- model_name: sora2-pro-portrait-hd-15s-stable
+  litellm_params:
+    model: aiapi/sora2-pro-portrait-hd-15s-stable
+- model_name: sora2-pro-portrait-hd-15s-stable-aiapi
+  litellm_params:
+    model: aiapi/sora2-pro-portrait-hd-15s-stable
+- model_name: sd-2-0
+  litellm_params:
+    model: lyapi/doubao-seedance-2-0-260128
+- model_name: sd-2-0-aiapi
+  litellm_params:
+    model: aiapi/doubao-seedance-2-0-260128
+- model_name: sd-2-0-lyapi
+  litellm_params:
+    model: lyapi/doubao-seedance-2-0-260128
+- model_name: sd-2-0-sdapi
+  litellm_params:
+    model: sdapi/doubao-seedance-2-0-260128
+- model_name: sd-2-0-sdaapi
+  litellm_params:
+    model: sdaapi/doubao-seedance-2-0-260128
+- model_name: sd-2-0-sdcapi
+  litellm_params:
+    model: sdcapi/doubao-seedance-2-0-260128
+- model_name: sd-2-0-sdcapi2
+  litellm_params:
+    model: sdcapi/doubao-seedance-2-0-260128-sdcapi2
+- model_name: sd-2-0-cliapi
+  litellm_params:
+    model: cliapi/doubao-seedance-2-0-260128-cliapi
+- model_name: sd-2-0-fast-480p
+  litellm_params:
+    model: lyapi/doubao-seedance-2-0-fast-260128-480p
+- model_name: sd-2-0-fast-480p-lyapi
+  litellm_params:
+    model: lyapi/doubao-seedance-2-0-fast-260128-480p
+- model_name: sd-2-0-480p
+  litellm_params:
+    model: lyapi/doubao-seedance-2-0-260128-480p
+- model_name: sd-2-0-480p-lyapi
+  litellm_params:
+    model: lyapi/doubao-seedance-2-0-260128-480p
+- model_name: sd-2-0-1080p
+  litellm_params:
+    model: lyapi/doubao-seedance-2-0-260128-1080p
+- model_name: sd-2-0-1080p-cliapi
+  litellm_params:
+    model: cliapi/doubao-seedance-2-0-260128-1080p
+- model_name: sd-2-0-1080p-lyapi
+  litellm_params:
+    model: lyapi/doubao-seedance-2-0-260128-1080p
+- model_name: sd-2-0-4k
+  litellm_params:
+    model: lyapi/doubao-seedance-2-0-260128-4k
+- model_name: sd-2-0-4k-cliapi
+  litellm_params:
+    model: cliapi/doubao-seedance-2-0-260128-4k
+- model_name: sd-2-0-fast
+  litellm_params:
+    model: lyapi/doubao-seedance-2-0-fast-260128
+- model_name: sd-2-0-fast-aiapi
+  litellm_params:
+    model: aiapi/doubao-seedance-2-0-fast-260128
+- model_name: sd-2-0-fast-lyapi
+  litellm_params:
+    model: lyapi/doubao-seedance-2-0-fast-260128
+- model_name: sd-2-0-fast-sdapi
+  litellm_params:
+    model: sdapi/doubao-seedance-2-0-fast-260128
+- model_name: sd-2-0-fast-sdaapi
+  litellm_params:
+    model: sdaapi/doubao-seedance-2-0-fast-260128
+- model_name: sd-2-0-fast-sdcapi
+  litellm_params:
+    model: sdcapi/doubao-seedance-2-0-fast-260128
+- model_name: sd-2-0-fast-cliapi
+  litellm_params:
+    model: cliapi/doubao-seedance-2-0-fast-260128-cliapi
+- model_name: sd-2-0-mini-480p
+  litellm_params:
+    model: lyapi/doubao-seedance-2-0-mini-260615-480p
+- model_name: sd-2-0-mini
+  litellm_params:
+    model: lyapi/doubao-seedance-2-0-mini-260615
+- model_name: sd-2-0-mini-lyapi
+  litellm_params:
+    model: lyapi/doubao-seedance-2-0-mini-260615
+- model_name: sd-2-0-mini-cliapi
+  litellm_params:
+    model: cliapi/doubao-seedance-2-0-mini-260615-cliapi
+- model_name: sd-2-0-fast-cliapi2
+  litellm_params:
+    model: cliapi/doubao-seedance-2-0-fast-260128-cliapi2
+- model_name: sd-2-0-vip-cliapi
+  litellm_params:
+    model: cliapi/doubao-seedance-2-0-vip-260128-cliapi
+- model_name: sd-2-0-fast-vip-cliapi
+  litellm_params:
+    model: cliapi/doubao-seedance-2-0-fast-vip-260128-cliapi
+- model_name: sd-2-5-4k
+  litellm_params:
+    model: lyapi/sd-2-5-4k
+- model_name: sd-2-5-flash
+  litellm_params:
+    model: lyapi/sd-2-5-flash
+- model_name: sd-2-5-flash-480p
+  litellm_params:
+    model: lyapi/sd-2-5-flash-480p
+- model_name: sd-2-5
+  litellm_params:
+    model: lyapi/sd-2-5
+- model_name: sd-2-5-lyapi
+  litellm_params:
+    model: lyapi/sd-2-5
+- model_name: sd-2-5-cliapi
+  litellm_params:
+    model: cliapi/doubao-seedance-2-5-260628
+- model_name: sd-2-5-480p
+  litellm_params:
+    model: lyapi/sd-2-5-480p
+- model_name: sd-2-5-480p-lyapi
+  litellm_params:
+    model: lyapi/sd-2-5-480p
+- model_name: sd-2-5-480p-cliapi
+  litellm_params:
+    model: cliapi/doubao-seedance-2-5-260628-480p
+- model_name: happywan-480p
+  litellm_params:
+    model: sdlapi/happywan-480p
+- model_name: happywan
+  litellm_params:
+    model: sdlapi/happywan
+- model_name: happywan-1080p
+  litellm_params:
+    model: sdlapi/happywan-1080p
+- model_name: happyhorse-1.1
+  litellm_params:
+    model: sdlapi/happyhorse-1.1
+- model_name: happyhorse-1.1-1080p
+  litellm_params:
+    model: sdlapi/happyhorse-1.1-1080p
+- model_name: wan-3.0-prime
+  litellm_params:
+    model: sdlapi/wan-3.0-prime
+- model_name: wan-3.0-prime-1080p
+  litellm_params:
+    model: sdlapi/wan-3.0-prime-1080p
+- model_name: wan-3.0
+  litellm_params:
+    model: sdlapi/wan-3.0
+- model_name: wan-3.0-sdlapi
+  litellm_params:
+    model: sdlapi/wan-3.0
+- model_name: wan-3.0-480p
+  litellm_params:
+    model: sdlapi/wan-3.0-480p
+- model_name: wan-3.0-480p-sdlapi
+  litellm_params:
+    model: sdlapi/wan-3.0-480p
+- model_name: wan-3.0-1080p
+  litellm_params:
+    model: sdlapi/wan-3.0-1080p
+- model_name: wan-3.0-1080p-sdlapi
+  litellm_params:
+    model: sdlapi/wan-3.0-1080p
+- model_name: sd-2-5-1080p
+  litellm_params:
+    model: lyapi/sd-2-5-1080p
+- model_name: sd-2-5-1080p-lyapi
+  litellm_params:
+    model: lyapi/sd-2-5-1080p
+- model_name: sd-2-5-1080p-cliapi
+  litellm_params:
+    model: cliapi/doubao-seedance-2-5-260628-1080p
+- model_name: sd-2-0-stable
+  litellm_params:
+    model: lyapi/doubao-seedance-2-0-260128
+- model_name: sd-2-0-fast-stable
+  litellm_params:
+    model: lyapi/doubao-seedance-2-0-fast-260128
+- model_name: sd-2-0-aiapi-official
+  litellm_params:
+    model: aiapi/doubao-seedance-2-0-260128-official
+- model_name: sd-2-0-fast-aiapi-official
+  litellm_params:
+    model: aiapi/doubao-seedance-2-0-fast-260128-official
+- model_name: sd-2-0-lyapi-stable
+  litellm_params:
+    model: lyapi/doubao-seedance-2-0-260128
+- model_name: sd-2-0-sdapi-stable
+  litellm_params:
+    model: sdapi/doubao-seedance-2-0-260128
+- model_name: sd-2-0-aiapi-stable
+  litellm_params:
+    model: aiapi/doubao-seedance-2-0-260128-stable
+- model_name: sd-2-0-fast-lyapi-stable
+  litellm_params:
+    model: lyapi/doubao-seedance-2-0-fast-260128
+- model_name: sd-2-0-fast-sdapi-stable
+  litellm_params:
+    model: sdapi/doubao-seedance-2-0-fast-260128
+- model_name: sd-2-0-fast-aiapi-stable
+  litellm_params:
+    model: aiapi/doubao-seedance-2-0-fast-260128-stable
+- model_name: sd-2-0-ywapi
+  litellm_params:
+    model: ywapi/doubao-seedance-2-0-260128
+- model_name: sd-2-0-fast-ywapi
+  litellm_params:
+    model: ywapi/doubao-seedance-2-0-fast-260128
+- model_name: happyhorse-1.0
+  litellm_params:
+    model: fbapi/happyhorse-1.0
+- model_name: happyhorse-1.0-i2v
+  litellm_params:
+    model: fbapi/happyhorse-1.0-i2v
+- model_name: happyhorse-1.0-t2v
+  litellm_params:
+    model: fbapi/happyhorse-1.0-t2v
+- model_name: happyhorse-1.0-r2v
+  litellm_params:
+    model: fbapi/happyhorse-1.0-r2v
+- model_name: happyhorse-1.0-video-edit
+  litellm_params:
+    model: fbapi/happyhorse-1.0-video-edit
+- model_name: happyhorse-1.0-meapi
+  litellm_params:
+    model: meapi/happyhorse-1.0
+- model_name: happyhorse-1.0-i2v-meapi
+  litellm_params:
+    model: meapi/happyhorse-1.0-i2v
+- model_name: happyhorse-1.0-t2v-meapi
+  litellm_params:
+    model: meapi/happyhorse-1.0-t2v
+- model_name: happyhorse-1.0-r2v-meapi
+  litellm_params:
+    model: meapi/happyhorse-1.0-r2v
+- model_name: happyhorse-1.0-video-edit-meapi
+  litellm_params:
+    model: meapi/happyhorse-1.0-video-edit
+- model_name: happyhorse-1.0-stable
+  litellm_params:
+    model: fbapi/happyhorse-1.0
+- model_name: happyhorse-1.0-i2v-stable
+  litellm_params:
+    model: fbapi/happyhorse-1.0-i2v
+- model_name: happyhorse-1.0-t2v-stable
+  litellm_params:
+    model: fbapi/happyhorse-1.0-t2v
+- model_name: happyhorse-1.0-r2v-stable
+  litellm_params:
+    model: fbapi/happyhorse-1.0-r2v
+- model_name: happyhorse-1.0-video-edit-stable
+  litellm_params:
+    model: fbapi/happyhorse-1.0-video-edit
+- model_name: happyhorse-1.0-fbapi
+  litellm_params:
+    model: fbapi/happyhorse-1.0
+- model_name: happyhorse-1.0-i2v-fbapi
+  litellm_params:
+    model: fbapi/happyhorse-1.0-i2v
+- model_name: happyhorse-1.0-t2v-fbapi
+  litellm_params:
+    model: fbapi/happyhorse-1.0-t2v
+- model_name: happyhorse-1.0-r2v-fbapi
+  litellm_params:
+    model: fbapi/happyhorse-1.0-r2v
+- model_name: happyhorse-1.0-video-edit-fbapi
+  litellm_params:
+    model: fbapi/happyhorse-1.0-video-edit
+- model_name: happyhorse-1.0-fbapi-stable
+  litellm_params:
+    model: fbapi/happyhorse-1.0
+- model_name: happyhorse-1.0-i2v-fbapi-stable
+  litellm_params:
+    model: fbapi/happyhorse-1.0-i2v
+- model_name: happyhorse-1.0-t2v-fbapi-stable
+  litellm_params:
+    model: fbapi/happyhorse-1.0-t2v
+- model_name: happyhorse-1.0-r2v-fbapi-stable
+  litellm_params:
+    model: fbapi/happyhorse-1.0-r2v
+- model_name: happyhorse-1.0-video-edit-fbapi-stable
+  litellm_params:
+    model: fbapi/happyhorse-1.0-video-edit
+- model_name: happyhorse-1.0-meapi-stable
+  litellm_params:
+    model: meapi/happyhorse-1.0
+- model_name: happyhorse-1.0-i2v-meapi-stable
+  litellm_params:
+    model: meapi/happyhorse-1.0-i2v
+- model_name: happyhorse-1.0-t2v-meapi-stable
+  litellm_params:
+    model: meapi/happyhorse-1.0-t2v
+- model_name: happyhorse-1.0-r2v-meapi-stable
+  litellm_params:
+    model: meapi/happyhorse-1.0-r2v
+- model_name: happyhorse-1.0-video-edit-meapi-stable
+  litellm_params:
+    model: meapi/happyhorse-1.0-video-edit
+- model_name: happyhorse-1.0-ywapi
+  litellm_params:
+    model: ywapi/happyhorse-1.0
+- model_name: happyhorse-1.0-i2v-ywapi
+  litellm_params:
+    model: ywapi/happyhorse-1.0-i2v
+- model_name: happyhorse-1.0-t2v-ywapi
+  litellm_params:
+    model: ywapi/happyhorse-1.0-t2v
+- model_name: happyhorse-1.0-r2v-ywapi
+  litellm_params:
+    model: ywapi/happyhorse-1.0-r2v
+- model_name: happyhorse-1.0-video-edit-ywapi
+  litellm_params:
+    model: ywapi/happyhorse-1.0-video-edit
+- model_name: happyhorse-1.0-ywapi-stable
+  litellm_params:
+    model: ywapi/happyhorse-1.0
+- model_name: happyhorse-1.0-i2v-ywapi-stable
+  litellm_params:
+    model: ywapi/happyhorse-1.0-i2v
+- model_name: happyhorse-1.0-t2v-ywapi-stable
+  litellm_params:
+    model: ywapi/happyhorse-1.0-t2v
+- model_name: happyhorse-1.0-r2v-ywapi-stable
+  litellm_params:
+    model: ywapi/happyhorse-1.0-r2v
+- model_name: happyhorse-1.0-video-edit-ywapi-stable
+  litellm_params:
+    model: ywapi/happyhorse-1.0-video-edit
+- model_name: happyhorse-1.0-official
+  litellm_params:
+    model: ywapi/happyhorse-1.0
+- model_name: happyhorse-1.0-i2v-official
+  litellm_params:
+    model: ywapi/happyhorse-1.0-i2v
+- model_name: happyhorse-1.0-t2v-official
+  litellm_params:
+    model: ywapi/happyhorse-1.0-t2v
+- model_name: happyhorse-1.0-r2v-official
+  litellm_params:
+    model: ywapi/happyhorse-1.0-r2v
+- model_name: happyhorse-1.0-video-edit-official
+  litellm_params:
+    model: ywapi/happyhorse-1.0-video-edit
+- model_name: happyhorse-1.0-dashscope-official
+  litellm_params:
+    model: dashscope/happyhorse-1.0
+- model_name: happyhorse-1.0-i2v-dashscope-official
+  litellm_params:
+    model: dashscope/happyhorse-1.0-i2v
+- model_name: happyhorse-1.0-t2v-dashscope-official
+  litellm_params:
+    model: dashscope/happyhorse-1.0-t2v
+- model_name: happyhorse-1.0-r2v-dashscope-official
+  litellm_params:
+    model: dashscope/happyhorse-1.0-r2v
+- model_name: happyhorse-1.0-video-edit-dashscope-official
+  litellm_params:
+    model: dashscope/happyhorse-1.0-video-edit
+- model_name: viduq3-turbo
+  litellm_params:
+    model: fbapi/viduq3-turbo
+- model_name: viduq3-turbo-stable
+  litellm_params:
+    model: fbapi/viduq3-turbo
+- model_name: viduq3-turbo-fbapi
+  litellm_params:
+    model: fbapi/viduq3-turbo
+- model_name: viduq3-turbo-fbapi-stable
+  litellm_params:
+    model: fbapi/viduq3-turbo
+- model_name: viduq3-turbo-ywapi
+  litellm_params:
+    model: ywapi/viduq3-turbo
+- model_name: viduq3-turbo-ywapi-stable
+  litellm_params:
+    model: ywapi/viduq3-turbo
+- model_name: viduq3-turbo-official
+  litellm_params:
+    model: vidu/viduq3-turbo
+- model_name: viduq3-turbo-vidu-official
+  litellm_params:
+    model: vidu/viduq3-turbo
+- model_name: grok-video-3
+  litellm_params:
+    model: ywapi/grok-video-3
+- model_name: grok-video-3-ywapi
+  litellm_params:
+    model: ywapi/grok-video-3
+- model_name: grok-video-3-aiapi
+  litellm_params:
+    model: aiapi/grok-video-3
+- model_name: kolors-virtual-try-on-v1
+  litellm_params:
+    model: ywapi/kolors-virtual-try-on-v1
+- model_name: kolors-virtual-try-on-v1-klingapi
+  litellm_params:
+    model: klingapi/kolors-virtual-try-on-v1
+- model_name: kolors-virtual-try-on-v1-aiapi
+  litellm_params:
+    model: aiapi/kolors-virtual-try-on-v1
+- model_name: kolors-virtual-try-on-v1-5
+  litellm_params:
+    model: ywapi/kolors-virtual-try-on-v1-5
+- model_name: kolors-virtual-try-on-v1-5-klingapi
+  litellm_params:
+    model: klingapi/kolors-virtual-try-on-v1-5
+- model_name: kolors-virtual-try-on-v1-5-aiapi
+  litellm_params:
+    model: aiapi/kolors-virtual-try-on-v1-5
+- model_name: sora-2
+  litellm_params:
+    model: fbapi/sora-2
+- model_name: sora-2-pro
+  litellm_params:
+    model: aiapi/sora-2-pro
+- model_name: sora-2-aiapi
+  litellm_params:
+    model: aiapi/sora-2
+- model_name: sora-2-fbapi
+  litellm_params:
+    model: fbapi/sora-2
+- model_name: sora-2-fbapiw
+  litellm_params:
+    model: fbapi/sora-2-fbapiw
+- model_name: sora-2-pro-fbapi
+  litellm_params:
+    model: fbapi/sora-2-pro
+- model_name: sora-2-pro-aiapi
+  litellm_params:
+    model: aiapi/sora-2-pro
+- model_name: sora-2-ywapi
+  litellm_params:
+    model: ywapi/sora-2
+- model_name: sora-2-pro-ywapi
+  litellm_params:
+    model: ywapi/sora-2-pro
+- model_name: sora-2-bdwapi
+  litellm_params:
+    model: bdwapi/sora-2-api
+- model_name: sora-2-pro-bdwapi
+  litellm_params:
+    model: bdwapi/sora-2-api
+- model_name: sora-2-stable-bdwapi
+  litellm_params:
+    model: bdwapi/sora-2-teshu
+- model_name: sora-2-stable
+  litellm_params:
+    model: fbapi/sora-2
+- model_name: sora-2-stable-fbapi
+  litellm_params:
+    model: fbapi/sora-2
+- model_name: sora-2-stable-aiapi
+  litellm_params:
+    model: aiapi/sora-2-stable
+- model_name: sora-2-pro-stable
+  litellm_params:
+    model: bdwapi/sora-2-teshu
+- model_name: sora-2-pro-stable-aiapi
+  litellm_params:
+    model: aiapi/sora-2-pro-stable
+- model_name: sora-2-ywapi-stable
+  litellm_params:
+    model: ywapi/sora-2
+- model_name: sora-2-pro-ywapi-stable
+  litellm_params:
+    model: ywapi/sora-2-pro
+- model_name: sora-2-official
+  litellm_params:
+    model: bdwapi/sora-2-bdwapi-official
+- model_name: sora-2-aiapi-official
+  litellm_params:
+    model: aiapi/sora-2-official
+- model_name: sora-2-pro-official
+  litellm_params:
+    model: bdwapi/sora-2-pro-bdwapi-official
+- model_name: sora-2-pro-aiapi-official
+  litellm_params:
+    model: aiapi/sora-2-pro-official
+- model_name: sora-2-ywapi-official
+  litellm_params:
+    model: ywapi/sora-2
+- model_name: sora-2-fbapi-official
+  litellm_params:
+    model: fbapi/sora-2
+- model_name: sora-2-pro-ywapi-official
+  litellm_params:
+    model: ywapi/sora-2-pro
+- model_name: sora-2-bdwapi-official
+  litellm_params:
+    model: bdwapi/sora-2-bdwapi-official
+- model_name: sora-2-pro-bdwapi-official
+  litellm_params:
+    model: bdwapi/sora-2-pro-bdwapi-official
+- model_name: veo3-flow2api
+  litellm_params:
+    model: flow2api/veo_3_1_t2v_fast_landscape
+- model_name: veo3.1-flow2api
+  litellm_params:
+    model: flow2api/veo_3_1
+- model_name: veo3-fast-flow2api
+  litellm_params:
+    model: flow2api/veo_3_1_t2v_fast_landscape
+- model_name: veo3-fast-frames-flow2api
+  litellm_params:
+    model: flow2api/veo_3_1_t2v_fast_landscape
+- model_name: veo3-frames-flow2api
+  litellm_params:
+    model: flow2api/veo_3_1_t2v_fast_landscape
+- model_name: veo3.1-fast-flow2api
+  litellm_params:
+    model: flow2api/veo_3_1_fast
+- model_name: veo3-pro-flow2api
+  litellm_params:
+    model: flow2api/veo_3_1_t2v_landscape
+- model_name: veo3-pro-frames-flow2api
+  litellm_params:
+    model: flow2api/veo_3_1_t2v_landscape
+- model_name: veo3.1-pro-flow2api
+  litellm_params:
+    model: flow2api/veo_3_1_pro
+- model_name: veo3.1-components-flow2api
+  litellm_params:
+    model: flow2api/veo_3_1_components
+- model_name: veo3.1-4k-flow2api
+  litellm_params:
+    model: flow2api/veo_3_1_4k
+- model_name: veo3.1-pro-4k-flow2api
+  litellm_params:
+    model: flow2api/veo_3_1_pro_4k
+- model_name: sd-2-0-ywapi-official
+  litellm_params:
+    model: ywapi/doubao-seedance-2-0-260128-official
+- model_name: sd-2-0-fast-ywapi-official
+  litellm_params:
+    model: ywapi/doubao-seedance-2-0-fast-260128-official
+- model_name: gpt-5.5-ywapi
+  litellm_params:
+    model: openai/gpt-5.5
+- model_name: gpt-5.4-ywapi
+  litellm_params:
+    model: openai/gpt-5.4
+- model_name: gpt-5.4-mini-ywapi
+  litellm_params:
+    model: openai/gpt-5.4-mini
+- model_name: gpt-5-ywapi
+  litellm_params:
+    model: openai/gpt-5
+- model_name: gpt-5-codex-ywapi
+  litellm_params:
+    model: openai/gpt-5-codex
+- model_name: gpt-5-codex-mini-ywapi
+  litellm_params:
+    model: openai/gpt-5-codex-mini
+- model_name: gpt-5.1-ywapi
+  litellm_params:
+    model: openai/gpt-5.1
+- model_name: gpt-5.1-codex-ywapi
+  litellm_params:
+    model: openai/gpt-5.1-codex
+- model_name: gpt-5.1-codex-mini-ywapi
+  litellm_params:
+    model: openai/gpt-5.1-codex-mini
+- model_name: gpt-5.1-codex-max-ywapi
+  litellm_params:
+    model: openai/gpt-5.1-codex-max
+- model_name: gpt-5.2-ywapi
+  litellm_params:
+    model: openai/gpt-5.2
+- model_name: gpt-5.2-codex-ywapi
+  litellm_params:
+    model: openai/gpt-5.2-codex
+- model_name: gpt-5.3-codex-ywapi
+  litellm_params:
+    model: openai/gpt-5.3-codex
+- model_name: sora-2-pro-stable-bdwapi
+  litellm_params:
+    model: bdwapi/sora-2-teshu
+- model_name: magi-2-1080p
+  litellm_params:
+    model: sdlapi/magi-2-1080p
+- model_name: muse-video
+  litellm_params:
+    model: sdlapi/muse-video
+- model_name: kling-4.0
+  litellm_params:
+    model: sdlapi/kling-4.0
+- model_name: kling-4.0-1080p
+  litellm_params:
+    model: sdlapi/kling-4.0-1080p
+- model_name: sd-2-0-sdlapi
+  litellm_params:
+    model: sdlapi/seedance-2.0
+- model_name: sd-2-0-fast-sdlapi
+  litellm_params:
+    model: sdlapi/seedance-2.0-fast
+- model_name: sd-2-0-mini-sdlapi
+  litellm_params:
+    model: sdlapi/seedance-2.0-mini
+- model_name: happyhorse-1.0-sdlapi
+  litellm_params:
+    model: sdlapi/happy-horse
+- model_name: happyhorse-1.0-t2v-sdlapi
+  litellm_params:
+    model: sdlapi/happyhorse-1.0-t2v
+- model_name: happyhorse-1.0-i2v-sdlapi
+  litellm_params:
+    model: sdlapi/happyhorse-1.0-i2v
+- model_name: happyhorse-1.0-r2v-sdlapi
+  litellm_params:
+    model: sdlapi/happyhorse-1.0-r2v
+- model_name: happyhorse-1.0-video-edit-sdlapi
+  litellm_params:
+    model: sdlapi/happyhorse-1.0-video-edit
+- model_name: minimax-h3
+  litellm_params:
+    model: sdlapi/minimax-h3
+- model_name: minimax-h3-sdlapi
+  litellm_params:
+    model: sdlapi/minimax-h3
+- model_name: minimax-h3-768p
+  litellm_params:
+    model: sdlapi/minimax-h3-768p
+- model_name: minimax-h3-768p-sdlapi
+  litellm_params:
+    model: sdlapi/minimax-h3-768p
+- model_name: hailuo-2.3
+  litellm_params:
+    model: sdlapi/hailuo-2.3
+- model_name: hailuo-2.3-sdlapi
+  litellm_params:
+    model: sdlapi/hailuo-2.3
+- model_name: seedream-5.0-flash
+  litellm_params:
+    model: imgapi/seedream-5.0-flash
+- model_name: seedream-5.0-pro
+  litellm_params:
+    model: imgapi/seedream-5.0-pro
+- model_name: seedream-5.5
+  litellm_params:
+    model: imgapi/seedream-5.5
+- model_name: doubao-seedream-5-0-pro-260628-sdlapi
+  litellm_params:
+    model: sdlapi/seedream-5.0-pro
+- model_name: gpt-image-2-sdlapi
+  litellm_params:
+    model: sdlapi/gpt-image-2
+- model_name: nano-banana-2-sdlapi
+  litellm_params:
+    model: sdlapi/nano-banana-2
+- model_name: gemini-3.1-flash-image-preview-sdlapi
+  litellm_params:
+    model: sdlapi/nano-banana-2
+- model_name: sd-music-1.0-preview
+  litellm_params:
+    model: sdlapi/sd-music-1.0-preview
+- model_name: seed-audio-1.0
+  litellm_params:
+    model: sdlapi/seed-audio-1.0
+- model_name: seed-audio-1.0-sdlapi
+  litellm_params:
+    model: sdlapi/seed-audio-1.0
+- model_name: vidu-q4
+  litellm_params:
+    model: sdlapi/vidu-q4
+- model_name: vidu-q4-540p
+  litellm_params:
+    model: sdlapi/vidu-q4-540p
+router_settings:
+  model_group_alias:
+    doubao-seedance-2-0-260128:
+      model: sd-2-0
+      hidden: true
+    doubao-seedance-2-0-260128-aiapi:
+      model: sd-2-0-aiapi
+      hidden: true
+    doubao-seedance-2-0-260128-lyapi:
+      model: sd-2-0-lyapi
+      hidden: true
+    doubao-seedance-2-0-260128-sdapi:
+      model: sd-2-0-sdapi
+      hidden: true
+    doubao-seedance-2-0-260128-sdaapi:
+      model: sd-2-0-sdaapi
+      hidden: true
+    doubao-seedance-2-0-260128-sdcapi:
+      model: sd-2-0-sdcapi
+      hidden: true
+    doubao-seedance-2-0-260128-sdcapi2:
+      model: sd-2-0-sdcapi2
+      hidden: true
+    doubao-seedance-2-0-260128-cliapi:
+      model: sd-2-0-cliapi
+      hidden: true
+    doubao-seedance-2-0-fast-260128-480p:
+      model: sd-2-0-fast-480p
+      hidden: true
+    doubao-seedance-2-0-fast-260128-480p-lyapi:
+      model: sd-2-0-fast-480p-lyapi
+      hidden: true
+    doubao-seedance-2-0-260128-480p:
+      model: sd-2-0-480p
+      hidden: true
+    doubao-seedance-2-0-260128-480p-lyapi:
+      model: sd-2-0-480p-lyapi
+      hidden: true
+    doubao-seedance-2-0-260128-1080p:
+      model: sd-2-0-1080p
+      hidden: true
+    doubao-seedance-2-0-260128-1080p-cliapi:
+      model: sd-2-0-1080p-cliapi
+      hidden: true
+    doubao-seedance-2-0-260128-1080p-lyapi:
+      model: sd-2-0-1080p-lyapi
+      hidden: true
+    doubao-seedance-2-0-260128-4k:
+      model: sd-2-0-4k
+      hidden: true
+    doubao-seedance-2-0-260128-4k-cliapi:
+      model: sd-2-0-4k-cliapi
+      hidden: true
+    doubao-seedance-2-0-fast-260128:
+      model: sd-2-0-fast
+      hidden: true
+    doubao-seedance-2-0-fast-260128-aiapi:
+      model: sd-2-0-fast-aiapi
+      hidden: true
+    doubao-seedance-2-0-fast-260128-lyapi:
+      model: sd-2-0-fast-lyapi
+      hidden: true
+    doubao-seedance-2-0-fast-260128-sdapi:
+      model: sd-2-0-fast-sdapi
+      hidden: true
+    doubao-seedance-2-0-fast-260128-sdaapi:
+      model: sd-2-0-fast-sdaapi
+      hidden: true
+    doubao-seedance-2-0-fast-260128-sdcapi:
+      model: sd-2-0-fast-sdcapi
+      hidden: true
+    doubao-seedance-2-0-fast-260128-cliapi:
+      model: sd-2-0-fast-cliapi
+      hidden: true
+    doubao-seedance-2-0-mini-260615-480p:
+      model: sd-2-0-mini-480p
+      hidden: true
+    doubao-seedance-2-0-mini-260615:
+      model: sd-2-0-mini
+      hidden: true
+    doubao-seedance-2-0-mini-260615-lyapi:
+      model: sd-2-0-mini-lyapi
+      hidden: true
+    doubao-seedance-2-0-mini-260615-cliapi:
+      model: sd-2-0-mini-cliapi
+      hidden: true
+    doubao-seedance-2-0-fast-260128-cliapi2:
+      model: sd-2-0-fast-cliapi2
+      hidden: true
+    doubao-seedance-2-0-vip-260128-cliapi:
+      model: sd-2-0-vip-cliapi
+      hidden: true
+    doubao-seedance-2-0-fast-vip-260128-cliapi:
+      model: sd-2-0-fast-vip-cliapi
+      hidden: true
+    doubao-seedance-2-0-260128-stable:
+      model: sd-2-0-stable
+      hidden: true
+    doubao-seedance-2-0-fast-260128-stable:
+      model: sd-2-0-fast-stable
+      hidden: true
+    doubao-seedance-2-0-260128-aiapi-official:
+      model: sd-2-0-aiapi-official
+      hidden: true
+    doubao-seedance-2-0-fast-260128-aiapi-official:
+      model: sd-2-0-fast-aiapi-official
+      hidden: true
+    doubao-seedance-2-0-260128-lyapi-stable:
+      model: sd-2-0-lyapi-stable
+      hidden: true
+    doubao-seedance-2-0-260128-sdapi-stable:
+      model: sd-2-0-sdapi-stable
+      hidden: true
+    doubao-seedance-2-0-260128-aiapi-stable:
+      model: sd-2-0-aiapi-stable
+      hidden: true
+    doubao-seedance-2-0-fast-260128-lyapi-stable:
+      model: sd-2-0-fast-lyapi-stable
+      hidden: true
+    doubao-seedance-2-0-fast-260128-sdapi-stable:
+      model: sd-2-0-fast-sdapi-stable
+      hidden: true
+    doubao-seedance-2-0-fast-260128-aiapi-stable:
+      model: sd-2-0-fast-aiapi-stable
+      hidden: true
+    doubao-seedance-2-0-260128-ywapi:
+      model: sd-2-0-ywapi
+      hidden: true
+    doubao-seedance-2-0-fast-260128-ywapi:
+      model: sd-2-0-fast-ywapi
+      hidden: true
+    doubao-seedance-2-0-260128-ywapi-official:
+      model: sd-2-0-ywapi-official
+      hidden: true
+    doubao-seedance-2-0-fast-260128-ywapi-official:
+      model: sd-2-0-fast-ywapi-official
+      hidden: true
+    doubao-seedance-2-0-260128-sdlapi:
+      model: sd-2-0-sdlapi
+      hidden: true
+    doubao-seedance-2-0-fast-260128-sdlapi:
+      model: sd-2-0-fast-sdlapi
+      hidden: true
+    doubao-seedance-2-0-mini-260615-sdlapi:
+      model: sd-2-0-mini-sdlapi
+      hidden: true
+  fallbacks:
+  - doubao-seedream-5-0-pro-260628:
+    - doubao-seedream-5-0-pro-260628-fbapi
+  - agnes-2.0-flash: []
+  - agnes-image-2.1-flash: []
+  - agnes-video-v2.0: []
+  - gpt-image-2:
+    - gpt-image-2-codex2api
+    - gpt-image-2-bdwapi
+    - gpt-image-2-grapi
+    - gpt-image-2-sdlapi
+  - gpt-image-2-2k:
+    - gpt-image-2-2k-codex2api
+    - gpt-image-2-2k-bdwapi
+    - gpt-image-2-2k-grapi
+  - gpt-image-2-4k:
+    - gpt-image-2-4k-codex2api
+    - gpt-image-2-4k-bdwapi
+    - gpt-image-2-4k-grapi
+  - gpt-image-2.5-flare: []
+  - gpt-image-2.5-flare-2k: []
+  - gpt-image-2.5-flare-4k: []
+  - gpt-image-2.5-sunburst: []
+  - gpt-image-2.5-sunburst-2k: []
+  - gpt-image-2.5-sunburst-4k: []
+  - nano-banana:
+    - nano-banana-grapi
+    - nano-banana-flow2api
+    - nano-banana-ywapi
+    - nano-banana-aiapi
+  - nano-banana-pro:
+    - nano-banana-pro-bdwapi
+    - nano-banana-pro-flow2api
+    - nano-banana-pro-ywapi
+    - nano-banana-pro-aiapi
+  - nano-banana-pro-2k:
+    - nano-banana-pro-2k-bdwapi
+    - nano-banana-pro-2k-flow2api
+    - nano-banana-pro-2k-ywapi
+    - nano-banana-pro-2k-aiapi
+  - nano-banana-pro-4k:
+    - nano-banana-pro-4k-bdwapi
+    - nano-banana-pro-4k-flow2api
+    - nano-banana-pro-4k-ywapi
+    - nano-banana-pro-4k-aiapi
+  - nano-banana-2:
+    - nano-banana-2-fbapi
+    - nano-banana-2-grapi
+    - nano-banana-2-flow2api
+    - nano-banana-2-ywapi
+    - nano-banana-2-aiapi
+    - nano-banana-2-sdlapi
+  - nano-banana-2-2k:
+    - nano-banana-2-2k-fbapi
+    - nano-banana-2-2k-grapi
+    - nano-banana-2-2k-flow2api
+    - nano-banana-2-2k-ywapi
+    - nano-banana-2-2k-aiapi
+  - nano-banana-2-4k:
+    - nano-banana-2-4k-fbapi
+    - nano-banana-2-4k-grapi
+    - nano-banana-2-4k-flow2api
+    - nano-banana-2-4k-ywapi
+    - nano-banana-2-4k-aiapi
+  - gemini-3.1-flash-image-preview:
+    - nano-banana-2-fbapi
+    - nano-banana-2-grapi
+    - nano-banana-2-flow2api
+    - nano-banana-2-ywapi
+    - nano-banana-2-aiapi
+    - gemini-3.1-flash-image-preview-sdlapi
+  - gemini-3-pro-image-preview:
+    - nano-banana-pro-fbapi
+    - nano-banana-pro-grapi
+    - nano-banana-pro-flow2api
+    - nano-banana-pro-ywapi
+    - nano-banana-pro-aiapi
+  - doubao-seedream-4-5-251128:
+    - doubao-seedream-4-5-251128-imgapi
+  - doubao-seedream-5-0-260128:
+    - doubao-seedream-5-0-260128-imgapi
+  - claude-opus-4-6:
+    - claude-opus-4-6-bjxapi
+    - claude-opus-4-6-ywapi
+  - claude-opus-4-7:
+    - claude-opus-4-7-bjxapi
+    - claude-opus-4-7-ywapi
+  - claude-opus-4-8:
+    - claude-opus-4-8-bjxapi
+    - claude-opus-4-8-ywapi
+  - claude-sonnet-4-6:
+    - claude-sonnet-4-6-bjxapi
+    - claude-sonnet-4-6-ywapi
+  - claude-fable-5:
+    - claude-fable-5-ywapi
+  - claude-sonnet-5:
+    - claude-sonnet-5-ywapi
+  - gpt-6-sol: []
+  - gpt-6-astra: []
+  - gpt-6-luna: []
+  - gpt-5.6-luna:
+    - gpt-5.6-luna-anyapi
+    - gpt-5.6-luna-bjxapi
+    - gpt-5.6-luna-ywapi
+  - gpt-5.6-sol:
+    - gpt-5.6-sol-anyapi
+    - gpt-5.6-sol-bjxapi
+    - gpt-5.6-sol-ywapi
+  - gpt-5.6-terra:
+    - gpt-5.6-terra-anyapi
+    - gpt-5.6-terra-bjxapi
+    - gpt-5.6-terra-ywapi
+  - gpt-5.5:
+    - gpt-5.5-anyapi
+    - gpt-5.5-ywapi
+  - gpt-5.4:
+    - gpt-5.4-anyapi
+    - gpt-5.4-ywapi
+  - gpt-5.4-mini:
+    - gpt-5.4-mini-anyapi
+    - gpt-5.4-mini-ywapi
+  - gpt-5.1-codex-mini:
+    - gpt-5.1-codex-mini-anyapi
+    - gpt-5.1-codex-mini-ywapi
+  - gpt-5.1-codex-max:
+    - gpt-5.1-codex-max-anyapi
+    - gpt-5.1-codex-max-ywapi
+  - gpt-5.2:
+    - gpt-5.2-anyapi
+    - gpt-5.2-ywapi
+  - gpt-5.2-codex:
+    - gpt-5.2-codex-anyapi
+    - gpt-5.2-codex-ywapi
+  - gpt-5.3-codex:
+    - gpt-5.3-codex-anyapi
+    - gpt-5.3-codex-ywapi
+  - gemini-omni:
+    - gemini-omni-bdwapi
+  - veo3:
+    - veo3-flow2api
+    - veo3-aiapi
+  - veo3-fast:
+    - veo3-fast-flow2api
+    - veo3-fast-aiapi
+  - veo3-fast-frames:
+    - veo3-fast-frames-flow2api
+    - veo3-fast-frames-aiapi
+  - veo3-frames:
+    - veo3-frames-flow2api
+    - veo3-frames-aiapi
+  - veo3-pro:
+    - veo3-pro-flow2api
+    - veo3-pro-aiapi
+  - veo3-pro-frames:
+    - veo3-pro-frames-flow2api
+    - veo3-pro-frames-aiapi
+  - veo3.1:
+    - veo3.1-ywapi
+    - veo3.1-flow2api
+    - veo3.1-aiapi
+  - veo3.1-fast:
+    - veo3.1-fast-ywapi
+    - veo3.1-fast-flow2api
+    - veo3.1-fast-aiapi
+  - veo3.1-pro:
+    - veo3.1-pro-ywapi
+    - veo3.1-pro-flow2api
+    - veo3.1-pro-aiapi
+  - veo3.1-components:
+    - veo3.1-components-ywapi
+    - veo3.1-components-flow2api
+    - veo3.1-components-aiapi
+  - veo3.1-4k:
+    - veo3.1-4k-ywapi
+    - veo3.1-4k-flow2api
+    - veo3.1-4k-aiapi
+  - veo3.1-pro-4k:
+    - veo3.1-pro-4k-ywapi
+    - veo3.1-pro-4k-flow2api
+    - veo3.1-pro-4k-aiapi
+  - happyhorse-1.0:
+    - happyhorse-1.0-meapi
+    - happyhorse-1.0-sdlapi
+  - happyhorse-1.0-i2v:
+    - happyhorse-1.0-i2v-meapi
+    - happyhorse-1.0-i2v-sdlapi
+  - happyhorse-1.0-t2v:
+    - happyhorse-1.0-t2v-meapi
+    - happyhorse-1.0-t2v-sdlapi
+  - happyhorse-1.0-r2v:
+    - happyhorse-1.0-r2v-meapi
+    - happyhorse-1.0-r2v-sdlapi
+  - happyhorse-1.0-video-edit:
+    - happyhorse-1.0-video-edit-meapi
+    - happyhorse-1.0-video-edit-sdlapi
+  - happyhorse-1.0-stable:
+    - happyhorse-1.0-meapi-stable
+  - happyhorse-1.0-i2v-stable:
+    - happyhorse-1.0-i2v-meapi-stable
+  - happyhorse-1.0-t2v-stable:
+    - happyhorse-1.0-t2v-meapi-stable
+  - happyhorse-1.0-r2v-stable:
+    - happyhorse-1.0-r2v-meapi-stable
+  - happyhorse-1.0-video-edit-stable:
+    - happyhorse-1.0-video-edit-meapi-stable
+  - happyhorse-1.0-official:
+    - happyhorse-1.0-dashscope-official
+  - happyhorse-1.0-i2v-official:
+    - happyhorse-1.0-i2v-dashscope-official
+  - happyhorse-1.0-t2v-official:
+    - happyhorse-1.0-t2v-dashscope-official
+  - happyhorse-1.0-r2v-official:
+    - happyhorse-1.0-r2v-dashscope-official
+  - happyhorse-1.0-video-edit-official:
+    - happyhorse-1.0-video-edit-dashscope-official
+  - grok-imagine-1.0-video:
+    - grok-imagine-1.0-video-cyuapi
+    - grok-imagine-1.0-video-bdwapi
+    - grok-imagine-1.0-video-grok2api
+  - grok-imagine-video-1.5-preview:
+    - grok-imagine-video-1.5-preview-cyuapi
+    - grok-imagine-video-1.5-preview-bdwapi
+  - grok-video-3:
+    - grok-video-3-aiapi
+  - kolors-virtual-try-on-v1:
+    - kolors-virtual-try-on-v1-klingapi
+    - kolors-virtual-try-on-v1-aiapi
+  - kolors-virtual-try-on-v1-5:
+    - kolors-virtual-try-on-v1-5-klingapi
+    - kolors-virtual-try-on-v1-5-aiapi
+  - sora-2:
+    - sora-2-bdwapi
+    - sora-2-aiapi
+  - sora-2-stable:
+    - sora-2-stable-bdwapi
+    - sora-2-stable-aiapi
+  - sora-2-pro-stable:
+    - sora-2-pro-stable-aiapi
+  - sora-2-official:
+    - sora-2-fbapi-official
+    - sora-2-ywapi-official
+    - sora-2-aiapi-official
+  - sora-2-pro-official:
+    - sora-2-pro-ywapi-official
+    - sora-2-pro-aiapi-official
+  - sora2-landscape-10s:
+    - sora2-landscape-10s-aiapi
+  - sora2-portrait-10s:
+    - sora2-portrait-10s-aiapi
+  - sora2-landscape-15s:
+    - sora2-landscape-15s-aiapi
+  - sora2-portrait-15s:
+    - sora2-portrait-15s-aiapi
+  - sora2-pro-landscape-25s:
+    - sora2-pro-landscape-25s-aiapi
+  - sora2-pro-portrait-25s:
+    - sora2-pro-portrait-25s-aiapi
+  - sora2-pro-portrait-hd-15s:
+    - sora2-pro-portrait-hd-15s-aiapi
+  - sora2-pro-landscape-hd-15s:
+    - sora2-pro-landscape-hd-15s-aiapi
+  - sora2-landscape-10s-official:
+    - sora2-landscape-10s-ywapi-official
+    - sora2-landscape-10s-aiapi-official
+  - sora2-portrait-10s-official:
+    - sora2-portrait-10s-ywapi-official
+    - sora2-portrait-10s-aiapi-official
+  - sora2-landscape-15s-official:
+    - sora2-landscape-15s-ywapi-official
+    - sora2-landscape-15s-aiapi-official
+  - sora2-portrait-15s-official:
+    - sora2-portrait-15s-ywapi-official
+    - sora2-portrait-15s-aiapi-official
+  - sora2-pro-landscape-25s-official:
+    - sora2-pro-landscape-25s-ywapi-official
+    - sora2-pro-landscape-25s-aiapi-official
+  - sora2-pro-portrait-25s-official:
+    - sora2-pro-portrait-25s-ywapi-official
+    - sora2-pro-portrait-25s-aiapi-official
+  - sora2-pro-portrait-hd-15s-official:
+    - sora2-pro-portrait-hd-15s-ywapi-official
+    - sora2-pro-portrait-hd-15s-aiapi-official
+  - sora2-pro-landscape-hd-15s-official:
+    - sora2-pro-landscape-hd-15s-ywapi-official
+    - sora2-pro-landscape-hd-15s-aiapi-official
+  - sd-2-0:
+    - sd-2-0-sdlapi
+  - sd-2-0-fast:
+    - sd-2-0-fast-sdlapi
+  - sd-2-0-fast-480p: []
+  - sd-2-0-480p: []
+  - sd-2-0-1080p:
+    - sd-2-0-1080p-cliapi
+  - sd-2-0-4k:
+    - sd-2-0-4k-cliapi
+  - sd-2-0-stable:
+    - sd-2-0-lyapi-stable
+  - sd-2-0-fast-stable:
+    - sd-2-0-fast-lyapi-stable
+  - sd-2-0-mini-480p: []
+  - sd-2-0-mini:
+    - sd-2-0-mini-cliapi
+    - sd-2-0-mini-sdlapi
+  - minimax-h3: []
+  - minimax-h3-768p: []
+  - hailuo-2.3: []
+  - seed-audio-1.0: []
+  - sd-2-5:
+    - sd-2-5-cliapi
+  - sd-2-5-480p:
+    - sd-2-5-480p-cliapi
+  - wan-3.0: []
+  - wan-3.0-480p: []
+  - wan-3.0-1080p: []
+  - sd-2-5-1080p:
+    - sd-2-5-1080p-cliapi
+  - doubao-seedance-2-0-260128:
+    - sd-2-0-sdlapi
+  - doubao-seedance-2-0-fast-260128:
+    - sd-2-0-fast-sdlapi
+  - doubao-seedance-2-0-fast-260128-480p: []
+  - doubao-seedance-2-0-260128-480p: []
+  - doubao-seedance-2-0-260128-1080p:
+    - sd-2-0-1080p-cliapi
+  - doubao-seedance-2-0-260128-4k:
+    - sd-2-0-4k-cliapi
+  - doubao-seedance-2-0-260128-stable:
+    - sd-2-0-lyapi-stable
+  - doubao-seedance-2-0-fast-260128-stable:
+    - sd-2-0-fast-lyapi-stable
+  - doubao-seedance-2-0-mini-260615:
+    - sd-2-0-mini-cliapi
+    - sd-2-0-mini-sdlapi

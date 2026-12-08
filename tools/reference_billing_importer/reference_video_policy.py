@@ -54,6 +54,8 @@ def apply_config(config, vendor_for):
     names = set(overrides) | set(descriptions) | set(config.get("include_models", []))
     for name in names:
         enabled = reference_enabled(name, vendor_for(name))
+        if legacy_doubao(name) and isinstance(descriptions.get(name), str):
+            descriptions[name] = descriptions[name].replace("；" + DESCRIPTION + "。", "").replace(DESCRIPTION, "")
         for rule in (overrides.get(name) or {}).values():
             if not isinstance(rule, dict):
                 continue

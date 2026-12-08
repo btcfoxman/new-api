@@ -34,7 +34,7 @@ except ImportError as exc:  # pragma: no cover
 
 
 from reference_video_policy import (apply_config as apply_reference_config, apply_plan_rules,
-    preserve_legacy_prices, reference_enabled, legacy_doubao, DESCRIPTION as REFERENCE_DESCRIPTION)
+    preserve_legacy_prices, reference_enabled, legacy_doubao, TARGET_PRICES, DESCRIPTION as REFERENCE_DESCRIPTION)
 
 
 IMPORTER_NAMESPACE = "litellm_newapi_importer"
@@ -250,7 +250,8 @@ def _apply_sd_short_name_config_policy(config: Dict[str, Any]) -> Dict[str, Any]
             else:
                 legacy = sd_legacy_model_name(str(name))
                 if legacy != name and values is config.get("model_description_overrides"):
-                    values.setdefault(legacy, copy.deepcopy(value))
+                    description = str(value).replace("；" + REFERENCE_DESCRIPTION + "。", "").replace(REFERENCE_DESCRIPTION, "")
+                    values.setdefault(legacy, description)
 
     inherit_keys(config.get("model_description_overrides"))
     rules = config.setdefault("vendor_rules", [])
@@ -2156,8 +2157,8 @@ _KLING_4_DEFAULT_CHANNEL_NAME = "LLM-default"
 _MAGI_2_PRICES_CNY = {"magi-2-1080p": 0.5}
 _HAPPYWAN_PRICES_CNY = {"happywan-480p": 0.23, "happywan": 0.47, "happywan-1080p": 0.84}
 _CANVAS_PUBLIC_MODELS = {'sd-2-5-4k', 'sd-2-5-flash', 'sd-2-5-flash-480p', 'happyhorse-1.1', 'happyhorse-1.1-1080p', 'wan-3.0-prime', 'wan-3.0-prime-1080p', 'seedream-5.0-flash', 'seedream-5.0-pro', 'seedream-5.5', 'sd-music-1.0-preview'}
-_CANVAS_PUBLIC_MODELS |= set(_HAPPYWAN_PRICES_CNY)
-_SCOPED_PUBLIC_MODELS = _CANVAS_PUBLIC_MODELS | set(_KLING_4_PRICE_PER_SECOND_CNY) | set(_MAGI_2_PRICES_CNY)
+_CANVAS_PUBLIC_MODELS |= set(_HAPPYWAN_PRICES_CNY) | {"sd-2-0-mini-480p"}
+_SCOPED_PUBLIC_MODELS = _CANVAS_PUBLIC_MODELS | set(_KLING_4_PRICE_PER_SECOND_CNY) | set(_MAGI_2_PRICES_CNY) | set(TARGET_PRICES)
 _MAGI_2_DESCRIPTION = "Magi-2 1080P 视频生成模型，支持文生、图生、首尾帧及多模态参考，生成 4～30 秒视频；支持 16:9、9:16、1:1、4:3、3:4、21:9，最多 10 图、5 视频、5 音频，共 20 份参考素材。视频和音频各自累计不超过 30 秒，单段 2～30 秒。支持 OpenAI 视频与 Ark 任务格式。"
 
 

@@ -56,6 +56,8 @@ def build_changes(raw_options: dict, config: dict, models: list[str]) -> tuple[d
         assert {k: v for k, v in after[key].items() if k not in selected} == {
             k: v for k, v in parsed[key].items() if k not in selected}
     for model in selected:
+        if legacy_doubao(model):
+            continue
         assert {k: v for k, v in after["ModelPriceByGroup"][model].items() if k != "default"} == {
             k: v for k, v in parsed["ModelPriceByGroup"][model].items() if k != "default"}
     assert after["GroupRatio"] == parsed["GroupRatio"]

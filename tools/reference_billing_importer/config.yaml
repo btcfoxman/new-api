@@ -1,0 +1,842 @@
+model_description_overrides:
+  sd-2-0-mini-480p: Seedance 2.0 Mini 原生480P视频生成，支持文生、图生和多模态参考，4～15秒；参考视频输出同价。
+  sd-2-5-4k: Seedance 2.5 视频生成，固定 4K，时长 4～30 秒。支持文本、图片、视频及音频参考。；参考视频输出同价。
+  sd-2-5-flash: Seedance 2.5 Flash 视频生成，固定 720P，时长 4～30 秒。支持文本、图片、视频及音频参考。；参考视频输出同价。
+  sd-2-5-flash-480p: Seedance 2.5 Flash 视频生成，固定 480P，时长 4～30 秒。支持文本、图片、视频及音频参考。；参考视频输出同价。
+  happywan-480p: HappyWan 视频生成，固定 480p，时长 4～45 秒。支持文生、首尾帧及多模态参考；最多 50 张图、10 段视频、10
+    段音频，共 70 份素材。支持 OpenAI 视频与 Ark 任务接口。；参考视频输出同价。
+  happywan: HappyWan 视频生成，固定 720p，时长 4～45 秒。支持文生、首尾帧及多模态参考；最多 50 张图、10 段视频、10 段音频，共
+    70 份素材。支持 OpenAI 视频与 Ark 任务接口。；参考视频输出同价。
+  happywan-1080p: HappyWan 视频生成，固定 1080p，时长 4～45 秒。支持文生、首尾帧及多模态参考；最多 50 张图、10 段视频、10
+    段音频，共 70 份素材。支持 OpenAI 视频与 Ark 任务接口。；参考视频输出同价。
+  happyhorse-1.1: HappyHorse 1.1 视频生成，固定 720P，时长 4～15 秒。支持文本及图片参考。；参考视频输出同价。
+  happyhorse-1.1-1080p: HappyHorse 1.1 视频生成，固定 1080P，时长 4～15 秒。支持文本及图片参考。；参考视频输出同价。
+  wan-3.0-prime: Wan 3.0 Prime 视频生成，固定 720P，时长 4～15 秒。支持文本、图片、视频及音频参考。；参考视频输出同价。
+  wan-3.0-prime-1080p: Wan 3.0 Prime 视频生成，固定 1080P，时长 4～15 秒。支持文本、图片、视频及音频参考。；参考视频输出同价。
+  seedream-5.0-flash: Seedream 5.0 Flash 图片生成，支持文本和图片参考，分辨率可选 1.5K、2K。
+  seedream-5.0-pro: Seedream 5.0 Pro 图片生成，支持文本和图片参考，分辨率可选 1.5K、2K。
+  seedream-5.5: Seedream 5.5 图片生成，支持文本和图片参考，分辨率可选 1.5K、2K。
+  sd-music-1.0-preview: SeedMusic 1.0 Preview 文本生成音乐，纯文本提示词 1～4000 字符，单首时长 30～360
+    秒。
+  magi-2-1080p: Magi-2 1080P 视频生成模型，支持文生、图生、首尾帧及多模态参考，生成 4～30 秒视频；支持 16:9、9:16、1:1、4:3、3:4、21:9，最多
+    10 图、5 视频、5 音频，共 20 份参考素材。视频和音频各自累计不超过 30 秒，单段 2～30 秒。支持 OpenAI 视频与 Ark 任务格式。
+  muse-video: Meta Muse 视频生成模型，支持文生视频、首尾帧过渡与多参考图驱动，支持 16:9、9:16、1:1 等多种画幅比例；支持 5、8、10
+    秒单视频，以及最高 30 秒多镜头拼接视频。
+  muse-image: Muse Image 是 Meta 的图像生成模型，支持快速、高质量的图像生成和编辑，支持灵活的图像尺寸和高保真图像输入。
+  suno-v5: Suno v5 音乐生成模型，支持提示词描述模式、歌词高级模式和纯伴奏/轻音乐生成。
+  suno-v5.5: Suno v5.5 音乐生成模型（别名 chirp-fenix，modelId 128），固定消耗 73 credits。
+  seed-audio-1.0: Seed Audio 1.0 声音生成模型（modelId 126），按提示词字符数动态计算 credits。
+  minimax-speech-2.8-hd: MiniMax Speech 2.8 HD 高清语音模型（别名 speech-2.8-hd，modelId 127），支持音色与输出参数覆盖并按提示词字符数动态计算
+    credits。
+  lyria-3-pro: Lyria 3 Pro 音乐生成模型（别名 lyria-3-pro-preview，modelId 129），固定消耗 42 credits。
+  minimax-music-v2.6: MiniMax Music V2.6 音乐生成模型，支持提示词描述模式、歌词高级模式和纯伴奏/轻音乐生成。
+  sonauto-v3: Sonauto V3 音乐生成模型，支持提示词描述模式、歌词高级模式和纯伴奏/轻音乐生成。
+  mureka-v9: Mureka V9 音乐生成模型，支持提示词描述模式、歌词高级模式和纯伴奏/轻音乐生成。
+  kling-4.0: Kling 4.0 视频生成模型，支持文生、图生、首尾帧及全能参考，默认音画同出；最多支持 10 张参考图和 5 段参考视频，全能模式支持公网
+    URL 参考音频，可使用 audio_url、audio_urls 或 content 中的 audio_url，具体支持范围以请求入口和所选上游路由为准；支持生成
+    4～30 秒视频，固定 720P。
+  kling-4.0-1080p: Kling 4.0 1080P 独立计价模型，支持文生、图生、首尾帧及全能参考，默认音画同出；最多支持 10 张参考图和 5
+    段参考视频，全能模式支持公网 URL 参考音频，可使用 audio_url、audio_urls 或 content 中的 audio_url，具体支持范围以请求入口和所选上游路由为准；支持生成
+    4～30 秒视频，固定 1080P。
+  doubao-seedream-5-0-260128: Doubao Seedream 5.0 图片生成/编辑模型，按次计费。
+  doubao-seedream-5-0-pro-260628: Sdream 5.0 Pro 图片生成/编辑模型，固定按次计费 0.15。
+  doubao-seedream-4-5-251128: Doubao Seedream 4.5 图片生成/编辑模型，按次计费。
+  sora-2: Sora 2，openai最新的视频生成模型比之前的系统更加物理精准、逼真，并且更易于控制。它还支持同步对话和音效。default/stable/official支持4s/8s/12s，720x1280。
+  gpt-image-2-2k: GPT Image 2 2K 是我们最先进的图像生成模型，支持快速、高质量的图像生成和编辑。它支持 2K 图像尺寸和高保真图像输入。
+  gpt-image-2-4k: GPT Image 2 4K 是我们最先进的图像生成模型，支持快速、高质量的图像生成和编辑。它支持 4K 图像尺寸和高保真图像输入。
+  gpt-image-2.5-flare: GPT Image 2.5 Flare 是 OpenAI 面向快速、高质量图像生成和编辑的轻量模型，支持灵活的图像尺寸和高保真图像输入，并提升了精确编辑和主体保持能力。
+  gpt-image-2.5-flare-2k: GPT Image 2.5 Flare 2K 是 OpenAI 面向快速、高质量图像生成和编辑的轻量模型，支持
+    2K 图像尺寸和高保真图像输入，并提升了精确编辑和主体保持能力。
+  gpt-image-2.5-flare-4k: GPT Image 2.5 Flare 4K 是 OpenAI 面向快速、高质量图像生成和编辑的轻量模型，支持
+    4K 图像尺寸和高保真图像输入，并提升了精确编辑和主体保持能力。
+  gpt-image-2.5-sunburst: GPT Image 2.5 Sunburst 是 OpenAI 注重画质与编辑精度的图像生成和编辑模型，支持灵活的图像尺寸和高保真图像输入，擅长精确编辑与保持参考主体。
+  gpt-image-2.5-sunburst-2k: GPT Image 2.5 Sunburst 2K 是 OpenAI 注重画质与编辑精度的图像生成和编辑模型，支持
+    2K 图像尺寸和高保真图像输入，擅长精确编辑与保持参考主体。
+  gpt-image-2.5-sunburst-4k: GPT Image 2.5 Sunburst 4K 是 OpenAI 注重画质与编辑精度的图像生成和编辑模型，支持
+    4K 图像尺寸和高保真图像输入，擅长精确编辑与保持参考主体。
+  gpt-6-astra: GPT-6 Astra 是 OpenAI 面向高难度实际工作的旗舰大语言模型，擅长复杂推理、编程、计算机操作、科研分析和多步骤智能体任务，并能以更少的输出
+    Token 完成部分复杂工作。
+  gpt-6-sol: GPT-6 Sol 是 OpenAI 面向编程与智能体工作流的高性能大语言模型，适合多步骤开发、工具调用和日常专业工作，兼顾任务处理能力、速度与成本。
+  gpt-6.1-sol: GPT-6.1 Sol 是 OpenAI 面向复杂实际工作与智能体任务的高性能大语言模型，以更低成本提供接近 GPT-6 Astra
+    的能力，适合编程、推理和多步骤工具调用。
+  gpt-6-luna: GPT-6 Luna 是 OpenAI 面向聚焦任务与高并发工作流的高效率大语言模型，侧重响应速度和使用成本，适合批量内容处理与常规智能体任务。
+  sd-2-0-fast: Sd 2.0 fast 720p 独立计价模型，支持文生、图生、多帧参考、全能参考，default分组支持4~15秒。；参考视频输出同价。
+  sd-2-0-fast-480p: Sd 2.0 fast 480P 独立计价模型，支持文生、图生、多帧参考、全能参考，支持4~15秒，固定480P。；参考视频输出同价。
+  sd-2-0-mini: Sd 2.0 mini 720p 独立计价模型，支持文生、图生、多帧参考、全能参考，default分组支持4~15秒。；参考视频输出同价。
+  sd-2-0: Sd 2.0 720p 视频生成模型，支持文生、图生、多帧参考、全能参考，支持4~15秒，720p。；参考视频输出同价。
+  sd-2-0-480p: Seedance 2.0 480P 独立计价模型，支持文生、图生、多帧参考、全能参考，支持4~15秒，固定480P。；参考视频输出同价。
+  sd-2-0-1080p: Sd 2.0 1080P 独立计价模型，支持文生、图生、多帧参考、全能参考，支持4~15秒，固定1080P。；参考视频输出同价。
+  sd-2-0-4k: Sd 2.0 4K 独立计价模型，支持文生、图生、多帧参考、全能参考，支持4~15秒，固定4K。；参考视频输出同价。
+  sd-2-5: Sd 2.5 视频生成模型，支持文生、图生、多模态参考及纯音频输入；最多支持 30 张图片、10 个视频和 10 个音频，且总素材数不超过 50
+    个；参考视频、参考音频及纯音频时长均为 2～30 秒；支持生成 4～30 秒视频，固定 720P。；参考视频输出同价。
+  sd-2-5-480p: Sd 2.5 480P 独立计价模型，支持文生、图生、多模态参考及纯音频输入；最多支持 30 张图片、10 个视频和 10 个音频，且总素材数不超过
+    50 个；参考视频、参考音频及纯音频时长均为 2～30 秒；支持生成 4～30 秒视频，固定 480P。；参考视频输出同价。
+  sd-2-5-1080p: Sd 2.5 1080P 独立计价模型，支持文生、图生、多模态参考及纯音频输入；最多支持 30 张图片、10 个视频和 10 个音频，且总素材数不超过
+    50 个；参考视频、参考音频及纯音频时长均为 2～30 秒；支持生成 4～30 秒视频，固定 1080P。；参考视频输出同价。
+  wan-3.0: Wan 3.0 720p 是阿里巴巴推出的新一代 AI 视频生成模型，支持最长 30 秒的高清视听内容创作，支持10图5音频5视频。；参考视频输出同价。
+  wan-3.0-480p: Wan 3.0 480p 是阿里巴巴推出的新一代 AI 视频生成模型，支持最长 30 秒的高清视听内容创作，支持10图5音频5视频。；参考视频输出同价。
+  wan-3.0-1080p: Wan 3.0 1080p 是阿里巴巴推出的新一代 AI 视频生成模型，支持最长 30 秒的高清视听内容创作，支持10图5音频5视频。；参考视频输出同价。
+  grok-imagine-1.0-video: Grok 超清视频模型，支持 720p。
+  grok-imagine-video-1.5-preview: Grok 1.5 视频模型，支持 720p。
+  happyhorse-1.0: HappyHorse 1.0 阿里视频生成聚合模型，通过 mode 区分文生视频、首帧图生视频、参考图生视频和视频编辑，官方支持
+    720P/1080P。default/stable仅支持720p。支持5~15秒。；参考视频输出同价。
+  happyhorse-1.0-t2v: HappyHorse 1.0 文生视频模型，支持 prompt、duration、ratio、resolution、watermark、seed
+    等参数。官方支持 720P/1080P。default/stable仅支持720p。支持5~15秒。；参考视频输出同价。
+  happyhorse-1.0-i2v: HappyHorse 1.0 首帧图生视频模型，支持 first_frame 图像与文本提示词生成视频。官方支持 720P/1080P。default/stable仅支持720p。支持5~15秒。；参考视频输出同价。
+  happyhorse-1.0-r2v: HappyHorse 1.0 参考生视频模型，支持 1~9 张 reference_image 与文本提示词生成视频。官方支持
+    720P/1080P。default/stable仅支持720p。支持5~15秒。；参考视频输出同价。
+  happyhorse-1.0-video-edit: HappyHorse 1.0 视频编辑模型，支持输入视频、参考图与指令式 prompt。官方支持 720P/1080P。default/stable仅支持720p。支持5~15秒。；参考视频输出同价。
+  viduq3-turbo: Vidu Q3 Turbo 视频生成模型，支持文生视频、图生视频和首尾帧生视频，覆盖 540P/720P/1080P 分辨率。支持5~15秒。
+  vidu-q4: Vidu Q4 视频生成模型，支持单图与多图参考，至少需要 1 张图片，最多支持 15 张参考图及 3 段 MP3 参考音频；每段音频 3～12
+    秒、最大 50MB，暂不支持参考视频、纯文生及指定首尾帧；支持生成 3～16 秒视频，固定 720P。
+  vidu-q4-540p: Vidu Q4 540P 独立计价模型，支持单图与多图参考，至少需要 1 张图片，最多支持 15 张参考图及 3 段 MP3 参考音频；每段音频
+    3～12 秒、最大 50MB，暂不支持参考视频、纯文生及指定首尾帧；支持生成 3～16 秒视频，固定 540P。
+  minimax-h3: MiniMax H3 视频生成模型，支持文生视频、图片与音频参考，支持 5~15 秒生成，resolution 支持 1440p(2k)。
+  minimax-h3-768p: MiniMax H3 768p 视频生成模型，支持文生视频、图片与音频参考，支持 5~15 秒生成，resolution 固定
+    768p。
+  hailuo-2.3: MiniMax Hailuo 2.3 视频生成模型，需要首帧图片，仅提交 6 秒或 10 秒，非标准时长自动降级。
+include_models:
+- sd-2-0-mini-480p
+- happywan-480p
+- happywan
+- happywan-1080p
+- sd-2-5-4k
+- sd-2-5-flash
+- sd-2-5-flash-480p
+- happyhorse-1.1
+- happyhorse-1.1-1080p
+- wan-3.0-prime
+- wan-3.0-prime-1080p
+- seedream-5.0-flash
+- seedream-5.0-pro
+- seedream-5.5
+- sd-music-1.0-preview
+- magi-2-1080p
+- muse-video
+- muse-image
+- kling-4.0
+- kling-4.0-1080p
+- vidu-q4
+- vidu-q4-540p
+groups:
+  default:
+    billing_mode: per_call
+  stable:
+    billing_mode: per_second
+  official:
+    billing_mode: per_second
+vendor_rules:
+- prefix: magi-2
+  vendor: SandAI
+- prefix: muse-
+  vendor: Meta
+- prefix: claude
+  vendor: Anthropic
+- prefix: gpt
+  vendor: OpenAI
+- prefix: sora
+  vendor: OpenAI
+- prefix: veo
+  vendor: Google
+- prefix: gemini
+  vendor: Google
+- prefix: nano-banana
+  vendor: Google
+- prefix: doubao-seedance
+  vendor: ByteDance
+- prefix: seedream-
+  vendor: ByteDance
+- prefix: doubao-seedream
+  vendor: ByteDance
+- prefix: sd-2-0
+  vendor: ByteDance
+- prefix: sd-2-5
+  vendor: ByteDance
+- prefix: wan-3.0
+  vendor: Alibaba
+- prefix: happyhorse
+  vendor: Alibaba
+- prefix: happywan
+  vendor: Alibaba
+- prefix: vidu
+  vendor: Vidu
+- prefix: grok
+  vendor: xAI
+- prefix: kling
+  vendor: Kling(可灵)
+- prefix: suno
+  vendor: Suno
+- prefix: seed-audio
+  vendor: ByteDance
+- prefix: minimax-speech
+  vendor: MiniMax
+- prefix: minimax-music
+  vendor: MiniMax
+- prefix: lyria
+  vendor: Google
+- prefix: sonauto
+  vendor: Sonauto
+- prefix: mureka
+  vendor: Mureka
+- prefix: minimax-h3
+  vendor: MiniMax
+- prefix: hailuo
+  vendor: MiniMax
+pricing:
+  model_price_overrides: {}
+  model_price_by_group_overrides:
+    sd-2-5-4k:
+      default:
+        billing_mode: per_second
+        base_price: 3.3
+        ignore_other_ratios: true
+        dimensions:
+          mode: per_second
+          price: 3.72
+    sd-2-5-flash:
+      default:
+        billing_mode: per_second
+        base_price: 0.48
+        ignore_other_ratios: true
+        dimensions:
+          mode: per_second
+          price: 0.72
+    sd-2-5-flash-480p:
+      default:
+        billing_mode: per_second
+        base_price: 0.24
+        ignore_other_ratios: true
+        dimensions:
+          mode: per_second
+          price: 0.34
+    happywan-480p:
+      default:
+        billing_mode: per_second
+        base_price: 0.18
+        ignore_other_ratios: true
+        dimensions:
+          mode: per_second
+          price: 0.23
+    happywan:
+      default:
+        billing_mode: per_second
+        base_price: 0.36
+        ignore_other_ratios: true
+        dimensions:
+          mode: per_second
+          price: 0.47
+    happywan-1080p:
+      default:
+        billing_mode: per_second
+        base_price: 0.66
+        ignore_other_ratios: true
+        dimensions:
+          mode: per_second
+          price: 0.84
+    happyhorse-1.1:
+      default:
+        billing_mode: per_second
+        base_price: 0.53
+        ignore_other_ratios: true
+        dimensions:
+          mode: per_second
+          price: 0.53
+    happyhorse-1.1-1080p:
+      default:
+        billing_mode: per_second
+        base_price: 0.68
+        ignore_other_ratios: true
+        dimensions:
+          mode: per_second
+          price: 0.68
+    wan-3.0-prime:
+      default:
+        billing_mode: per_second
+        base_price: 1.24
+        ignore_other_ratios: true
+        dimensions:
+          mode: per_second
+          price: 1.24
+    wan-3.0-prime-1080p:
+      default:
+        billing_mode: per_second
+        base_price: 2.48
+        ignore_other_ratios: true
+        dimensions:
+          mode: per_second
+          price: 2.48
+    seedream-5.0-flash:
+      default:
+        billing_mode: per_call
+        base_price: 0.113
+        ignore_other_ratios: true
+        dimensions:
+          mode: resolution
+          resolution_prices:
+            1.5k: 0.113
+            2k: 0.113
+    seedream-5.0-pro:
+      default:
+        billing_mode: per_call
+        base_price: 0.15
+        ignore_other_ratios: true
+    seedream-5.5:
+      default:
+        billing_mode: per_call
+        base_price: 0.15
+        ignore_other_ratios: true
+        dimensions:
+          mode: resolution
+          resolution_prices:
+            1.5k: 0.15
+            2k: 0.225
+    sd-music-1.0-preview:
+      default:
+        billing_mode: per_call
+        base_price: 0.225
+        ignore_other_ratios: true
+        dimensions:
+          mode: per_call
+          price: 0.225
+    magi-2-1080p:
+      default:
+        billing_mode: per_second
+        base_price: 0.36
+        ignore_other_ratios: true
+        dimensions:
+          mode: per_second
+          price: 0.36
+    muse-video:
+      default:
+        billing_mode: per_second
+        base_price: 0.07
+        ignore_other_ratios: true
+        dimensions:
+          mode: per_second
+          price: 0.07
+    muse-image:
+      default:
+        billing_mode: per_call
+        base_price: 0.04
+        dimensions:
+          mode: per_call
+          price: 0.04
+    vidu-q4-540p:
+      default:
+        billing_mode: per_second
+        base_price: 0.25
+        dimensions:
+          mode: per_second
+          price: 0.25
+    vidu-q4:
+      default:
+        billing_mode: per_second
+        base_price: 0.45
+        dimensions:
+          mode: per_second
+          price: 0.45
+    kling-4.0:
+      default:
+        billing_mode: per_second
+        base_price: 0.4
+        dimensions:
+          mode: per_second
+          price: 0.4
+    kling-4.0-1080p:
+      default:
+        billing_mode: per_second
+        base_price: 0.58
+        dimensions:
+          mode: per_second
+          price: 0.58
+    suno-v5:
+      default:
+        billing_mode: per_call
+        base_price: 0.24
+        dimensions:
+          mode: per_call
+          price: 0.24
+    suno-v5.5:
+      default:
+        billing_mode: per_call
+        base_price: 0.36
+        dimensions:
+          mode: per_call
+          price: 0.36
+    seed-audio-1.0:
+      default:
+        billing_mode: per_call
+        base_price: 0.01
+        dimensions:
+          mode: per_call
+          price: 0.01
+    minimax-speech-2.8-hd:
+      default:
+        billing_mode: per_call
+        base_price: 0.01
+        dimensions:
+          mode: per_call
+          price: 0.01
+    lyria-3-pro:
+      default:
+        billing_mode: per_call
+        base_price: 0.28
+        dimensions:
+          mode: per_call
+          price: 0.28
+    minimax-music-v2.6:
+      default:
+        billing_mode: per_call
+        base_price: 0.15
+        dimensions:
+          mode: per_call
+          price: 0.15
+    sonauto-v3:
+      default:
+        billing_mode: per_call
+        base_price: 0.32
+        dimensions:
+          mode: per_call
+          price: 0.32
+    mureka-v9:
+      default:
+        billing_mode: per_call
+        base_price: 0.24
+        dimensions:
+          mode: per_call
+          price: 0.24
+    doubao-seedream-5-0-260128:
+      default:
+        billing_mode: per_call
+        base_price: 0.05
+        dimensions:
+          mode: per_call
+          price: 0.05
+    doubao-seedream-5-0-pro-260628:
+      default:
+        billing_mode: per_call
+        base_price: 0.15
+        dimensions:
+          mode: per_call
+          price: 0.15
+    doubao-seedream-4-5-251128:
+      default:
+        billing_mode: per_call
+        base_price: 0.06
+        dimensions:
+          mode: per_call
+          price: 0.06
+    nano-banana-2:
+      default:
+        billing_mode: per_call
+        base_price: 0.1
+        dimensions:
+          mode: per_call
+          price: 0.1
+    nano-banana-2-2k:
+      default:
+        billing_mode: per_call
+        base_price: 0.1
+        dimensions:
+          mode: per_call
+          price: 0.1
+    nano-banana-2-4k:
+      default:
+        billing_mode: per_call
+        base_price: 0.2
+        dimensions:
+          mode: per_call
+          price: 0.2
+    nano-banana-pro:
+      default:
+        billing_mode: per_call
+        base_price: 0.15
+        dimensions:
+          mode: per_call
+          price: 0.15
+    nano-banana-pro-2k:
+      default:
+        billing_mode: per_call
+        base_price: 0.15
+        dimensions:
+          mode: per_call
+          price: 0.15
+    nano-banana-pro-4k:
+      default:
+        billing_mode: per_call
+        base_price: 0.3
+        dimensions:
+          mode: per_call
+          price: 0.3
+    sora-2:
+      default:
+        billing_mode: per_second
+        base_price: 0.15
+        dimensions:
+          mode: per_second
+          price: 0.15
+      stable:
+        billing_mode: per_second
+        base_price: 0.1
+        dimensions:
+          mode: per_second
+          price: 0.1
+    sora-2-pro:
+      default:
+        billing_mode: per_second
+        base_price: 0.8
+        dimensions:
+          mode: per_second
+          price: 0.8
+    sd-2-0:
+      default:
+        billing_mode: per_second
+        base_price: 0.4
+        dimensions:
+          mode: per_second
+          price: 0.4
+      stable:
+        billing_mode: per_second
+        base_price: 0.55
+        dimensions:
+          mode: per_second
+          price: 0.55
+      official:
+        billing_mode: per_second
+        base_price: 1.2
+        dimensions:
+          mode: per_second
+          price: 1.2
+    sd-2-0-fast:
+      default:
+        billing_mode: per_second
+        base_price: 0.24
+        dimensions:
+          mode: per_second
+          price: 0.24
+      stable:
+        billing_mode: per_second
+        base_price: 0.4
+        dimensions:
+          mode: per_second
+          price: 0.4
+      official:
+        billing_mode: per_second
+        base_price: 1.0
+        dimensions:
+          mode: per_second
+          price: 1.0
+    sd-2-0-mini:
+      default:
+        billing_mode: per_second
+        base_price: 0.23
+        dimensions:
+          mode: per_second
+          price: 0.23
+    sd-2-0-fast-480p:
+      default:
+        billing_mode: per_second
+        base_price: 0.12
+        dimensions:
+          mode: per_second
+          price: 0.12
+    sd-2-0-480p:
+      default:
+        billing_mode: per_second
+        base_price: 0.18
+        dimensions:
+          mode: per_second
+          price: 0.18
+    sd-2-0-1080p:
+      default:
+        billing_mode: per_second
+        base_price: 0.95
+        dimensions:
+          mode: per_second
+          price: 0.95
+    sd-2-0-4k:
+      default:
+        billing_mode: per_second
+        base_price: 2.48
+        dimensions:
+          mode: per_second
+          price: 2.48
+    sd-2-5:
+      default:
+        billing_mode: per_second
+        base_price: 0.71
+        dimensions:
+          mode: per_second
+          price: 0.71
+    sd-2-5-480p:
+      default:
+        billing_mode: per_second
+        base_price: 0.36
+        dimensions:
+          mode: per_second
+          price: 0.36
+    sd-2-5-1080p:
+      default:
+        billing_mode: per_second
+        base_price: 1.89
+        dimensions:
+          mode: per_second
+          price: 1.89
+    wan-3.0:
+      default:
+        billing_mode: per_second
+        base_price: 0.42
+        dimensions:
+          mode: per_second
+          price: 0.42
+    wan-3.0-480p:
+      default:
+        billing_mode: per_second
+        base_price: 0.25
+        dimensions:
+          mode: per_second
+          price: 0.25
+    wan-3.0-1080p:
+      default:
+        billing_mode: per_second
+        base_price: 0.85
+        dimensions:
+          mode: per_second
+          price: 0.85
+    grok-imagine-1.0-video:
+      default:
+        billing_mode: per_second
+        base_price: 0.08
+        dimensions:
+          mode: per_second
+          price: 0.08
+    grok-imagine-video-1.5-preview:
+      default:
+        billing_mode: per_second
+        base_price: 0.1
+        dimensions:
+          mode: per_second
+          price: 0.1
+    minimax-h3:
+      default:
+        billing_mode: per_second
+        base_price: 0.25
+        dimensions:
+          mode: per_second
+          price: 0.25
+    minimax-h3-768p:
+      default:
+        billing_mode: per_second
+        base_price: 0.16
+        dimensions:
+          mode: per_second
+          price: 0.16
+    hailuo-2.3:
+      default:
+        billing_mode: per_second
+        base_price: 0.04
+        dimensions:
+          mode: per_second
+          price: 0.04
+    sd-2-0-mini-480p:
+      default:
+        billing_mode: per_second
+        base_price: 0.12
+        dimensions:
+          mode: per_second
+          price: 0.12
+  model_ratio_overrides:
+    claude-opus-4-6: 2.5
+    claude-opus-4-6-stable: 2.5
+    claude-opus-4-6-official: 3.0
+    claude-opus-4-7: 2.5
+    claude-opus-4-7-stable: 2.5
+    claude-opus-4-7-official: 3.0
+    claude-opus-4-8: 2.5
+    claude-opus-4-8-stable: 2.5
+    claude-opus-4-8-official: 3.0
+    claude-sonnet-4-6: 1.5
+    claude-sonnet-4-6-stable: 1.5
+    claude-sonnet-4-6-official: 1.8
+  price_markup_ratio_overrides: {}
+  lookup_model_aliases:
+    sd-2-0-fast:
+      hmapi:
+      - jimeng-video-seedance-2.0-fast
+      - HM-Video-SD2.0Fast
+    sd-2-0:
+      hmapi:
+      - jimeng-video-seedance-2.0
+      - HM-Video-SD2.0
+    doubao-seedance-1-5-pro-251215:
+      hmapi:
+      - jimeng-video-3.5-pro
+      - HM-Video-SD1.5Pro
+    doubao-seedance-1-0-pro-250528:
+      hmapi:
+      - jimeng-video-3.0-pro
+      - HM-Video-SD1.0
+    doubao-seedance-1-0-pro-fast-251015:
+      hmapi:
+      - jimeng-video-3.0-fast
+      - HM-Video-SD1.0Fast
+    doubao-seedance-1-0-lite-i2v-250428:
+      hmapi:
+      - jimeng-video-3.0
+      - HM-Video-SD1.0Mini
+    doubao-seedance-1-0-lite-t2v-250428:
+      hmapi:
+      - jimeng-video-3.0
+      - HM-Video-SD1.0Mini
+    nano-banana:
+      ywapi:
+      - gemini-2.5-flash-image-preview
+    nano-banana-2:
+      ywapi:
+      - gemini-3.1-flash-image-preview
+    nano-banana-2-2k:
+      ywapi:
+      - gemini-3.1-flash-image-preview
+    nano-banana-2-4k:
+      ywapi:
+      - gemini-3.1-flash-image-preview
+    nano-banana-pro:
+      ywapi:
+      - gemini-3-pro-image-preview
+    nano-banana-pro-2k:
+      ywapi:
+      - gemini-3-pro-image-preview
+    nano-banana-pro-4k:
+      ywapi:
+      - gemini-3-pro-image-preview
+    doubao-seedream-3-0-t2i-250415:
+      hmapi:
+      - jimeng-3.0
+      - HM-Image-3.0
+    doubao-seedream-4-0-250828:
+      hmapi:
+      - jimeng-4.0
+      - HM-Image-4.0
+    doubao-seedream-4-5-251128:
+      hmapi:
+      - jimeng-4.5
+      - HM-Image-4.5
+    doubao-seedream-5-0-260128:
+      hmapi:
+      - jimeng-5.0
+      - HM-Image-5.0Lite
+    sora-2-stable:
+      bdwapi:
+      - sora-2-teshu
+      - sora-2-yanyu
+    sora-2-official:
+      bdwapi:
+      - sora-2-bdwapi-official
+  lookup_source_priority_rules:
+  - prefix: claude
+    providers:
+    - ywapi
+    exclusive: true
+  - prefix: gpt
+    providers:
+    - ywapi
+    exclusive: true
+  - match: sora-2-stable
+    group: stable
+    providers:
+    - bdwapi
+    exclusive: true
+  - match: sora-2
+    group: default
+    providers:
+    - wtapi
+    exclusive: true
+  - match: sora-2-official
+    group: official
+    providers:
+    - bdwapi
+    exclusive: true
+  - match: sora-2-pro
+    group: default
+    providers:
+    - wtapi
+    exclusive: true
+  - match: sora-2-pro-stable
+    group: stable
+    providers:
+    - wtapi
+    exclusive: true
+  - match: sora-2-pro-official
+    group: official
+    providers:
+    - wtapi
+    exclusive: true
+  - match: sd-2-0-fast-480p
+    skip: true
+  - match: sd-2-0-480p
+    skip: true
+  - match: sd-2-0-1080p
+    skip: true
+  - match: sd-2-0-4k
+    skip: true
+  - match: sd-2-5
+    skip: true
+  - match: sd-2-5-480p
+    skip: true
+  - match: sd-2-5-1080p
+    skip: true
+  - match: wan-3.0
+    skip: true
+  - match: wan-3.0-480p
+    skip: true
+  - match: wan-3.0-1080p
+    skip: true
+  - prefix: doubao-seedance-
+    group: default
+    providers:
+    - hmapi
+    exclusive: true
+  - prefix: doubao-seedance-
+    group: stable
+    providers:
+    - aiapi
+    exclusive: true
+  - prefix: doubao-seedance-
+    group: official
+    providers:
+    - hmapi
+    exclusive: true
+  - match: doubao-seedream-5-0-pro-260628
+    skip: true
+  - prefix: doubao-seedream-
+    providers:
+    - hmapi
+    exclusive: true
+  - prefix: veo
+    providers:
+    - wtapi
+    exclusive: true
+  - prefix: nano-banana-2
+    providers:
+    - ywapi
+    exclusive: true
+  - prefix: nano-banana-pro
+    providers:
+    - ywapi
+    exclusive: true
+  - prefix: nano-banana
+    providers:
+    - ywapi
+    exclusive: true
+  - prefix: sora
+    providers:
+    - wtapi
+    exclusive: true
+  - prefix: grok
+    providers:
+    - wtapi
+    exclusive: true
+  - prefix: kling-4.0
+    providers:
+    - wtapi
+    exclusive: true
