@@ -1802,7 +1802,7 @@ def _endpoints_json_for_model(model_name: str, tag: str) -> str:
                     "path": f"/{operation}/kling-4.0",
                     "method": "POST",
                 }
-        if name.startswith("happyhorse") or name.startswith("wan-3.0"):
+        if name.startswith("happyhorse") or name.startswith("wan-3.0") or name in {"happywan", "happywan-480p", "happywan-1080p"}:
             endpoints["happyhorse-aliyun"] = {
                 "path": "/api/v1/services/aigc/video-generation/video-synthesis",
                 "method": "POST",

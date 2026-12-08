@@ -4,6 +4,10 @@ on:
     branches: [feature/reference-billing-20261208]
   workflow_dispatch:
     inputs:
+      importer_only:
+        description: Validate catalog-only changes without rebuilding unchanged application code
+        type: boolean
+        default: false
       image_artifact_sha:
         description: Export an already-built immutable image for verified offline delivery
         type: string
@@ -17,7 +21,7 @@ permissions:
   packages: read
 jobs:
   validate:
-    if: ${{ !inputs.retention_only && inputs.image_artifact_sha == '' }}
+    if: ${{ !inputs.importer_only && !inputs.retention_only && inputs.image_artifact_sha == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     services:
@@ -61,7 +65,7 @@ jobs:
           cd ..
           go build -o /tmp/new-api-validated .
   baseline:
-    if: ${{ !inputs.retention_only && inputs.image_artifact_sha == '' }}
+    if: ${{ !inputs.importer_only && !inputs.retention_only && inputs.image_artifact_sha == '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -87,6 +91,18 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install pytest==8.3.5
       - run: python -m pytest -q tests/test_tcr_retention.py
+  importer:
+    if: ${{ inputs.importer_only }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pytest==8.3.5 PyYAML==6.0.3
+      - name: Verify scoped metadata transactions and preserved billing rules
+        run: python -m pytest -q tools/reference_billing_importer/metadata_only_test.py tools/reference_billing_importer/reference_video_policy_test.py tools/reference_billing_importer/sd_short_alias_smoke_test.py tools/reference_billing_importer/reviewed_video_prices_test.py
   image_artifact:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.image_artifact_sha != '' }}
     runs-on: ubuntu-latest
