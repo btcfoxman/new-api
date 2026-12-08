@@ -45,6 +45,7 @@ import PricingCardSkeleton from './PricingCardSkeleton';
 import { useMinimumLoadingTime } from '../../../../../hooks/common/useMinimumLoadingTime';
 import { renderLimitedItems } from '../../../../common/ui/RenderUtils';
 import { useIsMobile } from '../../../../../hooks/common/useIsMobile';
+import { isReferenceVideoBilled } from '../../../../../helpers/referenceVideoPricing';
 
 const CARD_STYLES = {
   container:
@@ -153,10 +154,10 @@ const PricingCardView = ({
   };
 
   // 渲染标签
-  const renderTags = (record) => {
+  const renderTags = (record, usedGroup) => {
     const billingMode = getGroupBillingMode(
       record,
-      selectedGroup === 'all' ? 'default' : selectedGroup,
+      usedGroup,
     );
     // 计费类型标签（左边）
     let billingTag = (
@@ -204,7 +205,16 @@ const PricingCardView = ({
 
     return (
       <div className='flex items-center justify-between'>
-        <div className='flex items-center gap-2'>{billingTag}</div>
+        <div className='flex items-center flex-wrap gap-2'>
+          {billingTag}
+          {isReferenceVideoBilled(record, usedGroup) && (
+            <Tooltip content={t('参考视频输出同价')}>
+              <Tag color='cyan' shape='circle' size='small'>
+                {t('参考视频计时长')}
+              </Tag>
+            </Tooltip>
+          )}
+        </div>
         <div className='flex items-center gap-1'>
           {customTags.length > 0 &&
             renderLimitedItems({
@@ -328,7 +338,7 @@ const PricingCardView = ({
                 {/* 底部区域 */}
                 <div className='mt-auto'>
                   {/* 标签区域 */}
-                  {renderTags(model)}
+                  {renderTags(model, priceData?.usedGroup || selectedGroup)}
 
                   {/* 倍率信息（可选） */}
                   {showRatio && (

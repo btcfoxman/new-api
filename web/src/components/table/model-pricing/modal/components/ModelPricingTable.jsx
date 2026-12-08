@@ -18,13 +18,14 @@ For commercial licensing, please contact support@quantumnous.com
 */
 
 import React from 'react';
-import { Card, Avatar, Typography, Table, Tag } from '@douyinfe/semi-ui';
+import { Card, Avatar, Typography, Table, Tag, Tooltip } from '@douyinfe/semi-ui';
 import { IconCoinMoneyStroked } from '@douyinfe/semi-icons';
 import {
   calculateModelPrice,
   getGroupBillingMode,
   getModelPriceItems,
 } from '../../../../../helpers';
+import { isReferenceVideoBilled } from '../../../../../helpers/referenceVideoPricing';
 
 const { Text } = Typography;
 
@@ -325,9 +326,7 @@ const ModelPricingTable = ({
         ratio: groupRatioValue,
         billingMode,
         billingType: billingModeLabel(billingMode),
-        referenceVideo:
-          !(modelData?.model_name || '').startsWith('doubao-seedance-') &&
-          getGroupRule(group)?.reference_video?.mode === 'same_output',
+        referenceVideo: isReferenceVideoBilled(modelData, group),
         priceItems,
         matrixTable: renderMatrixTable(group, groupRatioValue),
         dimensionTable: renderDimensionTable(group, groupRatioValue),
@@ -373,8 +372,12 @@ const ModelPricingTable = ({
               {text || '-'}
             </Tag>
             {record.referenceVideo && (
-              <div className='mt-1 text-xs text-gray-500'>
-                {t('参考视频输出同价')}
+              <div className='mt-1'>
+                <Tooltip content={t('参考视频输出同价')}>
+                  <Tag color='cyan' size='small' shape='circle'>
+                    {t('参考视频计时长')}
+                  </Tag>
+                </Tooltip>
               </div>
             )}
           </div>

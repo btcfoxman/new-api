@@ -33,6 +33,7 @@ import {
   renderDescription,
 } from '../../../../common/ui/RenderUtils';
 import { useIsMobile } from '../../../../../hooks/common/useIsMobile';
+import { isReferenceVideoBilled } from '../../../../../helpers/referenceVideoPricing';
 
 function renderQuotaType(type, t) {
   switch (type) {
@@ -175,7 +176,23 @@ export const getPricingTableColumns = ({
   const tagsColumn = {
     title: t('标签'),
     dataIndex: 'tags',
-    render: renderTags,
+    render: (text, record) => {
+      const enabled = isReferenceVideoBilled(
+        record, getPriceData(record)?.usedGroup || selectedGroup,
+      );
+      return (
+        <Space wrap>
+          {text ? renderTags(text) : !enabled && '-'}
+          {enabled && (
+            <Tooltip content={t('参考视频输出同价')}>
+              <Tag color='cyan' shape='circle' size='small'>
+                {t('参考视频计时长')}
+              </Tag>
+            </Tooltip>
+          )}
+        </Space>
+      );
+    },
   };
 
   const vendorColumn = {
