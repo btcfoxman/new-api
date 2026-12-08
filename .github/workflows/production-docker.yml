@@ -209,6 +209,41 @@ jobs:
           username: ${{ secrets.TCR_USERNAME }}
           password: ${{ secrets.TCR_PASSWORD }}
 
+      - name: Free historical Tencent tags before publication
+        id: tcr_retention
+        if: ${{ steps.tags.outputs.push_tcr == 'true' }}
+        env:
+          TENCENTCLOUD_SECRET_ID: ${{ secrets.TENCENTCLOUD_SECRET_ID }}
+          TENCENTCLOUD_SECRET_KEY: ${{ secrets.TENCENTCLOUD_SECRET_KEY }}
+          TENCENTCLOUD_REGION: ${{ vars.TENCENTCLOUD_REGION || 'ap-guangzhou' }}
+          TCR_REPOSITORY_PATH: ${{ secrets.TCR_NAMESPACE }}/${{ secrets.TCR_REPOSITORY }}
+          CURRENT_IMAGE: ${{ steps.tags.outputs.tcr_image }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TENCENTCLOUD_SECRET_ID" ] || [ -z "$TENCENTCLOUD_SECRET_KEY" ]; then
+            echo "::warning::Tencent tag cleanup needs TENCENTCLOUD_SECRET_ID and TENCENTCLOUD_SECRET_KEY"
+            exit 0
+          fi
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/tcr_retention"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/tcr_known_hosts"
+          chmod 600 "$HOME/.ssh/tcr_retention" "$HOME/.ssh/tcr_known_hosts"
+          image="$(ssh -i "$HOME/.ssh/tcr_retention" -p "$DEPLOY_PORT" \
+            -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$HOME/.ssh/tcr_known_hosts" -o ConnectTimeout=15 \
+            "$DEPLOY_USER@$DEPLOY_HOST" "docker inspect --format '{{.Config.Image}}' new-api")"
+          previous="${image##*:}"
+          [[ "$previous" =~ ^[a-f0-9]{12}$ ]]
+          echo "previous=$previous" >> "$GITHUB_OUTPUT"
+          python scripts/tcr_retention.py --repository "$TCR_REPOSITORY_PATH" --sha-length 12 \
+            --current "${CURRENT_IMAGE##*:}" --protect "$previous" --apply \
+            --report "$RUNNER_TEMP/tcr-retention-before.json"
+
       - name: Build and push image
         if: ${{ inputs.existing_image_sha == '' }}
         uses: docker/build-push-action@v6
@@ -269,6 +304,26 @@ jobs:
           docker pull "$GHCR_IMAGE"
           docker tag "$GHCR_IMAGE" "$TCR_IMAGE"
           timeout 20m docker push "$TCR_IMAGE"
+
+      - name: Retain current and previous Tencent release after publication
+        if: ${{ steps.tcr_retention.outputs.previous != '' }}
+        env:
+          TENCENTCLOUD_SECRET_ID: ${{ secrets.TENCENTCLOUD_SECRET_ID }}
+          TENCENTCLOUD_SECRET_KEY: ${{ secrets.TENCENTCLOUD_SECRET_KEY }}
+          TENCENTCLOUD_REGION: ${{ vars.TENCENTCLOUD_REGION || 'ap-guangzhou' }}
+          TCR_REPOSITORY_PATH: ${{ secrets.TCR_NAMESPACE }}/${{ secrets.TCR_REPOSITORY }}
+          CURRENT_IMAGE: ${{ steps.tags.outputs.tcr_image }}
+          PREVIOUS_TAG: ${{ steps.tcr_retention.outputs.previous }}
+        run: |
+          python scripts/tcr_retention.py --repository "$TCR_REPOSITORY_PATH" --sha-length 12 \
+            --current "${CURRENT_IMAGE##*:}" --protect "$PREVIOUS_TAG" --apply \
+            --report "$RUNNER_TEMP/tcr-retention-after.json"
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && steps.tcr_retention.outputs.previous != '' }}
+        with:
+          name: tcr-retention-receipts
+          path: ${{ runner.temp }}/tcr-retention-*.json
 
   deploy_vps:
     environment: Guangzhou
