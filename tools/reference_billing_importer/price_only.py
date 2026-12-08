@@ -9,7 +9,7 @@ import math
 from pathlib import Path
 
 import importer
-from reference_video_policy import legacy_doubao
+from reference_video_policy import legacy_doubao, apply_plan_rules
 
 
 OPTION_KEYS = ("GroupRatio", "ModelPrice", "ModelPriceByGroup")
@@ -47,6 +47,9 @@ def build_changes(raw_options: dict, config: dict, models: list[str]) -> tuple[d
         # These overrides are final public CNY prices, as in the regular
         # importer. Reuse its GroupRatio conversion and do not apply markup twice.
         stored_rule = importer._apply_group_ratio_to_rule_prices(copy.deepcopy(public_rule), float(ratio))
+        selected_rules = {model: {"default": stored_rule}}
+        apply_plan_rules(selected_rules, {model: copy.deepcopy(current_groups)}, [model],
+                         lambda name: importer.resolve_vendor(name, importer.DEFAULT_VENDOR_RULES))
         after["ModelPrice"][model] = stored_rule["base_price"]
         current_groups["default"] = stored_rule
         report.append({"model": model, "billing_mode": "per_second", "currency": "CNY",

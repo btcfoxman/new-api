@@ -56,6 +56,7 @@ jobs:
         run: |
           cd web
           bun install --frozen-lockfile
+          bun test src/helpers/referenceVideoPricing.test.js
           bun run build
           cd ..
           go build -o /tmp/new-api-validated .

@@ -481,7 +481,7 @@ def _normalize_group_rule_entry(raw: Any) -> Optional[Dict[str, Any]]:
                 break
         except (TypeError, ValueError):
             pass
-    if isinstance(raw.get("reference_video"), dict):
+    if "reference_video" in raw and (raw["reference_video"] is None or isinstance(raw["reference_video"], dict)):
         result["reference_video"] = copy.deepcopy(raw["reference_video"])
     dims = raw.get("dimensions")
     if isinstance(dims, dict) and dims:

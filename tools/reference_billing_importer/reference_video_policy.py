@@ -78,12 +78,18 @@ def apply_config(config, vendor_for):
         enabled = reference_enabled(name, vendor_for(name))
         if legacy_doubao(name) and isinstance(descriptions.get(name), str):
             descriptions[name] = descriptions[name].replace("；" + DESCRIPTION + "。", "").replace(DESCRIPTION, "")
-        for rule in (overrides.get(name) or {}).values():
+        for group, rule in (overrides.get(name) or {}).items():
             if not isinstance(rule, dict):
                 continue
-            existing = rule.pop("reference_video", None)
-            if enabled and rule.get("billing_mode") == "per_second":
-                rule["reference_video"] = reference_rule(name, existing)
+            if not enabled or rule.get("billing_mode") != "per_second":
+                rule.pop("reference_video", None)
+                continue
+            if "reference_video" in rule:
+                # Explicit null is a group-specific opt-out, not a missing default.
+                if rule["reference_video"] is not None:
+                    rule["reference_video"] = reference_rule(name, rule["reference_video"])
+            elif group == "default":
+                rule["reference_video"] = reference_rule(name)
         if enabled and isinstance(descriptions.get(name), str):
             if DESCRIPTION not in descriptions[name]:
                 descriptions[name] = descriptions[name].rstrip() + "；" + DESCRIPTION + "。"
@@ -106,9 +112,25 @@ def apply_plan_rules(after, before, models, vendor_for):
             continue
         if not reference_enabled(name, vendor_for(name)):
             continue
-        for rule in (after.get(name) or {}).values():
-            if isinstance(rule, dict) and rule.get("billing_mode") == "per_second":
-                rule["reference_video"] = reference_rule(name, rule.get("reference_video"))
+        previous_groups = before.get(name) or {}
+        for group, rule in (after.get(name) or {}).items():
+            if not isinstance(rule, dict):
+                continue
+            if rule.get("billing_mode") != "per_second":
+                rule.pop("reference_video", None)
+                continue
+            previous = previous_groups.get(group)
+            if isinstance(previous, dict) and "reference_video" in previous:
+                # ModelPriceByGroup is the live authority: a price refresh must
+                # preserve its explicit on/off choice and reference duration cap.
+                rule["reference_video"] = deepcopy(previous["reference_video"])
+            elif group != "default" and group in previous_groups:
+                rule.pop("reference_video", None)
+                continue
+            elif "reference_video" not in rule and group == "default":
+                rule["reference_video"] = reference_rule(name)
+            if isinstance(rule.get("reference_video"), dict):
+                rule["reference_video"] = reference_rule(name, rule["reference_video"])
 
 
 def preserve_legacy_prices(after, before):

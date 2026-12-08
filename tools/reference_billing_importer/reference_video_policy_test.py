@@ -131,3 +131,52 @@ def test_default_precharge_uses_total_reference_limit_not_output_duration():
     import pytest
     with pytest.raises(ValueError):
         policy.reference_rule("new-unreviewed-alibaba-model")
+
+
+def test_reference_config_has_independent_group_switches():
+    on = {"billing_mode": "per_second", "base_price": 1,
+          "reference_video": {"mode": "same_output", "max_seconds": 12}}
+    off = {"billing_mode": "per_second", "base_price": 1, "reference_video": None}
+    cfg = {"pricing": {"model_price_by_group_overrides": {
+        SHORT: {"default": deepcopy(on), "stable": deepcopy(off), "official": deepcopy(on)},
+        "wan-3.0": {"default": {"billing_mode": "per_second"}, "stable": {"billing_mode": "per_second"}},
+    }}}
+    policy.apply_config(cfg, vendor)
+    rules = cfg["pricing"]["model_price_by_group_overrides"]
+    assert rules[SHORT]["stable"]["reference_video"] is None
+    assert rules[SHORT]["official"]["reference_video"]["max_seconds"] == 12
+    assert "reference_video" not in rules["wan-3.0"]["stable"]
+    assert importer._normalize_group_rule_entry(off)["reference_video"] is None
+    original = deepcopy(cfg)
+    assert policy.apply_config(cfg, vendor) == original
+
+
+def test_reimport_preserves_live_group_choices_and_caps():
+    on = {"billing_mode": "per_second", "base_price": 1,
+          "reference_video": {"mode": "same_output", "default_seconds": 10, "max_seconds": 10}}
+    before = {SHORT: {"default": deepcopy(on),
+                     "stable": {"billing_mode": "per_second", "reference_video": None},
+                     "official": deepcopy(on),
+                     "missing_flag": {"billing_mode": "per_second"}}}
+    after = {SHORT: {group: {"billing_mode": "per_second", "base_price": 2,
+                             "reference_video": policy.reference_rule(SHORT)}
+                     for group in before[SHORT]}}
+    policy.apply_plan_rules(after, before, [SHORT], vendor)
+    assert after[SHORT]["stable"]["reference_video"] is None
+    assert "reference_video" not in after[SHORT]["missing_flag"]
+    assert after[SHORT]["official"]["reference_video"]["max_seconds"] == 10
+    assert after[SHORT]["default"]["reference_video"]["max_seconds"] == 10
+    assert all(rule["base_price"] == 2 for rule in after[SHORT].values())
+
+
+def test_price_refresh_does_not_reenable_explicit_default_opt_out():
+    cfg = policy.apply_config({"pricing": {}}, vendor)
+    raw = {"GroupRatio": json.dumps({"default": 2}),
+           "ModelPrice": json.dumps({SHORT: 9}),
+           "ModelPriceByGroup": json.dumps({SHORT: {
+               "default": {"billing_mode": "per_second", "base_price": 9, "reference_video": None},
+               "official": {"billing_mode": "per_second", "base_price": 3,
+                            "reference_video": policy.reference_rule(SHORT)}}})}
+    after, _ = price_only.build_changes(raw, cfg, [SHORT])
+    assert after["ModelPriceByGroup"][SHORT]["default"]["reference_video"] is None
+    assert after["ModelPriceByGroup"][SHORT]["official"] == json.loads(raw["ModelPriceByGroup"])[SHORT]["official"]
