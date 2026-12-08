@@ -24,6 +24,7 @@ import { MOBILE_BREAKPOINT } from '../hooks/common/useIsMobile';
 import { visit } from 'unist-util-visit';
 import * as LobeIcons from '@lobehub/icons';
 import SandAIIcon from '../components/common/SandAIIcon';
+import HappyHorseIcon from '../components/common/HappyHorseIcon';
 import {
   OpenAI,
   Claude,
@@ -431,7 +432,8 @@ export function getLobeHubIcon(iconName, size = 14) {
   // 解析组件路径与点号链式属性
   const segments = String(iconName).split('.');
   const baseKey = segments[0];
-  const BaseIcon = baseKey === 'SandAI' ? SandAIIcon : LobeIcons[baseKey];
+  const BaseIcon =
+    { SandAI: SandAIIcon, HappyHorse: HappyHorseIcon }[baseKey] || LobeIcons[baseKey];
 
   let IconComponent = undefined;
   let propStartIndex = 1;
