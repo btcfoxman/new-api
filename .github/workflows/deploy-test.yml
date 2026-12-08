@@ -1,0 +1,20 @@
+name: Validate video reference billing
+on:
+  push:
+    branches: [feature/reference-billing-20261208]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Validate application and billing regressions on runner
+        run: go test -timeout 10m ./controller ./model ./service ./relay/... ./dto ./setting/ratio_setting
+      - name: Validate concurrent billing access
+        run: go test -race -timeout 5m ./service -run 'TestReference'

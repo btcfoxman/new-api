@@ -837,6 +837,7 @@ func updateVideoSingleTask(ctx context.Context, adaptor TaskPollingAdaptor, ch *
 		}
 	}
 	task.Data = redactVideoResponseBody(responseBody)
+	awaitReferenceUsage(task, taskResult, now)
 
 	shouldRefund := false
 	shouldSettle := false
@@ -890,6 +891,9 @@ func updateVideoSingleTask(ctx context.Context, adaptor TaskPollingAdaptor, ch *
 	}
 
 	isDone := task.Status == model.TaskStatusSuccess || task.Status == model.TaskStatusFailure
+	if shouldSettle && task.PrivateData.BillingContext != nil && task.PrivateData.BillingContext.ReferenceVideo != nil {
+		return settleReferenceVideoUsage(ctx, task, taskResult)
+	}
 	if isDone && snap.Status != task.Status {
 		won, err := task.UpdateWithStatus(snap.Status)
 		if err != nil {

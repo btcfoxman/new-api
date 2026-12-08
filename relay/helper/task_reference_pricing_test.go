@@ -1,0 +1,34 @@
+package helper
+
+import (
+	"math"
+	"testing"
+
+	"github.com/QuantumNous/new-api/common"
+	"github.com/stretchr/testify/require"
+)
+
+func TestReferencePricingAddsSecondsAtOneResolvedRate(t *testing.T) {
+	installTaskPricingRules(t, map[string]any{"reference-fixture": map[string]any{"default": map[string]any{
+		"billing_mode": "per_second", "base_price": 0.2,
+		"reference_video": map[string]any{"mode": "same_output", "default_seconds": 15, "max_seconds": 300},
+	}}})
+	for _, seconds := range []float64{0, 2.125, 30} {
+		info := taskPricingInfo("reference-fixture", "default", 0.2, 0.85)
+		decision := ResolveTaskGroupPricing(info, TaskPricingInput{Duration: 4, HasInputVideo: true, InputVideoSeconds: &seconds}, map[string]float64{"seconds": 4, "video_input": 0.75})
+		require.NoError(t, decision.Error)
+		ApplyTaskPricingDecision(info, decision)
+		require.Equal(t, int((4+seconds)*0.2*0.85*common.QuotaPerUnit), info.PriceData.Quota)
+		require.Equal(t, map[string]float64{"seconds": 4 + seconds}, info.PriceData.OtherRatios)
+		require.Equal(t, seconds, info.ReferenceVideoBilling.EstimatedInputSeconds)
+	}
+	info := taskPricingInfo("reference-fixture", "default", 0.2, 1)
+	decision := ResolveTaskGroupPricing(info, TaskPricingInput{Duration: 4, HasInputVideo: true}, nil)
+	require.Equal(t, 15.0, decision.ReferenceVideo.EstimatedInputSeconds)
+	decision = ResolveTaskGroupPricing(info, TaskPricingInput{Duration: 4}, nil)
+	require.Zero(t, decision.ReferenceVideo.EstimatedInputSeconds)
+	for _, invalid := range []float64{-1, 301, math.NaN(), math.Inf(1)} {
+		decision := ResolveTaskGroupPricing(info, TaskPricingInput{Duration: 4, HasInputVideo: true, InputVideoSeconds: &invalid}, nil)
+		require.Error(t, decision.Error)
+	}
+}

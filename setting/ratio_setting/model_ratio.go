@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/QuantumNous/new-api/common"
+	"github.com/QuantumNous/new-api/dto"
 	"github.com/QuantumNous/new-api/setting/operation_setting"
 	"github.com/QuantumNous/new-api/types"
 )
@@ -330,10 +331,11 @@ var modelRatioMap = types.NewRWMap[string, float64]()
 var completionRatioMap = types.NewRWMap[string, float64]()
 
 type TaskGroupPricingRule struct {
-	BillingMode       string         `json:"billing_mode,omitempty"`
-	IgnoreOtherRatios bool           `json:"ignore_other_ratios,omitempty"`
-	BasePrice         *float64       `json:"base_price,omitempty"`
-	Dimensions        map[string]any `json:"dimensions,omitempty"`
+	ReferenceVideo    *dto.ReferenceVideoRule `json:"reference_video,omitempty"`
+	BillingMode       string                  `json:"billing_mode,omitempty"`
+	IgnoreOtherRatios bool                    `json:"ignore_other_ratios,omitempty"`
+	BasePrice         *float64                `json:"base_price,omitempty"`
+	Dimensions        map[string]any          `json:"dimensions,omitempty"`
 }
 
 var defaultCompletionRatio = map[string]float64{
@@ -463,6 +465,23 @@ func parseTaskGroupPricingRule(raw map[string]any) (TaskGroupPricingRule, *float
 
 	if dims, ok := raw["dimensions"].(map[string]any); ok && len(dims) > 0 {
 		rule.Dimensions = dims
+	}
+	if value, present := raw["reference_video"]; present && value != nil {
+		data, err := common.Marshal(value)
+		if err != nil {
+			return rule, nil, false, fmt.Errorf("invalid reference_video")
+		}
+		var reference dto.ReferenceVideoRule
+		if err := common.Unmarshal(data, &reference); err != nil {
+			return rule, nil, false, fmt.Errorf("invalid reference_video")
+		}
+		if err := reference.Validate(); err != nil {
+			return rule, nil, false, err
+		}
+		if rule.BillingMode != "per_second" {
+			return rule, nil, false, fmt.Errorf("reference_video requires per_second billing")
+		}
+		rule.ReferenceVideo = &reference
 	}
 
 	if rule.BillingMode == "" && !rule.IgnoreOtherRatios && rule.BasePrice == nil && len(rule.Dimensions) == 0 && price == nil {

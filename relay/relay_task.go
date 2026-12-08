@@ -215,6 +215,9 @@ func RelayTaskSubmit(c *gin.Context, info *relaycommon.RelayInfo) (*TaskSubmitRe
 	// applied only when no usable exact rule exists.
 	legacyRatios = cloneTaskRatios(info.PriceData.OtherRatios)
 	pricingDecision := helper.ResolveTaskGroupPricing(info, buildTaskPricingInput(c, info, legacyRatios), legacyRatios)
+	if pricingDecision.Error != nil {
+		return nil, service.TaskErrorWrapper(pricingDecision.Error, "invalid_video_billing", http.StatusBadRequest)
+	}
 	configuredPricingApplied := pricingDecision.Applied
 	if configuredPricingApplied {
 		helper.ApplyTaskPricingDecision(info, pricingDecision)
@@ -368,6 +371,8 @@ func buildTaskPricingInput(c *gin.Context, info *relaycommon.RelayInfo, ratios m
 	}
 	rawReq := map[string]any{}
 	_ = common.UnmarshalBodyReusable(c, &rawReq)
+	input.InputVideoSeconds = req.InputVideoSeconds
+	input.HasInputVideo = taskHasVideoReferences(rawReq) || taskHasVideoReferences(req.Metadata) || taskHasVideoReferences(req.Parameters)
 	input.Model = firstTaskPricingString(
 		taskBillingMapString(req.Metadata, "model_name"),
 		taskBillingMapString(req.Metadata, "model"),

@@ -84,16 +84,17 @@ type TokenCountMeta struct {
 }
 
 type RelayInfo struct {
-	TokenId           int
-	TokenKey          string
-	TokenGroup        string
-	UserId            int
-	UsingGroup        string // 使用的分组，当auto跨分组重试时，会变动
-	UserGroup         string // 用户所在分组
-	TokenUnlimited    bool
-	StartTime         time.Time
-	FirstResponseTime time.Time
-	isFirstResponse   bool
+	ReferenceVideoBilling *dto.TaskReferenceBilling
+	TokenId               int
+	TokenKey              string
+	TokenGroup            string
+	UserId                int
+	UsingGroup            string // 使用的分组，当auto跨分组重试时，会变动
+	UserGroup             string // 用户所在分组
+	TokenUnlimited        bool
+	StartTime             time.Time
+	FirstResponseTime     time.Time
+	isFirstResponse       bool
 	//SendLastReasoningResponse bool
 	IsStream               bool
 	IsGeminiBatchEmbedding bool
@@ -667,22 +668,23 @@ type TaskRelayInfo struct {
 }
 
 type TaskSubmitReq struct {
-	Prompt         string                   `json:"prompt"`
-	Model          string                   `json:"model,omitempty"`
-	Tool           *string                  `json:"tool,omitempty"`
-	Mode           string                   `json:"mode,omitempty"`
-	Image          string                   `json:"image,omitempty"`
-	Images         []string                 `json:"images,omitempty"`
-	Content        []map[string]interface{} `json:"content,omitempty"`
-	Contents       []map[string]interface{} `json:"contents,omitempty"`
-	Settings       map[string]interface{}   `json:"settings,omitempty"`
-	Options        map[string]interface{}   `json:"options,omitempty"`
-	Size           string                   `json:"size,omitempty"`
-	Duration       int                      `json:"duration,omitempty"`
-	Seconds        string                   `json:"seconds,omitempty"`
-	InputReference string                   `json:"input_reference,omitempty"`
-	Parameters     map[string]interface{}   `json:"parameters,omitempty"`
-	Metadata       map[string]interface{}   `json:"metadata,omitempty"`
+	InputVideoSeconds *float64                 `json:"input_video_seconds,omitempty"`
+	Prompt            string                   `json:"prompt"`
+	Model             string                   `json:"model,omitempty"`
+	Tool              *string                  `json:"tool,omitempty"`
+	Mode              string                   `json:"mode,omitempty"`
+	Image             string                   `json:"image,omitempty"`
+	Images            []string                 `json:"images,omitempty"`
+	Content           []map[string]interface{} `json:"content,omitempty"`
+	Contents          []map[string]interface{} `json:"contents,omitempty"`
+	Settings          map[string]interface{}   `json:"settings,omitempty"`
+	Options           map[string]interface{}   `json:"options,omitempty"`
+	Size              string                   `json:"size,omitempty"`
+	Duration          int                      `json:"duration,omitempty"`
+	Seconds           string                   `json:"seconds,omitempty"`
+	InputReference    string                   `json:"input_reference,omitempty"`
+	Parameters        map[string]interface{}   `json:"parameters,omitempty"`
+	Metadata          map[string]interface{}   `json:"metadata,omitempty"`
 }
 
 func (t *TaskSubmitReq) GetPrompt() string {
@@ -897,15 +899,16 @@ func (t *TaskSubmitReq) UnmarshalMetadata(v any) error {
 }
 
 type TaskInfo struct {
-	Code             int    `json:"code"`
-	TaskID           string `json:"task_id"`
-	Status           string `json:"status"`
-	Reason           string `json:"reason,omitempty"`
-	Url              string `json:"url,omitempty"`
-	RemoteUrl        string `json:"remote_url,omitempty"`
-	Progress         string `json:"progress,omitempty"`
-	CompletionTokens int    `json:"completion_tokens,omitempty"` // 用于按倍率计费
-	TotalTokens      int    `json:"total_tokens,omitempty"`      // 用于按倍率计费
+	BillingUsage     *dto.VideoBillingUsage `json:"billing_usage,omitempty"`
+	Code             int                    `json:"code"`
+	TaskID           string                 `json:"task_id"`
+	Status           string                 `json:"status"`
+	Reason           string                 `json:"reason,omitempty"`
+	Url              string                 `json:"url,omitempty"`
+	RemoteUrl        string                 `json:"remote_url,omitempty"`
+	Progress         string                 `json:"progress,omitempty"`
+	CompletionTokens int                    `json:"completion_tokens,omitempty"` // 用于按倍率计费
+	TotalTokens      int                    `json:"total_tokens,omitempty"`      // 用于按倍率计费
 }
 
 func FailTaskInfo(reason string) *TaskInfo {

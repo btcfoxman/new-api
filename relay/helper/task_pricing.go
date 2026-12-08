@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/QuantumNous/new-api/common"
+	"github.com/QuantumNous/new-api/dto"
 	relaycommon "github.com/QuantumNous/new-api/relay/common"
 	"github.com/QuantumNous/new-api/setting/operation_setting"
 	"github.com/QuantumNous/new-api/setting/ratio_setting"
@@ -17,18 +18,22 @@ import (
 // pricing sub-dimension. Adaptors may help normalize these facts, but configured
 // prices always remain the source of truth.
 type TaskPricingInput struct {
-	Duration   float64
-	Resolution string
-	Model      string
-	Mode       string
-	Sound      bool
-	Voice      bool
+	HasInputVideo     bool
+	InputVideoSeconds *float64
+	Duration          float64
+	Resolution        string
+	Model             string
+	Mode              string
+	Sound             bool
+	Voice             bool
 }
 
 // TaskPricingDecision is the authoritative pricing result for an exact
 // model+group rule. Price is persisted without GroupRatio; GroupRatio is applied
 // exactly once by ApplyTaskPricingDecision.
 type TaskPricingDecision struct {
+	Error            error
+	ReferenceVideo   *dto.TaskReferenceBilling
 	HasRule          bool
 	Applied          bool
 	MatchedDimension bool
@@ -41,6 +46,43 @@ type TaskPricingDecision struct {
 // When no exact rule is available it returns Applied=false, allowing callers to
 // preserve the historical adaptor/default-ratio behavior.
 func ResolveTaskGroupPricing(info *relaycommon.RelayInfo, input TaskPricingInput, legacyRatios map[string]float64) TaskPricingDecision {
+	decision := resolveTaskGroupPricing(info, input, legacyRatios)
+	if info == nil || !decision.Applied {
+		return decision
+	}
+	rule, ok := ratio_setting.GetTaskGroupPricingRule(info.OriginModelName, info.UsingGroup)
+	if !ok || rule.ReferenceVideo == nil {
+		return decision
+	}
+	policy := rule.ReferenceVideo
+	seconds := taskPricingDuration(input, legacyRatios)
+	if decision.BillingMode != "per_second" || !dto.FiniteVideoSeconds(seconds, 3600) || seconds <= 0 {
+		decision.Error = fmt.Errorf("reference video billing requires an output duration")
+		return decision
+	}
+	if input.InputVideoSeconds != nil && !dto.FiniteVideoSeconds(*input.InputVideoSeconds, policy.MaxSeconds) {
+		decision.Error = fmt.Errorf("input_video_seconds is outside the configured range")
+		return decision
+	}
+	estimate := 0.0
+	if input.HasInputVideo {
+		estimate = policy.DefaultSeconds
+		if input.InputVideoSeconds != nil {
+			estimate = *input.InputVideoSeconds
+		}
+	}
+	// Reference-aware rules replace legacy video-input discount/multiplier
+	// heuristics. Resolution selects the unit price; seconds are additive.
+	decision.OtherRatios = map[string]float64{"seconds": seconds + estimate}
+	decision.ReferenceVideo = &dto.TaskReferenceBilling{
+		OutputSeconds: seconds, EstimatedInputSeconds: estimate,
+		HasReference: input.HasInputVideo, MaxInputSeconds: policy.MaxSeconds,
+		QuotaPerSecond: decision.Price * common.QuotaPerUnit * info.PriceData.GroupRatioInfo.GroupRatio,
+	}
+	return decision
+}
+
+func resolveTaskGroupPricing(info *relaycommon.RelayInfo, input TaskPricingInput, legacyRatios map[string]float64) TaskPricingDecision {
 	decision := TaskPricingDecision{}
 	if info == nil {
 		return decision
@@ -210,6 +252,7 @@ func ApplyTaskPricingDecision(info *relaycommon.RelayInfo, decision TaskPricingD
 	quota := int(decision.Price * common.QuotaPerUnit * groupRatio * multiplier)
 
 	info.PriceData.ModelPrice = decision.Price
+	info.ReferenceVideoBilling = decision.ReferenceVideo
 	info.PriceData.UsePrice = true
 	info.PriceData.OtherRatios = ratios
 	info.PriceData.Quota = quota

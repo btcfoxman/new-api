@@ -43,6 +43,7 @@ type MediaURL struct {
 }
 
 type requestPayload struct {
+	InputVideoSeconds     *float64               `json:"input_video_seconds,omitempty"`
 	Model                 string                 `json:"model"`
 	Tool                  *string                `json:"tool,omitempty"`
 	Options               map[string]interface{} `json:"options,omitempty"`
@@ -71,10 +72,11 @@ type responsePayload struct {
 }
 
 type responseTask struct {
-	ID      string `json:"id"`
-	Model   string `json:"model"`
-	Status  string `json:"status"`
-	Content struct {
+	BillingUsage *dto.VideoBillingUsage `json:"billing_usage,omitempty"`
+	ID           string                 `json:"id"`
+	Model        string                 `json:"model"`
+	Status       string                 `json:"status"`
+	Content      struct {
 		VideoURL string `json:"video_url"`
 	} `json:"content"`
 	Seed            int    `json:"seed"`
@@ -288,9 +290,10 @@ func (a *TaskAdaptor) GetChannelName() string {
 
 func (a *TaskAdaptor) convertToRequestPayload(req *relaycommon.TaskSubmitReq) (*requestPayload, error) {
 	r := requestPayload{
-		Model:   req.Model,
-		Mode:    req.Mode,
-		Content: []ContentItem{},
+		InputVideoSeconds: req.InputVideoSeconds,
+		Model:             req.Model,
+		Mode:              req.Mode,
+		Content:           []ContentItem{},
 	}
 	if strings.HasPrefix(strings.ToLower(strings.TrimSpace(req.Model)), "kling-4.0") {
 		r.Tool = req.Tool
@@ -401,7 +404,9 @@ func (a *TaskAdaptor) ParseTaskResult(respBody []byte) (*relaycommon.TaskInfo, e
 	}
 
 	taskResult := relaycommon.TaskInfo{
-		Code: 0,
+		Code:         0,
+		TaskID:       resTask.ID,
+		BillingUsage: resTask.BillingUsage,
 	}
 
 	// Map Doubao status to internal status

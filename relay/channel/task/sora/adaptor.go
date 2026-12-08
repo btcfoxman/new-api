@@ -42,19 +42,20 @@ type ImageURL struct {
 }
 
 type responseTask struct {
-	ID                 string `json:"id"`
-	TaskID             string `json:"task_id,omitempty"` //兼容旧接口
-	Object             string `json:"object"`
-	Model              string `json:"model"`
-	Status             string `json:"status"`
-	Progress           int    `json:"progress"`
-	CreatedAt          int64  `json:"created_at"`
-	CompletedAt        int64  `json:"completed_at,omitempty"`
-	ExpiresAt          int64  `json:"expires_at,omitempty"`
-	Seconds            string `json:"seconds,omitempty"`
-	Size               string `json:"size,omitempty"`
-	VideoURL           string `json:"video_url,omitempty"`
-	RemixedFromVideoID string `json:"remixed_from_video_id,omitempty"`
+	BillingUsage       *dto.VideoBillingUsage `json:"billing_usage,omitempty"`
+	ID                 string                 `json:"id"`
+	TaskID             string                 `json:"task_id,omitempty"` //兼容旧接口
+	Object             string                 `json:"object"`
+	Model              string                 `json:"model"`
+	Status             string                 `json:"status"`
+	Progress           int                    `json:"progress"`
+	CreatedAt          int64                  `json:"created_at"`
+	CompletedAt        int64                  `json:"completed_at,omitempty"`
+	ExpiresAt          int64                  `json:"expires_at,omitempty"`
+	Seconds            string                 `json:"seconds,omitempty"`
+	Size               string                 `json:"size,omitempty"`
+	VideoURL           string                 `json:"video_url,omitempty"`
+	RemixedFromVideoID string                 `json:"remixed_from_video_id,omitempty"`
 	Error              *struct {
 		Message string `json:"message"`
 		Code    string `json:"code"`
@@ -852,7 +853,9 @@ func (a *TaskAdaptor) ParseTaskResult(respBody []byte) (*relaycommon.TaskInfo, e
 	}
 
 	taskResult := relaycommon.TaskInfo{
-		Code: 0,
+		Code:         0,
+		TaskID:       resTask.ID,
+		BillingUsage: resTask.BillingUsage,
 	}
 
 	switch resTask.Status {
@@ -885,6 +888,14 @@ func (a *TaskAdaptor) ParseTaskResult(respBody []byte) (*relaycommon.TaskInfo, e
 func (a *TaskAdaptor) ConvertToOpenAIVideo(task *model.Task) ([]byte, error) {
 	data := task.Data
 	var err error
+	if data, err = sjson.SetBytes(data, "status", task.Status.ToVideoStatus()); err != nil {
+		return nil, err
+	}
+	if task.Status == model.TaskStatusFailure && task.FailReason != "" {
+		if data, err = sjson.SetBytes(data, "error", map[string]string{"code": "generation_failed", "message": task.FailReason}); err != nil {
+			return nil, err
+		}
+	}
 	if data, err = sjson.SetBytes(data, "id", task.TaskID); err != nil {
 		return nil, errors.Wrap(err, "set id failed")
 	}
