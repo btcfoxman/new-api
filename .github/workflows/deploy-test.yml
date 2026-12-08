@@ -108,7 +108,7 @@ jobs:
           docker save "$image" | gzip -1 > release/image.tar.gz
           docker image inspect "$image" > release/image-inspect.private.json
           IMAGE="$image" python - <<'PY'
-          import hashlib,json,os,pathlib
+          import hashlib,json,os,pathlib,tarfile
           p=pathlib.Path('release')
           d=json.loads((p/'image-inspect.private.json').read_text())[0]
           assert d['Architecture']=='amd64' and d['Os']=='linux'
@@ -116,6 +116,11 @@ jobs:
           with (p/'image.tar.gz').open('rb') as f:
               for b in iter(lambda:f.read(1024*1024),b''): h.update(b)
           value={'image':os.environ['IMAGE'],'revision':os.environ['RELEASE_SHA'],'config_digest':d['Id'],'repo_digests':d['RepoDigests'],'archive_sha256':h.hexdigest(),'runner_builds':0}
+          with tarfile.open(p/'image.tar.gz','r:gz') as archive:
+              saved=json.load(archive.extractfile('manifest.json'))
+              assert len(saved)==1 and saved[0]['RepoTags']==[os.environ['IMAGE']]
+              config=archive.extractfile(saved[0]['Config']).read()
+              value['platform_config_digest']='sha256:'+hashlib.sha256(config).hexdigest()
           (p/'manifest.json').write_text(json.dumps(value,indent=2))
           (p/'image-inspect.private.json').unlink()
           print(json.dumps(value))

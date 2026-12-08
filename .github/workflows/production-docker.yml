@@ -30,6 +30,7 @@ on:
         options:
           - registry
           - ssh_stream
+          - preloaded
 
 concurrency:
   group: new-api-production
@@ -400,7 +401,7 @@ jobs:
           echo "push_tcr=${{ steps.deploy_meta.outputs.push_tcr }}"
 
       - name: Log in to GHCR for image transfer
-        if: ${{ inputs.deploy_transport != 'registry' }}
+        if: ${{ inputs.deploy_transport != 'registry' && inputs.deploy_transport != 'preloaded' }}
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
@@ -408,7 +409,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Prepare SSH key for image transfer
-        if: ${{ inputs.deploy_transport != 'registry' }}
+        if: ${{ inputs.deploy_transport != 'registry' && inputs.deploy_transport != 'preloaded' }}
         shell: bash
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
@@ -420,7 +421,7 @@ jobs:
           ssh-keygen -y -f "$HOME/.ssh/newapi_image_transfer" >/dev/null
 
       - name: Transfer GHCR image in resumable chunks
-        if: ${{ inputs.deploy_transport != 'registry' }}
+        if: ${{ inputs.deploy_transport != 'registry' && inputs.deploy_transport != 'preloaded' }}
         shell: bash
         env:
           DEPLOY_IMAGE: ${{ steps.deploy_meta.outputs.deploy_image }}
