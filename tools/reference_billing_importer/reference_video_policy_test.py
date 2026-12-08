@@ -29,7 +29,7 @@ def options():
         "CompletionRatio": {OLD: 3.765}}
 
 def test_reverse_prices_are_ceiled_at_two_decimals():
-    expected = [0.18, 0.12, 0.12, 0.24, 0.23, 0.40, 0.95, 2.48, 0.36, 0.71, 1.89, 3.30, 0.24, 0.48, 0.36, 0.18, 0.36, 0.66]
+    expected = [0.18, 0.12, 0.12, 0.24, 0.23, 0.40, 0.95, 2.48, 0.36, 0.71, 1.89, 3.30, 0.24, 0.48, 0.29, 0.55, 0.24, 0.48, 0.18, 0.33, 0.66, 0.36]
     assert [policy.reverse_price(v) for v in policy.TARGET_PRICES.values()] == expected
 
 def test_config_changes_only_new_tariffs_and_reference_families():
@@ -41,9 +41,9 @@ def test_config_changes_only_new_tariffs_and_reference_families():
     assert cfg["pricing"]["model_price_by_group_overrides"][OLD] == legacy
     assert cfg["model_description_overrides"][OLD] == "历史文案"
     assert policy.DESCRIPTION in cfg["model_description_overrides"][SHORT]
-    assert policy.DESCRIPTION in cfg["model_description_overrides"]["wan-3.0"]
+    assert cfg["model_description_overrides"]["wan-3.0"] == "万相"
     assert policy.DESCRIPTION not in cfg["model_description_overrides"]["magi-2-1080p"]
-    for name in [SHORT, "wan-3.0", "happywan"]:
+    for name in [SHORT, "kling-4.0", "happywan"]:
         assert cfg["pricing"]["model_price_by_group_overrides"][name]["default"]["reference_video"]["mode"] == "same_output"
     assert "reference_video" not in cfg["pricing"]["model_price_by_group_overrides"]["magi-2-1080p"]["default"]
 
@@ -124,7 +124,7 @@ def test_maintained_public_config_and_imported_descriptions():
 
 def test_default_precharge_uses_total_reference_limit_not_output_duration():
     for model, expected in [("sd-2-0-mini-480p", 15), ("sd-2-5-flash", 30),
-                            ("happywan-1080p", 45), ("wan-3.0-1080p", 15)]:
+                            ("happywan-1080p", 45), ("kling-4.0-1080p", 30)]:
         rule = policy.reference_rule(model)
         assert rule["default_seconds"] == rule["max_seconds"] == expected
     assert policy.reference_rule("sd-2-5", {"max_seconds": 60})["default_seconds"] == 60
@@ -180,3 +180,19 @@ def test_price_refresh_does_not_reenable_explicit_default_opt_out():
     after, _ = price_only.build_changes(raw, cfg, [SHORT])
     assert after["ModelPriceByGroup"][SHORT]["default"]["reference_video"] is None
     assert after["ModelPriceByGroup"][SHORT]["official"] == json.loads(raw["ModelPriceByGroup"])[SHORT]["official"]
+
+
+def test_withdrawn_minimax_and_unlisted_families_are_not_repriced_or_reconfigured():
+    original = {"default": {"billing_mode": "per_second", "base_price": 0.12345,
+                           "reference_video": None}, "stable": {"custom": [1, 2]}}
+    cfg = {"pricing": {"model_price_by_group_overrides": {
+        "minimax-h3": deepcopy(original), "wan-3.0": deepcopy(original)}}}
+    policy.apply_config(cfg, vendor)
+    for name in ["minimax-h3", "wan-3.0"]:
+        assert cfg["pricing"]["model_price_by_group_overrides"][name] == original
+        assert name not in policy.TARGET_PRICES
+    for name in ["vidu-q4", "vidu-q4-540p", "magi-2-1080p"]:
+        assert not policy.reference_enabled(name, vendor(name))
+        assert "reference_video" not in cfg["pricing"]["model_price_by_group_overrides"][name]["default"]
+    assert policy.reverse_price("0.204") == 0.24
+    assert policy.reverse_price("0.28") == 0.33

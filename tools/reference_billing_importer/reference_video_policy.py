@@ -15,10 +15,17 @@ TARGET_PRICES = {
     "sd-2-0-mini": "0.19", "sd-2-0": "0.34", "sd-2-0-1080p": "0.80",
     "sd-2-0-4k": "2.10", "sd-2-5-480p": "0.30", "sd-2-5": "0.60",
     "sd-2-5-1080p": "1.60", "sd-2-5-4k": "2.80",
-    "sd-2-5-flash-480p": "0.20", "sd-2-5-flash": "0.40",
-    "magi-2-1080p": "0.30", "happywan-480p": "0.15",
-    "happywan": "0.30", "happywan-1080p": "0.56",
+    "sd-2-5-flash-480p": "0.204", "sd-2-5-flash": "0.40",
+    "kling-4.0": "0.24", "kling-4.0-1080p": "0.46",
+    "vidu-q4-540p": "0.20", "vidu-q4": "0.40",
+    "happywan-480p": "0.15", "happywan": "0.28", "happywan-1080p": "0.56",
+    "magi-2-1080p": "0.30",
 }
+
+# Vidu Q4 currently accepts images/audio only. The user deferred reference-video
+# billing until an actual video-reference route and supported limit are available.
+# MiniMax was explicitly withdrawn from this price revision and stays untouched.
+OUTPUT_ONLY_MODELS = {"magi-2-1080p", "vidu-q4", "vidu-q4-540p"}
 
 
 def reverse_price(value):
@@ -32,7 +39,9 @@ def legacy_doubao(name):
 def reference_enabled(name, vendor=""):
     if legacy_doubao(name):
         return False
-    return str(name).lower().startswith("sd-2-") or str(vendor).lower() == "alibaba"
+    name = str(name).lower()
+    return name.startswith("sd-2-") or name.startswith("kling-4.0") or (
+        name.startswith("happywan") and str(vendor).lower() == "alibaba")
 
 
 # Aggregate reference-video durations, never output duration or per-file limits.
@@ -41,6 +50,9 @@ def reference_enabled(name, vendor=""):
 REFERENCE_TOTAL_SECONDS = (
     ("sd-2-0", 15), ("sd-2-5", 30), ("happywan", 45),
     ("wan-3.0", 15), ("happyhorse-1.0", 15), ("happyhorse-1.1", 15),
+    # https://kling.ai/document-api/api/usage-guide/kling-4-0
+    # Five video references share a combined 30-second limit.
+    ("kling-4.0", 30),
 )
 
 
@@ -76,8 +88,10 @@ def apply_config(config, vendor_for):
     names = set(overrides) | set(descriptions) | set(config.get("include_models", []))
     for name in names:
         enabled = reference_enabled(name, vendor_for(name))
-        if legacy_doubao(name) and isinstance(descriptions.get(name), str):
+        if (legacy_doubao(name) or name in OUTPUT_ONLY_MODELS) and isinstance(descriptions.get(name), str):
             descriptions[name] = descriptions[name].replace("；" + DESCRIPTION + "。", "").replace(DESCRIPTION, "")
+        if not enabled and name not in OUTPUT_ONLY_MODELS and not legacy_doubao(name):
+            continue
         for group, rule in (overrides.get(name) or {}).items():
             if not isinstance(rule, dict):
                 continue
@@ -92,7 +106,7 @@ def apply_config(config, vendor_for):
                 rule["reference_video"] = reference_rule(name)
         if enabled and isinstance(descriptions.get(name), str):
             if DESCRIPTION not in descriptions[name]:
-                descriptions[name] = descriptions[name].rstrip() + "；" + DESCRIPTION + "。"
+                descriptions[name] = descriptions[name].rstrip("。；; ") + "；" + DESCRIPTION + "。"
     return config
 
 
@@ -109,6 +123,11 @@ def apply_plan_rules(after, before, models, vendor_for):
                         rule.pop("reference_video", None)
             else:
                 after.pop(name, None)
+            continue
+        if name in OUTPUT_ONLY_MODELS:
+            for rule in (after.get(name) or {}).values():
+                if isinstance(rule, dict):
+                    rule.pop("reference_video", None)
             continue
         if not reference_enabled(name, vendor_for(name)):
             continue

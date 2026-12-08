@@ -188,11 +188,11 @@ pricing:
     sd-2-5-4k:
       default:
         billing_mode: per_second
-        base_price: 3.3
+        base_price: 3.30
         ignore_other_ratios: true
         dimensions:
           mode: per_second
-          price: 3.3
+          price: 3.30
     sd-2-5-flash:
       default:
         billing_mode: per_second
@@ -220,11 +220,11 @@ pricing:
     happywan:
       default:
         billing_mode: per_second
-        base_price: 0.36
+        base_price: 0.33
         ignore_other_ratios: true
         dimensions:
           mode: per_second
-          price: 0.36
+          price: 0.33
     happywan-1080p:
       default:
         billing_mode: per_second
@@ -324,31 +324,31 @@ pricing:
     vidu-q4-540p:
       default:
         billing_mode: per_second
-        base_price: 0.25
+        base_price: 0.24
         dimensions:
           mode: per_second
-          price: 0.25
+          price: 0.24
     vidu-q4:
       default:
         billing_mode: per_second
-        base_price: 0.45
+        base_price: 0.48
         dimensions:
           mode: per_second
-          price: 0.45
+          price: 0.48
     kling-4.0:
       default:
         billing_mode: per_second
-        base_price: 0.4
+        base_price: 0.29
         dimensions:
           mode: per_second
-          price: 0.4
+          price: 0.29
     kling-4.0-1080p:
       default:
         billing_mode: per_second
-        base_price: 0.58
+        base_price: 0.55
         dimensions:
           mode: per_second
-          price: 0.58
+          price: 0.55
     suno-v5:
       default:
         billing_mode: per_call
@@ -491,10 +491,10 @@ pricing:
     sd-2-0:
       default:
         billing_mode: per_second
-        base_price: 0.4
+        base_price: 0.40
         dimensions:
           mode: per_second
-          price: 0.4
+          price: 0.40
       stable:
         billing_mode: per_second
         base_price: 0.55
