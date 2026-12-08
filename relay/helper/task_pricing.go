@@ -70,7 +70,9 @@ func ResolveTaskGroupPricing(info *relaycommon.RelayInfo, input TaskPricingInput
 		// independently from output duration and any historical default.
 		estimate = policy.MaxSeconds
 		if input.InputVideoSeconds != nil {
-			estimate = *input.InputVideoSeconds
+			// This minimum applies only to caller-supplied reservation estimates.
+			// Settlement still uses the independently verified duration unchanged.
+			estimate = math.Max(2, *input.InputVideoSeconds)
 		}
 	}
 	// Reference-aware rules replace legacy video-input discount/multiplier

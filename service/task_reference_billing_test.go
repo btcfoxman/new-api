@@ -119,3 +119,31 @@ func TestReferenceSettlementFailureRollsBackAllBalances(t *testing.T) {
 	require.NoError(t, model.DB.First(&sub, 803).Error)
 	require.Equal(t, int64(400), sub.AmountUsed)
 }
+
+func TestReferenceMinimumReservationDoesNotFloorTrustedSettlement(t *testing.T) {
+	truncate(t)
+	require.NoError(t, model.DB.AutoMigrate(&model.TaskVideoSettlement{}))
+	t.Cleanup(func() { model.DB.Exec("DELETE FROM task_video_settlements") })
+	seedUser(t, 804, 10000)
+	seedToken(t, 804, 804, "reference-minimum", 10000)
+	seedChannel(t, 804)
+	task := makeTask(804, 804, 600, 804, "wallet", 0)
+	task.TaskID = "reference-minimum"
+	task.PrivateData.UpstreamTaskID = "remote-minimum"
+	task.PrivateData.BillingContext.ReferenceVideo = &dto.TaskReferenceBilling{
+		OutputSeconds: 4, HasReference: true, MaxInputSeconds: 15,
+		EstimatedInputSeconds: 2, QuotaPerSecond: 100,
+	}
+	require.NoError(t, task.Insert())
+	task.Status = model.TaskStatusSuccess
+	seconds := 0.5
+	result := &relaycommon.TaskInfo{TaskID: "remote-minimum", Status: model.TaskStatusSuccess,
+		BillingUsage: &dto.VideoBillingUsage{Version: 1, InputVideoSeconds: &seconds, InputVideoSecondsSource: "verified"}}
+	require.NoError(t, settleReferenceVideoUsage(context.Background(), task, result))
+	require.Equal(t, 450, task.Quota)
+	require.Equal(t, 10150, getUserQuota(t, 804))
+	require.Equal(t, 10150, getTokenRemainQuota(t, 804))
+	require.Equal(t, 0.5, *task.PrivateData.VerifiedVideoUsage.InputVideoSeconds)
+	require.NoError(t, settleReferenceVideoUsage(context.Background(), task, result))
+	require.Equal(t, 10150, getUserQuota(t, 804))
+}

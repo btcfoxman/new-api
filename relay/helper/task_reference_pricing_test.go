@@ -13,14 +13,18 @@ func TestReferencePricingAddsSecondsAtOneResolvedRate(t *testing.T) {
 		"billing_mode": "per_second", "base_price": 0.2,
 		"reference_video": map[string]any{"mode": "same_output", "default_seconds": 15, "max_seconds": 300},
 	}}})
-	for _, seconds := range []float64{0, 2.125, 30} {
+	for _, sample := range []struct{ requested, estimated float64 }{
+		{0, 2}, {0.25, 2}, {1, 2}, {1.999, 2}, {2, 2}, {2.125, 2.125}, {30, 30},
+	} {
+		seconds := sample.requested
 		info := taskPricingInfo("reference-fixture", "default", 0.2, 0.85)
 		decision := ResolveTaskGroupPricing(info, TaskPricingInput{Duration: 4, HasInputVideo: true, InputVideoSeconds: &seconds}, map[string]float64{"seconds": 4, "video_input": 0.75})
 		require.NoError(t, decision.Error)
 		ApplyTaskPricingDecision(info, decision)
-		require.Equal(t, int((4+seconds)*0.2*0.85*common.QuotaPerUnit), info.PriceData.Quota)
-		require.Equal(t, map[string]float64{"seconds": 4 + seconds}, info.PriceData.OtherRatios)
-		require.Equal(t, seconds, info.ReferenceVideoBilling.EstimatedInputSeconds)
+		require.Equal(t, int((4+sample.estimated)*0.2*0.85*common.QuotaPerUnit), info.PriceData.Quota)
+		require.Equal(t, map[string]float64{"seconds": 4 + sample.estimated}, info.PriceData.OtherRatios)
+		require.Equal(t, sample.estimated, info.ReferenceVideoBilling.EstimatedInputSeconds)
+		require.Equal(t, sample.requested, seconds, "Do not overwrite the caller's original request")
 	}
 	info := taskPricingInfo("reference-fixture", "default", 0.2, 1)
 	decision := ResolveTaskGroupPricing(info, TaskPricingInput{Duration: 4, HasInputVideo: true}, nil)
@@ -28,10 +32,29 @@ func TestReferencePricingAddsSecondsAtOneResolvedRate(t *testing.T) {
 	require.Equal(t, 304.0, decision.OtherRatios["seconds"])
 	decision = ResolveTaskGroupPricing(info, TaskPricingInput{Duration: 4}, nil)
 	require.Zero(t, decision.ReferenceVideo.EstimatedInputSeconds)
+	zero := 0.0
+	decision = ResolveTaskGroupPricing(info, TaskPricingInput{Duration: 4, InputVideoSeconds: &zero}, nil)
+	require.NoError(t, decision.Error)
+	require.Zero(t, decision.ReferenceVideo.EstimatedInputSeconds)
+	require.Equal(t, 4.0, decision.OtherRatios["seconds"])
 	for _, invalid := range []float64{-1, 301, math.NaN(), math.Inf(1)} {
 		decision := ResolveTaskGroupPricing(info, TaskPricingInput{Duration: 4, HasInputVideo: true, InputVideoSeconds: &invalid}, nil)
 		require.Error(t, decision.Error)
 	}
+}
+
+func TestReferenceMinimumDoesNotEnableDisabledGroup(t *testing.T) {
+	installTaskPricingRules(t, map[string]any{"reference-fixture": map[string]any{
+		"default": map[string]any{"billing_mode": "per_second", "base_price": 0.2,
+			"reference_video": map[string]any{"mode": "same_output", "max_seconds": 15}},
+		"stable": map[string]any{"billing_mode": "per_second", "base_price": 0.2},
+	}})
+	seconds := 0.0
+	info := taskPricingInfo("reference-fixture", "stable", 0.2, 1)
+	decision := ResolveTaskGroupPricing(info, TaskPricingInput{Duration: 4, HasInputVideo: true, InputVideoSeconds: &seconds}, map[string]float64{"seconds": 4})
+	require.NoError(t, decision.Error)
+	require.Nil(t, decision.ReferenceVideo)
+	require.Equal(t, 4.0, decision.OtherRatios["seconds"])
 }
 
 func TestReferencePricingLegacyDoubaoKeepsOutputOnly(t *testing.T) {
