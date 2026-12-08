@@ -1,0 +1,86 @@
+from copy import deepcopy
+import json
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import importer
+import price_only
+import reference_video_policy as policy
+
+OLD = "doubao-seedance-2-0-260128"
+SHORT = "sd-2-0"
+def vendor(name):
+    return importer.resolve_vendor(name, importer.DEFAULT_VENDOR_RULES)
+
+class DB:
+    kind = "postgres"
+    placeholder = "%s"
+    def __init__(self, options): self.options = options
+    def query_one(self, sql, params):
+        return {"key": params[0], "value": json.dumps(self.options[params[0]])} if params[0] in self.options else None
+
+def options():
+    return {"ModelPrice": {OLD: 7.1234567, "other": 9},
+        "ModelRatio": {OLD: 0.7},
+        "ModelPriceByGroup": {OLD: {"default": {"billing_mode": "per_second", "base_price": 0.45678,
+            "dimensions": {"mode": "per_second", "price": 0.45678}, "custom": {"preserve": 42}},
+            "stable": 0.87654}},
+        "CompletionRatio": {OLD: 3.765}}
+
+def test_reverse_prices_are_ceiled_at_two_decimals():
+    expected = [0.18, 0.12, 0.12, 0.24, 0.23, 0.40, 0.95, 2.48, 0.36, 0.71, 1.89, 3.30, 0.24, 0.48, 0.36, 0.18, 0.36, 0.66]
+    assert [policy.reverse_price(v) for v in policy.TARGET_PRICES.values()] == expected
+
+def test_config_changes_only_new_tariffs_and_reference_families():
+    legacy = {"default": {"billing_mode": "per_second", "base_price": 999, "dimensions": {"mode": "per_second", "price": 999}}}
+    cfg = {"pricing": {"model_price_by_group_overrides": {OLD: deepcopy(legacy),
+        "wan-3.0": {"default": {"billing_mode": "per_second", "base_price": 0.42}}}},
+        "model_description_overrides": {OLD: "历史文案", SHORT: "短名称", "wan-3.0": "万相", "magi-2-1080p": "Magi"}}
+    policy.apply_config(cfg, vendor)
+    assert cfg["pricing"]["model_price_by_group_overrides"][OLD] == legacy
+    assert cfg["model_description_overrides"][OLD] == "历史文案"
+    assert policy.DESCRIPTION in cfg["model_description_overrides"][SHORT]
+    assert policy.DESCRIPTION in cfg["model_description_overrides"]["wan-3.0"]
+    assert policy.DESCRIPTION not in cfg["model_description_overrides"]["magi-2-1080p"]
+    for name in [SHORT, "wan-3.0", "happywan"]:
+        assert cfg["pricing"]["model_price_by_group_overrides"][name]["default"]["reference_video"]["mode"] == "same_output"
+    assert "reference_video" not in cfg["pricing"]["model_price_by_group_overrides"]["magi-2-1080p"]["default"]
+
+def test_plan_preserves_live_long_prices_even_when_alias_defaults_disagree():
+    original = options()
+    cfg = policy.apply_config({"pricing": {"model_price_overrides": {OLD: 999},
+        "model_price_by_group_overrides": {OLD: {"default": {"billing_mode": "per_second", "base_price": 999}}}}}, vendor)
+    plan = importer.build_billing_plan(DB(original), {"default": {"billing_mode": "per_second"}},
+        [OLD, SHORT, "happywan"], cfg["pricing"], group_ratio_map={"default": 2})
+    for field, option in [("model_price_after", "ModelPrice"), ("model_ratio_after", "ModelRatio"), ("model_price_by_group_after", "ModelPriceByGroup")]:
+        assert plan[field][OLD] == original[option][OLD]
+    assert plan["token_ratio_after"]["CompletionRatio"][OLD] == 3.765
+    assert plan["model_price_by_group_after"][SHORT]["default"]["base_price"] == 0.2
+    assert plan["model_price_by_group_after"][SHORT]["default"]["reference_video"]["default_seconds"] == 15
+    assert original == options()
+
+def test_numeric_and_unknown_legacy_rules_survive_without_reference_policy():
+    before = {OLD: {"default": {"base_price": 0.1234, "unknown": [1, 2], "reference_video": policy.reference_rule()}, "stable": 9.123456}}
+    after = {OLD: {"default": {"base_price": 999}}, "doubao-seedance-never-published": {"default": {"base_price": 1}}}
+    policy.apply_plan_rules(after, before, [], vendor)
+    assert after[OLD] == {"default": {"base_price": 0.1234, "unknown": [1, 2]}, "stable": 9.123456}
+    assert "doubao-seedance-never-published" not in after
+
+def test_price_only_selected_long_names_are_preserved_and_short_updated():
+    cfg = policy.apply_config({"pricing": {}}, vendor)
+    raw = {"GroupRatio": json.dumps({"default": 2}),
+        "ModelPrice": json.dumps({OLD: 0.777, SHORT: 9}),
+        "ModelPriceByGroup": json.dumps({OLD: {"default": {"base_price": 0.777}}, SHORT: {"default": {"base_price": 9}}})}
+    after, report = price_only.build_changes(raw, cfg, [OLD, SHORT])
+    assert after["ModelPrice"][OLD] == 0.777
+    assert after["ModelPriceByGroup"][OLD] == json.loads(raw["ModelPriceByGroup"])[OLD]
+    assert after["ModelPrice"][SHORT] == 0.2
+    assert report[0]["preserved"]
+
+def test_long_prefix_wins_over_supplier_name_and_nonvideo_modes_do_not_enable():
+    assert not policy.reference_enabled(OLD, "Alibaba")
+    assert not policy.reference_enabled("magi-2-1080p", "SandAI")
+    after = {"wan-image": {"default": {"billing_mode": "per_call", "base_price": 1}}}
+    policy.apply_plan_rules(after, {}, list(after), lambda _: "Alibaba")
+    assert "reference_video" not in after["wan-image"]["default"]

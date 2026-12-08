@@ -18,6 +18,13 @@ jobs:
         run: go test -timeout 10m ./controller ./model ./service ./relay ./relay/common ./relay/channel/task/... ./dto ./setting/ratio_setting
       - name: Validate pricing and input regressions
         run: go test -timeout 5m ./relay/helper -run 'Test.*(Pricing|Reference|Video|Quota)'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate deferred importer preserves live legacy prices
+        run: |
+          python -m pip install pytest==8.3.5 PyYAML==6.0.3
+          python -m pytest -q tools/reference_billing_importer/reference_video_policy_test.py
       - name: Validate concurrent billing access
         run: go test -race -timeout 5m ./service -run 'TestReference'
   baseline:
