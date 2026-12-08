@@ -52,7 +52,7 @@ def test_preview_apply_and_repeat_preserve_billing_bindings_and_custom_endpoints
     assert after["models"][3] == before["models"][3]
     for original, row in zip(before["models"][:3], after["models"][:3]):
         assert row[4:6] == original[4:6]  # Keep disabled state and supplier.
-        assert "HappyHorse（DashScope）" in row[2]
+        assert "HappyWan 官方（DashScope）" in row[2]
         assert "参考视频输出同价" in row[2]
         endpoints = json.loads(row[3])
         assert set(endpoints) == {"custom", "openai-video", "seedance-ark", "happyhorse-aliyun"}

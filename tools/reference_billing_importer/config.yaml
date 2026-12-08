@@ -4,11 +4,11 @@ model_description_overrides:
   sd-2-5-flash: Seedance 2.5 Flash 视频生成，固定 720P，时长 4～30 秒。支持文本、图片、视频及音频参考；参考视频输出同价。
   sd-2-5-flash-480p: Seedance 2.5 Flash 视频生成，固定 480P，时长 4～30 秒。支持文本、图片、视频及音频参考；参考视频输出同价。
   happywan-480p: HappyWan 视频生成，固定 480p，时长 4～45 秒。支持文生、首尾帧及多模态参考；最多 50 张图、10 段视频、10
-    段音频，共 70 份素材。支持 OpenAI、Ark 与 HappyHorse（DashScope）兼容接口；参考视频输出同价。
+    段音频，共 70 份素材。支持 OpenAI、Ark 与 HappyWan 官方（DashScope）兼容接口；参考视频输出同价。
   happywan: HappyWan 视频生成，固定 720p，时长 4～45 秒。支持文生、首尾帧及多模态参考；最多 50 张图、10 段视频、10 段音频，共
-    70 份素材。支持 OpenAI、Ark 与 HappyHorse（DashScope）兼容接口；参考视频输出同价。
+    70 份素材。支持 OpenAI、Ark 与 HappyWan 官方（DashScope）兼容接口；参考视频输出同价。
   happywan-1080p: HappyWan 视频生成，固定 1080p，时长 4～45 秒。支持文生、首尾帧及多模态参考；最多 50 张图、10 段视频、10
-    段音频，共 70 份素材。支持 OpenAI、Ark 与 HappyHorse（DashScope）兼容接口；参考视频输出同价。
+    段音频，共 70 份素材。支持 OpenAI、Ark 与 HappyWan 官方（DashScope）兼容接口；参考视频输出同价。
   happyhorse-1.1: HappyHorse 1.1 视频生成，固定 720P，时长 4～15 秒。支持文本及图片参考；参考视频输出同价。
   happyhorse-1.1-1080p: HappyHorse 1.1 视频生成，固定 1080P，时长 4～15 秒。支持文本及图片参考；参考视频输出同价。
   wan-3.0-prime: Wan 3.0 Prime 视频生成，固定 720P，时长 4～15 秒。支持文本、图片、视频及音频参考；参考视频输出同价。
