@@ -16,6 +16,13 @@ func hasReferenceURL(value any) bool {
 			}
 			return false
 		}
+		// Inline video references also consume input-video seconds. Inspect the
+		// envelope only: decoding media here would duplicate a potentially large
+		// request body, and final usage must still come from the provider receipt.
+		if strings.HasPrefix(text, "data:video/") || strings.HasPrefix(text, "data:application/octet-stream;") {
+			_, content, ok := strings.Cut(text, ",")
+			return ok && strings.TrimSpace(content) != ""
+		}
 		return strings.HasPrefix(text, "https://") || strings.HasPrefix(text, "http://")
 	case []any:
 		for _, item := range v {
@@ -54,7 +61,7 @@ func taskHasVideoReferences(body map[string]any) bool {
 			for _, item := range items {
 				if media, ok := item.(map[string]any); ok {
 					kind, _ := media["type"].(string)
-					if (kind == "video" || kind == "video_url" || kind == "reference_video") && hasReferenceURL(media) {
+					if (kind == "video" || kind == "video_url" || kind == "input_video" || kind == "reference_video") && hasReferenceURL(media) {
 						return true
 					}
 				}

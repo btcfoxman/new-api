@@ -13,6 +13,9 @@ func TestReferencePresenceIgnoresCallerBillingAndEmptyInputs(t *testing.T) {
 		{"input_video_seconds": 8},
 		{"video_urls": "[]"},
 		{"video_urls": []any{nil, ""}},
+		{"video_url": "data:video/mp4;base64,"},
+		{"video_url": "data:image/png;base64,aW1hZ2U="},
+		{"video_url": "data:video/mp4;base64"},
 		{"content": []any{map[string]any{"type": "video_url", "video_url": ""}}},
 		{"usage": map[string]any{"video_urls": []any{"https://example.test/a.mp4"}}},
 	} {
@@ -20,6 +23,9 @@ func TestReferencePresenceIgnoresCallerBillingAndEmptyInputs(t *testing.T) {
 	}
 	for _, body := range []map[string]any{
 		{"video_urls": "[\"https://example.test/a.mp4\"]"},
+		{"video_url": "data:video/mp4;base64,dmlkZW8="},
+		{"video_urls": []any{"data:application/octet-stream;base64,dmlkZW8="}},
+		{"content": []any{map[string]any{"type": "input_video", "video_url": "data:video/mp4;base64,dmlkZW8="}}},
 		{"content": []any{map[string]any{"type": "video_url", "video_url": map[string]any{"url": "https://example.test/a.mp4"}}}},
 		{"input": map[string]any{"videos": []any{"https://example.test/a.mp4"}}},
 	} {
