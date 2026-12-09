@@ -68,6 +68,7 @@ def parse_args():
         "--only-price-model", action="append", default=[], metavar="MODEL",
         help="Only update existing explicit default-group per-second prices; repeat for multiple models.",
     )
+    parser.add_argument("--public-descriptions", action="store_true", help="Refresh display names and video duration/reference descriptions only.")
     parser.add_argument("--gateway-models", action="store_true",
                         help="Sync only Nano Banana 2.1 / 2 Lite / 3 and Muse Spark metadata, channel bindings and approved prices.")
     parser.add_argument("--reviewed-video-prices", action="store_true",
@@ -102,6 +103,17 @@ def main():
     root_dir = find_root_dir()
     tools_dir = root_dir / "tools"
     runtime = resolve_runtime_config(args.env)
+
+    if args.public_descriptions:
+        if args.with_admin_seed or args.only_price_model or args.reviewed_video_prices or args.only_metadata_model or args.gateway_models or args.channel_id:
+            raise SystemExit("Description-only refresh cannot be combined with other import modes")
+        import json
+        importer_dir = tools_dir / "litellm_newapi_importer"
+        sys.path.insert(0, str(importer_dir))
+        from description_only import apply_descriptions
+        print(json.dumps(apply_descriptions(runtime["database_url"], importer_dir / "config.yaml",
+            importer_dir / "out" / "public-descriptions", dry_run=args.dry_run),ensure_ascii=False))
+        return
 
     if args.gateway_models:
         if args.with_admin_seed or args.only_price_model or args.reviewed_video_prices or args.only_metadata_model:

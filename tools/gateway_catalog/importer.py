@@ -2768,6 +2768,10 @@ def build_auto_price_from_lookup(
     standard_models: Sequence[str],
 ) -> Tuple[Dict[str, float], Dict[str, List[str]], Dict[str, Any]]:
     standard_models = [name for name in standard_models if not _is_unsupported_kling_public_model(name)]
+    if standard_models and set(standard_models).issubset(_GATEWAY_MODEL_DESCRIPTIONS):
+        traces = {name: _build_gateway_model_group_trace(name) for name in standard_models}
+        return ({name: value["default"]["final_price"] for name, value in traces.items()},
+                {"stable": [], "official": []}, {"by_model_group": traces, "fixed_models": []})
     if not pricing_config.get("auto_lookup_price", True):
         return {}, {"stable": list(standard_models), "official": list(standard_models)}, {"by_model_group": {}, "fixed_models": []}
 
@@ -3675,6 +3679,10 @@ def build_plan(config_path: Path, only_models: Optional[Sequence[str]] = None, o
             include_models=dedupe_keep_order([*(cfg.get("include_models") or []), *(only_models or [])]),
         )
         standard_models = litellm_info["standard_models"]
+        if only_models:
+            if set(only_models) - set(standard_models):
+                raise ValueError("A selected public model is missing from the LiteLLM model groups")
+            standard_models = sorted(set(only_models))
         retired_models = sorted(set(retired_models) | set(litellm_info["retired_kling_models"]))
         if not only_models:
             retired_models = sorted(set(retired_models) | set(_discover_retired_kling_models(db)))

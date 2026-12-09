@@ -94,3 +94,27 @@ def test_video_metadata_has_idempotent_duration_and_reference_details(model):
     assert "现有说明；参考视频输出同价" in result
     assert enrich_video_description(model,result)==result
     assert enrich_video_description("nano-banana-3","图片说明")=="图片说明"
+
+def test_manual_gateway_tariffs_need_no_supplier_cache(scoped_database,monkeypatch,tmp_path):
+    importer,_,_,_=scoped_database
+    # Restore the real function replaced by the legacy fixture.
+    import importlib.util,sys
+    spec=importlib.util.spec_from_file_location("standalone_gateway_importer",Path(__file__).with_name("importer.py"))
+    module=importlib.util.module_from_spec(spec);sys.modules[spec.name]=module;spec.loader.exec_module(module)
+    prices,_,trace=module.build_auto_price_from_lookup(tmp_path/"none",{},tmp_path/"none",{},MODELS)
+    assert prices=={"nano-banana-2.1":0.06,"nano-banana-2-lite":0.05,"nano-banana-3":0.08,"muse-spark":0.6}
+
+def test_description_only_does_not_change_catalog_prices_or_routes(scoped_database,tmp_path):
+    _,config,path,_=scoped_database
+    import description_only
+    conn=sqlite3.connect(path)
+    conn.execute("UPDATE models SET model_name='sd-2-0',description='Seedance 2.0是视频模型' WHERE id=1")
+    conn.commit();conn.close()
+    before=read_state(path)
+    result=description_only.apply_descriptions("sqlite:///"+path.as_posix(),config,tmp_path/"descriptions")
+    after=read_state(path)
+    assert result["changed"]==1
+    assert after["options"]==before["options"] and after["channels"]==before["channels"]
+    assert after["abilities"]==before["abilities"]
+    assert "Sd 2.0" in after["models"][0][2] and "输出时长：" in after["models"][0][2]
+    assert description_only.apply_descriptions("sqlite:///"+path.as_posix(),config,tmp_path/"descriptions")["changed"]==0
