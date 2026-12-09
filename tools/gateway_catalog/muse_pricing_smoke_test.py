@@ -135,5 +135,5 @@ def test_generated_reimport_config_keeps_prices_descriptions_and_new_vendor(monk
     for model in ("muse-video", "muse-image"):
         assert model in generated["include_models"]
         assert generated["pricing"]["model_price_by_group_overrides"][model] == maintained["pricing"]["model_price_by_group_overrides"][model]
-        assert generated["model_description_overrides"][model] == maintained["model_description_overrides"][model]
+        assert generated["model_description_overrides"][model] == importer.enrich_video_description(model, maintained["model_description_overrides"][model])
         assert importer.resolve_vendor(model, generated["vendor_rules"]) == "Meta"
