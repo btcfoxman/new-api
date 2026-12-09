@@ -33,6 +33,8 @@ except ImportError as exc:  # pragma: no cover
     ) from exc
 
 
+from video_model_descriptions import enrich_video_description
+
 from reference_video_policy import (apply_config as apply_reference_config, apply_plan_rules,
     preserve_legacy_prices, reference_enabled, legacy_doubao, TARGET_PRICES, DESCRIPTION as REFERENCE_DESCRIPTION)
 
@@ -913,6 +915,10 @@ def _apply_kling_4_config_policy(config: Dict[str, Any]) -> Dict[str, Any]:
                         retired.add(name)
                     del mapping[name]
     config["retire_models"] = sorted(retired)
+    config["model_description_overrides"] = {
+        name: normalize_public_description(description)
+        for name, description in (config.get("model_description_overrides") or {}).items()
+    }
     return config
 
 
@@ -1468,6 +1474,17 @@ def ensure_vendor_plan(db: Database, standard_models: Sequence[str], vendor_rule
     return {"existing": vendor_by_name, "creates": creates, "resolved_ids": resolved_ids}
 
 
+def normalize_public_description(value: Any) -> str:
+    """Public display names only; keep model IDs, URLs and technical seed fields."""
+    text = str(value or "")
+    text = re.sub(r"(?<![A-Za-z0-9_/-])Seedream(?![A-Za-z])", "Sdream", text, flags=re.I)
+    text = re.sub(r"(?<![A-Za-z0-9_/-])Seedance(?![A-Za-z])", "Sd", text, flags=re.I)
+    text = re.sub(r"(?<![A-Za-z0-9_/-])Seed[ -]*(Audio|Music|Edit)(?![A-Za-z])",
+                  lambda match: "Sd " + match.group(1).title(), text, flags=re.I)
+    # Capitalized standalone brand, distinct from a lower-case sampling seed.
+    return re.sub(r"(?<![A-Za-z0-9_/-])(?:Seed|SEED)(?![A-Za-z0-9_/-])", "Sd", text)
+
+
 def ensure_model_meta_plan(
     db: Database,
     standard_models: Sequence[str],
@@ -1500,7 +1517,7 @@ def ensure_model_meta_plan(
         
         if existing:
             current_desc = str(existing.get("description") or "")
-            final_desc = looked_up_desc or current_desc
+            final_desc = enrich_video_description(model_name, normalize_public_description(looked_up_desc or current_desc))
             tags = _sanitize_tags(str(existing.get("tags") or ""), inferred_tag)
             actions.append(
                 {
@@ -1526,7 +1543,7 @@ def ensure_model_meta_plan(
             continue
         
         # New model insertion
-        final_desc = looked_up_desc
+        final_desc = enrich_video_description(model_name, normalize_public_description(looked_up_desc))
         actions.append(
             {
                 "action": "insert",
@@ -2969,7 +2986,7 @@ def build_auto_description_from_lookup(
         override_description = str(description_overrides.get(model_name) or "").strip()
         if not override_description:
             continue
-        descriptions[model_name] = override_description
+        descriptions[model_name] = normalize_public_description(override_description)
         trace[model_name] = {
             "source": "config.model_description_overrides",
             "upstream_model": "",
@@ -3033,7 +3050,7 @@ def build_auto_description_from_lookup(
             )
             if not detail:
                 continue
-            descriptions[model_name] = str(detail["description"])
+            descriptions[model_name] = normalize_public_description(detail["description"])
             trace[model_name] = {
                 "source": f"{detail['source_channel'] or detail['source_kind']} ({detail['query_model']})",
                 "upstream_model": detail["upstream_model"],
@@ -4883,6 +4900,10 @@ def command_generate_config(args: argparse.Namespace) -> int:
     for model in sorted(catalog_models):
         rendered["model_description_overrides"][model] = catalog["model_description_overrides"][model]
         rendered["pricing"]["model_price_by_group_overrides"][model] = catalog["pricing"]["model_price_by_group_overrides"][model]
+    rendered["model_description_overrides"] = {
+        name: enrich_video_description(name, normalize_public_description(description))
+        for name, description in rendered["model_description_overrides"].items()
+    }
     output_path.write_text(yaml.safe_dump(rendered, allow_unicode=True, sort_keys=False), encoding="utf-8")
     print(f"Config written to {output_path}")
     return 0

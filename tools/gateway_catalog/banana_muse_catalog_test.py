@@ -53,7 +53,7 @@ def test_token_target_concurrent_change_aborts_transaction(scoped_database,monke
     conn.execute("UPDATE options SET value=? WHERE key='CompletionRatio'", [json.dumps({"muse-spark":10})])
     conn.commit();conn.close()
     before=read_state(path)
-    with pytest.raises(ValueError,match="CompletionRatio changed"):
+    with pytest.raises(ValueError,match="CompletionRatio.*changed"):
         importer.apply_plan(plan,config,dry_run=False)
     assert read_state(path)==before
 
@@ -65,3 +65,32 @@ def test_catalog_endpoint_and_legacy_price_separation(scoped_database,monkeypatc
     assert importer._match_nano_banana_profile("nano-banana-2") is not None
     assert set(json.loads(importer._endpoints_json_for_model("muse-spark","对话")))=={"openai","openai-response"}
     assert importer.resolve_vendor("muse-spark",importer.DEFAULT_VENDOR_RULES)=="Meta"
+
+
+@pytest.mark.parametrize("before,after", [
+    ("Seedance 2.0是视频模型", "Sd 2.0是视频模型"),
+    ("Seed Audio 1.0是音频模型", "Sd Audio 1.0是音频模型"),
+    ("Seedream 5.5 Pro是图像模型", "Sdream 5.5 Pro是图像模型"),
+    ("SeedMusic 1.0 / SEEDANCE 2.5 / seedream 5.0", "Sd Music 1.0 / Sd 2.5 / Sdream 5.0"),
+    ("Seed 2.0 与 Seed Edit", "Sd 2.0 与 Sd Edit"),
+    ("模型 doubao-seedance-2-0-260128，随机 seed 参数保持不变", "模型 doubao-seedance-2-0-260128，随机 seed 参数保持不变"),
+])
+def test_public_description_names_only(scoped_database,before,after):
+    importer,_,_,_=scoped_database
+    assert importer.normalize_public_description(before)==after
+    assert importer.normalize_public_description(after)==after
+
+@pytest.mark.parametrize("model", [
+    "sd-2-0","sd-2-5-flash-480p","doubao-seedance-2-0-260128","happywan-1080p",
+    "happyhorse-1.0-r2v","happyhorse-1.1","wan-3.0","wan-3.0-prime","magi-2-1080p",
+    "kling-4.0","vidu-q4-540p","viduq3-turbo","minimax-h3","hailuo-2.3","muse-video",
+    "omni-flash-1.2","gemini-omni","grok-imagine-video-1.5-preview","veo3.1-components",
+    "veo3-fast-frames","sora-2","sora2-pro-landscape-25s","sora2-pro-portrait-25s-official",
+])
+def test_video_metadata_has_idempotent_duration_and_reference_details(model):
+    from video_model_descriptions import enrich_video_description
+    result=enrich_video_description(model,"现有说明；参考视频输出同价")
+    assert "输出时长：" in result and "素材参考：" in result
+    assert "现有说明；参考视频输出同价" in result
+    assert enrich_video_description(model,result)==result
+    assert enrich_video_description("nano-banana-3","图片说明")=="图片说明"
