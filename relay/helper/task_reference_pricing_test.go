@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/QuantumNous/new-api/common"
+	"github.com/QuantumNous/new-api/dto"
 	"github.com/stretchr/testify/require"
 )
 
@@ -14,7 +15,7 @@ func TestReferencePricingAddsSecondsAtOneResolvedRate(t *testing.T) {
 		"reference_video": map[string]any{"mode": "same_output", "default_seconds": 15, "max_seconds": 300},
 	}}})
 	for _, sample := range []struct{ requested, estimated float64 }{
-		{0, 2}, {0.25, 2}, {1, 2}, {1.999, 2}, {2, 2}, {2.125, 2.125}, {30, 30},
+		{0, 2}, {0.25, 2}, {1, 2}, {1.999, 2}, {2, 2}, {2.125, 2}, {2.499, 2}, {2.5, 3}, {6.4, 6}, {6.5, 7}, {30, 30},
 	} {
 		seconds := sample.requested
 		info := taskPricingInfo("reference-fixture", "default", 0.2, 0.85)
@@ -24,12 +25,16 @@ func TestReferencePricingAddsSecondsAtOneResolvedRate(t *testing.T) {
 		require.Equal(t, int((4+sample.estimated)*0.2*0.85*common.QuotaPerUnit), info.PriceData.Quota)
 		require.Equal(t, map[string]float64{"seconds": 4 + sample.estimated}, info.PriceData.OtherRatios)
 		require.Equal(t, sample.estimated, info.ReferenceVideoBilling.EstimatedInputSeconds)
+		require.Equal(t, dto.ReferenceSecondsNearest, info.ReferenceVideoBilling.InputSecondsRounding)
 		require.Equal(t, sample.requested, seconds, "Do not overwrite the caller's original request")
 	}
 	info := taskPricingInfo("reference-fixture", "default", 0.2, 1)
 	decision := ResolveTaskGroupPricing(info, TaskPricingInput{Duration: 4, HasInputVideo: true}, nil)
-	require.Equal(t, 300.0, decision.ReferenceVideo.EstimatedInputSeconds)
-	require.Equal(t, 304.0, decision.OtherRatios["seconds"])
+	require.Equal(t, 4.0, decision.ReferenceVideo.EstimatedInputSeconds)
+	require.Equal(t, 8.0, decision.OtherRatios["seconds"])
+	decision = ResolveTaskGroupPricing(info, TaskPricingInput{Duration: 6, HasInputVideo: true}, nil)
+	require.Equal(t, 6.0, decision.ReferenceVideo.EstimatedInputSeconds)
+	require.Equal(t, 12.0, decision.OtherRatios["seconds"])
 	decision = ResolveTaskGroupPricing(info, TaskPricingInput{Duration: 4}, nil)
 	require.Zero(t, decision.ReferenceVideo.EstimatedInputSeconds)
 	zero := 0.0

@@ -66,20 +66,22 @@ func ResolveTaskGroupPricing(info *relaycommon.RelayInfo, input TaskPricingInput
 	}
 	estimate := 0.0
 	if input.HasInputVideo {
-		// A missing caller estimate reserves the model input-video maximum,
-		// independently from output duration and any historical default.
-		estimate = policy.MaxSeconds
+		// An omitted estimate mirrors the requested output duration, regardless
+		// of the model's reference limit or a historical default_seconds value.
+		estimate = seconds
 		if input.InputVideoSeconds != nil {
 			// This minimum applies only to caller-supplied reservation estimates.
-			// Settlement still uses the independently verified duration unchanged.
+			// Settlement rounds the independently verified aggregate separately.
 			estimate = math.Max(2, *input.InputVideoSeconds)
 		}
+		estimate = math.Round(estimate)
 	}
 	// Reference-aware rules replace legacy video-input discount/multiplier
 	// heuristics. Resolution selects the unit price; seconds are additive.
 	decision.OtherRatios = map[string]float64{"seconds": seconds + estimate}
 	decision.ReferenceVideo = &dto.TaskReferenceBilling{
-		OutputSeconds: seconds, EstimatedInputSeconds: estimate,
+		InputSecondsRounding: dto.ReferenceSecondsNearest,
+		OutputSeconds:        seconds, EstimatedInputSeconds: estimate,
 		HasReference: input.HasInputVideo, MaxInputSeconds: policy.MaxSeconds,
 		QuotaPerSecond: decision.Price * common.QuotaPerUnit * info.PriceData.GroupRatioInfo.GroupRatio,
 	}

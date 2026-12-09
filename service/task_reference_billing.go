@@ -19,6 +19,13 @@ func addReferenceVideoLogMetadata(other map[string]interface{}, policy *dto.Task
 	if inputSeconds < 0 {
 		inputSeconds = policy.EstimatedInputSeconds
 	}
+	if policy.InputSecondsRounding != "" {
+		other["input_seconds_rounding"] = policy.InputSecondsRounding
+	}
+	if phase == "settlement" {
+		other["verified_input_video_seconds"] = inputSeconds
+	}
+	inputSeconds = policy.BillableInputSeconds(inputSeconds)
 	other["reference_video_billing"] = true
 	other["billing_mode"] = "per_second"
 	other["billing_phase"] = phase
@@ -78,7 +85,7 @@ func settleReferenceVideoUsage(ctx context.Context, task *model.Task, result *re
 		return fmt.Errorf("verified reference video usage unavailable")
 	}
 	policy := task.PrivateData.BillingContext.ReferenceVideo
-	amount := policy.QuotaPerSecond * (policy.OutputSeconds + seconds)
+	amount := policy.QuotaPerSecond * (policy.OutputSeconds + policy.BillableInputSeconds(seconds))
 	if math.IsNaN(amount) || math.IsInf(amount, 0) || amount < 0 || amount > float64(math.MaxInt32) {
 		return fmt.Errorf("invalid verified video quota")
 	}
