@@ -91,7 +91,9 @@ def test_both_models_have_meta_vendor_and_correct_distinct_endpoints():
         "seedance-ark": {"path": "/api/v3/contents/generations/tasks", "method": "POST"}}
     image_endpoints = json.loads(importer._endpoints_json_for_model("muse-image", "绘画"))
     assert image_endpoints == json.loads(importer._endpoints_json_for_model("gpt-image-2", "绘画"))
-    assert "30 秒多镜头拼接" in cfg["model_description_overrides"]["muse-video"]
+    video_description = cfg["model_description_overrides"]["muse-video"]
+    assert "多镜头" in video_description and "30 秒" in video_description
+    assert "5/8/10 秒" in video_description and video_description.count("输出时长：") == 1
 
 
 def test_new_vendor_is_created_once_for_both_models_and_bound_to_metadata():
