@@ -128,8 +128,17 @@ def main():
         import importer
         config = yaml.safe_load((importer_dir / "config.yaml").read_text(encoding="utf-8-sig"))
         config["database_url"] = runtime["database_url"]
-        config["litellm_config_path"] = str(root_dir / "data" / args.env / "litellm" / runtime["litellm_config"])
+        config["litellm_config_path"] = str((root_dir / runtime["litellm_config"]).resolve())
         config["announcements_apply"] = False
+        connection = importer.Database(runtime["database_url"])
+        try:
+            marks = ",".join([connection.placeholder] * len(args.channel_id))
+            channels = connection.query_all(f"SELECT id,base_url FROM channels WHERE id IN ({marks})", args.channel_id)
+            if {row["id"] for row in channels} != set(args.channel_id) or any(not row.get("base_url") for row in channels):
+                raise ValueError("Every selected channel must exist with a configured base URL")
+            config["litellm_base_urls"] = sorted({row["base_url"] for row in channels})
+        finally:
+            connection.close()
         # Keep the config beside its source so relative price lookup paths retain their meaning.
         with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", prefix=".gateway-", dir=importer_dir,
                                          encoding="utf-8", delete=False) as handle:

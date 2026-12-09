@@ -3,6 +3,8 @@
 Evidence: leo2api/app/model_catalog.py; flow2api/src/core/omni12.py;
 litellm/llms/{flow2api,ywapi,bdwapi,mkapi}/videos/; maintained model descriptions.
 Grok duration: https://docs.grok.com/developers/model-capabilities/video/generation
+Sd 1.x: https://api.volcengine.com/api-explorer/ (CreateContentsGenerationsTasks)
+Agnes: https://github.com/onemadefree/AgnesStudio/blob/main/docs/agnes-video-v2.0.md
 These are public routing capabilities, not a claim that every provider is identical.
 """
 import re
@@ -11,6 +13,22 @@ import re
 def video_capability(model):
     name = str(model).lower()
     name = re.sub(r"-(stable|official)$", "", name)
+    if name.startswith("doubao-seedance-1-0"):
+        if "lite-t2v" in name:
+            refs="文本提示词；此子模型不接收参考素材"
+        elif "lite-i2v" in name:
+            refs="首帧、首尾帧或 1～4 张参考图；不支持参考视频和参考音频"
+        elif "pro-fast" in name:
+            refs="文本或 1 张首帧图片；不支持首尾帧、参考视频和参考音频"
+        else:
+            refs="文本、首帧或首尾帧图片；不支持参考视频和参考音频"
+        return "2～12 秒（整数秒）",refs
+    if name.startswith("doubao-seedance-1-5"):
+        return "4～12 秒（整数秒，或 -1 自动选择）","文本、首帧或首尾帧图片；不支持参考视频和参考音频"
+    if name=="grok-video-3":
+        return "当前接入固定 6 秒","文本或参考图片；当前链路不提供参考视频和参考音频"
+    if name=="agnes-video-v2.0":
+        return "按帧数和帧率控制；24 fps 时最高约 18 秒（帧数≤441，须满足 8n+1）","文本、单张或多张参考图片；当前链路不提供参考视频和参考音频"
     if name.startswith(("sd-2-5", "doubao-seedance-2-5", "seedance-2.5")):
         return "4～30 秒", "文本、图片、视频和音频；支持首帧、首尾帧及多模态参考"
     if name.startswith(("sd-2-", "doubao-seedance-2-0", "seedance-2.0")):

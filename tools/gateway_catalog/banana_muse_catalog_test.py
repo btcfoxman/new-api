@@ -81,6 +81,7 @@ def test_public_description_names_only(scoped_database,before,after):
     assert importer.normalize_public_description(after)==after
 
 @pytest.mark.parametrize("model", [
+    "agnes-video-v2.0","grok-video-3","doubao-seedance-1-0-lite-i2v-250428","doubao-seedance-1-0-lite-t2v-250428","doubao-seedance-1-5-pro-251215",
     "sd-2-0","sd-2-5-flash-480p","doubao-seedance-2-0-260128","happywan-1080p",
     "happyhorse-1.0-r2v","happyhorse-1.1","wan-3.0","wan-3.0-prime","magi-2-1080p",
     "kling-4.0","vidu-q4-540p","viduq3-turbo","minimax-h3","hailuo-2.3","muse-video",
@@ -118,3 +119,33 @@ def test_description_only_does_not_change_catalog_prices_or_routes(scoped_databa
     assert after["abilities"]==before["abilities"]
     assert "Sd 2.0" in after["models"][0][2] and "输出时长：" in after["models"][0][2]
     assert description_only.apply_descriptions("sqlite:///"+path.as_posix(),config,tmp_path/"descriptions")["changed"]==0
+
+
+def test_gateway_wrapper_uses_preset_path_and_selected_live_channel(scoped_database,monkeypatch,tmp_path):
+    import importlib.util,sys,shutil
+    importer,config,path,_=prepare(scoped_database,monkeypatch)
+    root=tmp_path/'workspace'
+    target=root/'tools/litellm_newapi_importer'
+    target.mkdir(parents=True)
+    source=yaml.safe_load(config.read_text())
+    source['litellm_base_urls']=['http://127.0.0.1:4000']
+    (target/'config.yaml').write_text(yaml.safe_dump(source))
+    routes=root/'data/prod/litellm/litellm-config.prod.yaml'
+    routes.parent.mkdir(parents=True)
+    shutil.copyfile(config.parent/'litellm.yaml',routes)
+    conn=sqlite3.connect(path)
+    conn.execute("UPDATE channels SET base_url='http://litellm:4000' WHERE id=1")
+    conn.commit();conn.close()
+    before=read_state(path)
+    spec=importlib.util.spec_from_file_location('gateway_reimport_wrapper',Path(__file__).with_name('reimport.py'))
+    wrapper=importlib.util.module_from_spec(spec);spec.loader.exec_module(wrapper)
+    monkeypatch.setattr(wrapper,'find_root_dir',lambda:root)
+    monkeypatch.setattr(wrapper,'resolve_runtime_config',lambda _:dict(database_url='sqlite:///'+path.as_posix(),litellm_config='data/prod/litellm/litellm-config.prod.yaml'))
+    monkeypatch.setitem(sys.modules,'importer',importer)
+    monkeypatch.setattr(sys,'argv',['reimport.py','--env','prod','--gateway-models','--channel-id','1'])
+    wrapper.main()
+    after=read_state(path)
+    assert set(MODELS).issubset(after['channels'][0][4].split(','))
+    assert after['channels'][1:]==before['channels'][1:]
+    assert after['options']['ModelRatio']['muse-spark']==pytest.approx(0.3)
+    assert not list(target.glob('.gateway-*'))
