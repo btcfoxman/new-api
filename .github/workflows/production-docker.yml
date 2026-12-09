@@ -66,7 +66,7 @@ jobs:
         env:
           CGO_ENABLED: '1'
           PAYMENT_TEST_POSTGRES_DSN: host=127.0.0.1 port=5432 user=payment_fixture password=payment_fixture_only dbname=payment_fixture sslmode=disable
-        run: go test -timeout 4m ./controller ./model ./service ./relay ./relay/common ./relay/channel/task/sora ./relay/channel/task/suno ./relay/channel/task/doubao
+        run: go test -timeout 4m ./dto ./controller ./model ./service ./relay ./relay/common ./relay/channel/task/sora ./relay/channel/task/suno ./relay/channel/task/doubao
 
       - name: Verify reference estimate boundaries and group pricing
         run: go test -timeout 5m ./relay/helper -run 'Test.*(Pricing|Reference|Video|Quota)'

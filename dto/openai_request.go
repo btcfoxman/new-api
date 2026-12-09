@@ -818,19 +818,25 @@ type WebSearchOptions struct {
 
 // https://platform.openai.com/docs/api-reference/responses/create
 type OpenAIResponsesRequest struct {
-	Model   string          `json:"model"`
-	Input   json.RawMessage `json:"input,omitempty"`
-	Include json.RawMessage `json:"include,omitempty"`
-	Background json.RawMessage `json:"background,omitempty"`
-	Conversation       json.RawMessage `json:"conversation,omitempty"`
-	ContextManagement  json.RawMessage `json:"context_management,omitempty"`
-	Instructions       json.RawMessage `json:"instructions,omitempty"`
-	MaxOutputTokens    *uint           `json:"max_output_tokens,omitempty"`
-	TopLogProbs        *int            `json:"top_logprobs,omitempty"`
-	Metadata           json.RawMessage `json:"metadata,omitempty"`
-	ParallelToolCalls  json.RawMessage `json:"parallel_tool_calls,omitempty"`
-	PreviousResponseID string          `json:"previous_response_id,omitempty"`
-	Reasoning          *Reasoning      `json:"reasoning,omitempty"`
+	ImageSize               *string         `json:"size,omitempty"`
+	ImageRatio              *string         `json:"ratio,omitempty"`
+	ImageAspectRatio        *string         `json:"aspect_ratio,omitempty"`
+	ImageResolution         *string         `json:"resolution,omitempty"`
+	ImageThinkingLevel      *string         `json:"thinking_level,omitempty"`
+	ImageThinkingLevelCamel *string         `json:"thinkingLevel,omitempty"`
+	Model                   string          `json:"model"`
+	Input                   json.RawMessage `json:"input,omitempty"`
+	Include                 json.RawMessage `json:"include,omitempty"`
+	Background              json.RawMessage `json:"background,omitempty"`
+	Conversation            json.RawMessage `json:"conversation,omitempty"`
+	ContextManagement       json.RawMessage `json:"context_management,omitempty"`
+	Instructions            json.RawMessage `json:"instructions,omitempty"`
+	MaxOutputTokens         *uint           `json:"max_output_tokens,omitempty"`
+	TopLogProbs             *int            `json:"top_logprobs,omitempty"`
+	Metadata                json.RawMessage `json:"metadata,omitempty"`
+	ParallelToolCalls       json.RawMessage `json:"parallel_tool_calls,omitempty"`
+	PreviousResponseID      string          `json:"previous_response_id,omitempty"`
+	Reasoning               *Reasoning      `json:"reasoning,omitempty"`
 	// ServiceTier specifies upstream service level and may affect billing.
 	// This field is filtered by default and can be enabled via channel setting allow_service_tier.
 	ServiceTier string `json:"service_tier,omitempty"`

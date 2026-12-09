@@ -12,31 +12,33 @@ import (
 )
 
 type ImageRequest struct {
-	Model             string          `json:"model"`
-	Prompt            string          `json:"prompt" binding:"required"`
-	N                 *uint           `json:"n,omitempty"`
-	Size              string          `json:"size,omitempty"`
-	Ratio             json.RawMessage `json:"ratio,omitempty"`
-	AspectRatio       json.RawMessage `json:"aspect_ratio,omitempty"`
-	AspectRatioCamel  json.RawMessage `json:"aspectRatio,omitempty"`
-	AR                json.RawMessage `json:"ar,omitempty"`
-	Aspect            json.RawMessage `json:"aspect,omitempty"`
-	Resolution        json.RawMessage `json:"resolution,omitempty"`
-	Quality           string          `json:"quality,omitempty"`
-	ResponseFormat    string          `json:"response_format,omitempty"`
-	Style             json.RawMessage `json:"style,omitempty"`
-	User              json.RawMessage `json:"user,omitempty"`
-	Seed              json.RawMessage `json:"seed,omitempty"`
-	Count             json.RawMessage `json:"count,omitempty"`
-	Names             json.RawMessage `json:"names,omitempty"`
-	ImageNames        json.RawMessage `json:"image_names,omitempty"`
-	ImageNamesCamel   json.RawMessage `json:"imageNames,omitempty"`
-	ExtraFields       json.RawMessage `json:"extra_fields,omitempty"`
-	Background        json.RawMessage `json:"background,omitempty"`
-	Moderation        json.RawMessage `json:"moderation,omitempty"`
-	OutputFormat      json.RawMessage `json:"output_format,omitempty"`
-	OutputCompression json.RawMessage `json:"output_compression,omitempty"`
-	PartialImages     json.RawMessage `json:"partial_images,omitempty"`
+	ThinkingLevel      *string         `json:"thinking_level,omitempty"`
+	ThinkingLevelCamel *string         `json:"thinkingLevel,omitempty"`
+	Model              string          `json:"model"`
+	Prompt             string          `json:"prompt" binding:"required"`
+	N                  *uint           `json:"n,omitempty"`
+	Size               string          `json:"size,omitempty"`
+	Ratio              json.RawMessage `json:"ratio,omitempty"`
+	AspectRatio        json.RawMessage `json:"aspect_ratio,omitempty"`
+	AspectRatioCamel   json.RawMessage `json:"aspectRatio,omitempty"`
+	AR                 json.RawMessage `json:"ar,omitempty"`
+	Aspect             json.RawMessage `json:"aspect,omitempty"`
+	Resolution         json.RawMessage `json:"resolution,omitempty"`
+	Quality            string          `json:"quality,omitempty"`
+	ResponseFormat     string          `json:"response_format,omitempty"`
+	Style              json.RawMessage `json:"style,omitempty"`
+	User               json.RawMessage `json:"user,omitempty"`
+	Seed               json.RawMessage `json:"seed,omitempty"`
+	Count              json.RawMessage `json:"count,omitempty"`
+	Names              json.RawMessage `json:"names,omitempty"`
+	ImageNames         json.RawMessage `json:"image_names,omitempty"`
+	ImageNamesCamel    json.RawMessage `json:"imageNames,omitempty"`
+	ExtraFields        json.RawMessage `json:"extra_fields,omitempty"`
+	Background         json.RawMessage `json:"background,omitempty"`
+	Moderation         json.RawMessage `json:"moderation,omitempty"`
+	OutputFormat       json.RawMessage `json:"output_format,omitempty"`
+	OutputCompression  json.RawMessage `json:"output_compression,omitempty"`
+	PartialImages      json.RawMessage `json:"partial_images,omitempty"`
 	// Stream            bool            `json:"stream,omitempty"`
 	Watermark *bool `json:"watermark,omitempty"`
 	// zhipu 4v
