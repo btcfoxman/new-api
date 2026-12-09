@@ -109,9 +109,28 @@ def test_video_metadata_has_idempotent_duration_and_reference_details(model):
     from video_model_descriptions import enrich_video_description
     result=enrich_video_description(model,"现有说明；参考视频输出同价")
     assert "输出时长：" in result and "素材参考：" in result
-    assert "现有说明；参考视频输出同价" in result
+    assert "现有说明" in result and "参考视频输出同价" in result
     assert enrich_video_description(model,result)==result
     assert enrich_video_description("nano-banana-3","图片说明")=="图片说明"
+
+
+def test_video_description_has_one_duration_and_reference_section():
+    from video_model_descriptions import enrich_video_description
+    before = "HappyWan 视频生成，固定 720p，时长 4～45 秒。支持文生、首尾帧及多模态参考；最多 50 张图、10 段视频、10 段音频，共 70 份素材。支持 OpenAI、Ark 与 HappyWan 官方（DashScope）兼容接口；参考视频输出同价。输出时长：4～45 秒。素材参考：文本、首尾帧、最多 50 张图＋10 段视频＋10 段音频，共 70 份素材。"
+    after = enrich_video_description("happywan", before)
+    assert after.count("4～45") == 1 and after.count("50 张图") == 1
+    assert after.count("输出时长：") == 1 and after.count("素材参考：") == 1
+    assert "720P" in after and "OpenAI、Ark" in after and "参考视频输出同价" in after
+    assert enrich_video_description("happywan", after) == after
+
+
+def test_simplification_preserves_media_constraints_and_group_modes():
+    from video_model_descriptions import enrich_video_description
+    vidu = enrich_video_description("vidu-q4", "Vidu Q4 视频生成模型，支持 1～15 张参考图。固定720p，支持3～16秒。")
+    assert vidu.count("1～15") == 1 and "50MB" in vidu and "3～12 秒" in vidu
+    sora = enrich_video_description("sora-2-pro", "Sora 2 pro，支持 HD。default 按次计费，支持角色客串。")
+    assert "15/25 秒" in sora and "4/8/12 秒" in sora and "角色客串" in sora
+    assert enrich_video_description("sora-2-pro", sora) == sora
 
 def test_manual_gateway_tariffs_need_no_supplier_cache(scoped_database,monkeypatch,tmp_path):
     importer,_,_,_=scoped_database

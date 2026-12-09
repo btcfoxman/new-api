@@ -30,7 +30,7 @@ def video_capability(model):
     if name=="agnes-video-v2.0":
         return "按帧数和帧率控制；24 fps 时最高约 18 秒（帧数≤441，须满足 8n+1）","文本、单张或多张参考图片；当前链路不提供参考视频和参考音频"
     if name.startswith(("sd-2-5", "doubao-seedance-2-5", "seedance-2.5")):
-        return "4～30 秒", "文本、图片、视频和音频；支持首帧、首尾帧及多模态参考"
+        return "4～30 秒", "文本、首尾帧及多模态参考；最多 30 图、10 视频、10 音频，合计不超过 50 份；参考视频和音频时长为 2～30 秒，支持纯音频输入"
     if name.startswith(("sd-2-", "doubao-seedance-2-0", "seedance-2.0")):
         return "4～15 秒", "文本、首帧/首尾帧图片、多张参考图、参考视频和参考音频"
     if name.startswith("happywan"):
@@ -52,11 +52,11 @@ def video_capability(model):
     if name.startswith("wan-3.0"):
         return "2～30 秒", "文本、最多 10 张参考图、5 段参考视频及 5 段参考音频"
     if name.startswith("magi-2"):
-        return "4～30 秒", "文本、首尾帧、最多 10 图＋5 视频＋5 音频，总数不超过 20"
+        return "4～30 秒", "文本、首尾帧、最多 10 图＋5 视频＋5 音频，合计不超过 20 份；视频和音频各自累计不超过 30 秒，单段 2～30 秒"
     if name.startswith("kling-4.0"):
         return "4～30 秒", "文本、首尾帧、最多 10 张参考图和 5 段参考视频；全能模式可传参考音频，具体以所选路由能力为准"
     if name.startswith("vidu-q4"):
-        return "3～16 秒", "必需 1～15 张参考图，可选最多 3 段 MP3 音频；不支持参考视频、纯文生或指定首尾帧"
+        return "3～16 秒", "必需 1～15 张参考图，可选最多 3 段 MP3 音频（每段 3～12 秒、最大 50MB）；不支持参考视频、纯文生或指定首尾帧"
     if name.startswith("viduq3"):
         return "5～15 秒", "文本、首帧图片、首尾帧图片及多张参考图"
     if name.startswith("minimax-h3"):
@@ -83,6 +83,8 @@ def video_capability(model):
     if name.startswith(("sora2-", "sora-2")):
         if str(model).endswith("-official"):
             duration="4/8/12 秒（官方分组会将非标准时长映射到这三档）"
+        elif name == "sora-2-pro":
+            duration="default 分组 15/25 秒；openai优质/origin 分组 4/8/12 秒"
         else:
             match=re.search(r"-(10|15|25)s(?:-|$)",name)
             duration=match.group(1)+" 秒（由模型名固定）" if match else "4/8/12 秒" if name=="sora-2" else "按所选分组提供 10/15/25 秒等固定档位"
@@ -90,13 +92,46 @@ def video_capability(model):
     return None
 
 
+def _video_summary(model, text):
+    """Keep one capability section, plus nonduplicated resolution/API/policy details."""
+    # An existing reviewed tail is a source of capabilities, not a second paragraph.
+    body = text.split("输出时长：", 1)[0].strip()
+    intro = re.split(r"[，,。；;\n]", body, maxsplit=1)[0].strip()
+    if not intro:
+        intro = str(model) + " 视频生成模型"
+    pieces = [intro.rstrip("。")]
+    resolution = re.findall(r"(?<![A-Za-z0-9])(?:\d{3,4}[pP]|[1248][kK]|\d{3,4}[xX×]\d{3,4})(?![A-Za-z0-9])", body)
+    fixed = re.search(r"-(480p|540p|768p|1080p|2k|4k)(?:-official|-stable)?$", str(model), re.I)
+    if fixed:
+        resolution = [fixed.group(1)]
+    elif not resolution and re.search(r"\bHD\b", body):
+        resolution = ["HD"]
+    resolution = list(dict.fromkeys(value.upper() for value in resolution))
+    if resolution:
+        item = "分辨率：" + "/".join(resolution)
+        if "default/stable" in body and "仅支持720p" in body:
+            item += "（default/stable 仅支持720p）"
+        pieces.append(item)
+    ratios = list(dict.fromkeys(re.findall(r"(?<!\d)\d{1,2}:\d{1,2}(?!\d)", body)))
+    if ratios:
+        pieces.append("画幅：" + "、".join(ratios))
+    interfaces = re.findall(r"支持\s*(?:OpenAI|Ark|HappyWan)[^。；;]*?(?:接口|任务格式)", body)
+    pieces.extend(dict.fromkeys(interfaces))
+    if any(word in body for word in ("音画同出", "同步对话和音效", "配套音频", "同步音频生成")):
+        pieces.append("支持同步音频生成")
+    if "角色客串" in body:
+        pieces.append("支持角色客串")
+    if str(model).lower() == "sora-2-pro" and "按次计费" in body:
+        pieces.append("default 按次计费；openai优质/origin 按输出秒数计费")
+    if "参考视频输出同价" in text:
+        pieces.append("参考视频输出同价")
+    return "。".join(dict.fromkeys(pieces))
+
+
 def enrich_video_description(model, description):
     capability=video_capability(model)
     text=str(description or "").strip()
     if capability is None:
         return text
-    # Replace only our maintained tail, keeping user descriptions and billing notes.
-    text=re.sub(r"(?:\s*输出时长：[^。]*。\s*素材参考：[^。]*。)\s*$","",text).rstrip("；。 ")
-    if not text:
-        text=str(model)+" 视频生成模型"
+    text = _video_summary(model, text)
     return text+"。输出时长："+capability[0]+"。素材参考："+capability[1]+"。"
