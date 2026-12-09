@@ -100,6 +100,7 @@ func (m Properties) Value() (driver.Value, error) {
 }
 
 type TaskPrivateData struct {
+	RequestID          string                 `json:"request_id,omitempty"` // Original submission request; never the later poll request.
 	VerifiedVideoUsage *dto.VideoBillingUsage `json:"verified_video_usage,omitempty"`
 	Key                string                 `json:"key,omitempty"`
 	UpstreamTaskID     string                 `json:"upstream_task_id,omitempty"` // 上游真实 task ID
@@ -243,6 +244,9 @@ func applySyncTaskQueryFilters(
 func InitTask(platform constant.TaskPlatform, relayInfo *commonRelay.RelayInfo) *Task {
 	properties := Properties{}
 	privateData := TaskPrivateData{}
+	if relayInfo != nil {
+		privateData.RequestID = relayInfo.RequestId
+	}
 	if relayInfo != nil && relayInfo.ChannelMeta != nil {
 		if relayInfo.ChannelMeta.ChannelType == constant.ChannelTypeGemini ||
 			relayInfo.ChannelMeta.ChannelType == constant.ChannelTypeVertexAi {

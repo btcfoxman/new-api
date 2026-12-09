@@ -1,5 +1,16 @@
 {
   "translation": {
+    "按秒计费": "Per-second billing",
+    "差额退款": "Adjustment refund",
+    "差额补扣": "Additional charge",
+    "失败退款": "Failure refund",
+    "输出时长": "Output duration",
+    "可信参考视频时长": "Verified reference video duration",
+    "预估参考视频时长": "Estimated reference video duration",
+    "实际计费时长": "Actual billed duration",
+    "已预扣时长": "Precharged duration",
+    "最终费用": "Final cost",
+    "已预扣": "Precharged",
     "参考视频计时长": "Reference video duration billed",
     "参考视频输出同价": "Reference video and output use the same per-second price",
     " + Web搜索 {{count}}次 / 1K 次 * {{symbol}}{{price}} * {{ratioType}} {{ratio}}_one": " + Web search {{count}} time / 1K times * {{symbol}}{{price}} * {{ratioType}} {{ratio}}",

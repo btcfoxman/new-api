@@ -10,6 +10,25 @@ import (
 	relaycommon "github.com/QuantumNous/new-api/relay/common"
 )
 
+// All rates are the submitted, already-group-adjusted quota rate. Log display
+// must never apply today's price/group multiplier to a historical settlement.
+func addReferenceVideoLogMetadata(other map[string]interface{}, policy *dto.TaskReferenceBilling, phase string, inputSeconds float64) {
+	if policy == nil {
+		return
+	}
+	if inputSeconds < 0 {
+		inputSeconds = policy.EstimatedInputSeconds
+	}
+	other["reference_video_billing"] = true
+	other["billing_mode"] = "per_second"
+	other["billing_phase"] = phase
+	other["output_seconds"] = policy.OutputSeconds
+	other["estimated_input_seconds"] = policy.EstimatedInputSeconds
+	other["input_video_seconds"] = inputSeconds
+	other["seconds"] = policy.OutputSeconds + inputSeconds
+	other["quota_per_second"] = policy.QuotaPerSecond
+}
+
 func verifiedTaskInputSeconds(task *model.Task, result *relaycommon.TaskInfo) (float64, string, bool) {
 	bc := task.PrivateData.BillingContext
 	if bc == nil || bc.ReferenceVideo == nil {
@@ -81,13 +100,17 @@ func settleReferenceVideoUsage(ctx context.Context, task *model.Task, result *re
 		if delta < 0 {
 			kind, quota = model.LogTypeRefund, -delta
 		}
+		other := taskBillingOther(task)
+		addReferenceVideoLogMetadata(other, policy, "settlement", seconds)
+		other["pre_consumed_quota"] = preQuota
+		other["actual_quota"] = actual
+		other["input_video_seconds_source"] = source
 		model.RecordTaskBillingLog(model.RecordTaskBillingLogParams{
-			UserId: task.UserId, LogType: kind, Content: "按可信参考视频时长结算",
+			RequestId: task.PrivateData.RequestID,
+			UserId:    task.UserId, LogType: kind, Content: "按可信参考视频时长结算",
 			ChannelId: task.ChannelId, ModelName: taskModelName(task), Quota: quota,
 			TokenId: task.PrivateData.TokenId, Group: task.Group,
-			Other: map[string]any{"task_id": task.TaskID, "pre_consumed_quota": preQuota, "actual_quota": actual,
-				"output_seconds": policy.OutputSeconds, "input_video_seconds": seconds,
-				"input_video_seconds_source": source, "quota_per_second": policy.QuotaPerSecond},
+			Other: other,
 		})
 	}
 	return nil

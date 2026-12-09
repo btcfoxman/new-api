@@ -463,6 +463,7 @@ func logResponsesTaskConsumption(c *gin.Context, task *model.Task, info *relayco
 	}
 	other := taskBillingOther(task)
 	other["is_task"] = true
+	other["billing_phase"] = "precharge"
 	other["task_id"] = task.TaskID
 	other["request_path"] = c.Request.URL.Path
 	other["responses_async_task"] = true

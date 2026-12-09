@@ -1,5 +1,16 @@
 {
   "translation": {
+    "按秒计费": "Facturation à la seconde",
+    "差额退款": "Remboursement de la différence",
+    "差额补扣": "Facturation supplémentaire",
+    "失败退款": "Remboursement après échec",
+    "输出时长": "Durée de sortie",
+    "可信参考视频时长": "Durée vérifiée des vidéos de référence",
+    "预估参考视频时长": "Durée estimée des vidéos de référence",
+    "实际计费时长": "Durée réellement facturée",
+    "已预扣时长": "Durée prélevée à l’avance",
+    "最终费用": "Coût final",
+    "已预扣": "Déjà prélevé",
     "参考视频计时长": "Durée vidéo de référence facturée",
     "参考视频输出同价": "Même tarif par seconde pour la vidéo de référence et la sortie",
     " + Web搜索 {{count}}次 / 1K 次 * {{symbol}}{{price}} * {{ratioType}} {{ratio}}_many": " + Recherche Web {{count}} fois / 1K fois * {{symbol}}{{price}} * {{ratioType}} {{ratio}}",

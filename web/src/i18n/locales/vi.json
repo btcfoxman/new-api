@@ -1,5 +1,16 @@
 {
   "translation": {
+    "按秒计费": "Tính phí theo giây",
+    "差额退款": "Hoàn phần chênh lệch",
+    "差额补扣": "Thu thêm",
+    "失败退款": "Hoàn phí khi thất bại",
+    "输出时长": "Thời lượng đầu ra",
+    "可信参考视频时长": "Thời lượng video tham chiếu đã xác minh",
+    "预估参考视频时长": "Thời lượng video tham chiếu ước tính",
+    "实际计费时长": "Thời lượng tính phí thực tế",
+    "已预扣时长": "Thời lượng đã tạm thu",
+    "最终费用": "Chi phí cuối cùng",
+    "已预扣": "Đã tạm thu",
     "参考视频计时长": "Tính phí thời lượng video tham chiếu",
     "参考视频输出同价": "Video tham chiếu và đầu ra có cùng giá mỗi giây",
     " + Web搜索 {{count}}次 / 1K 次 * {{symbol}}{{price}} * {{ratioType}} {{ratio}}_one": " + Tìm kiếm Web {{count}} lần / 1K lần * {{symbol}}{{price}} * {{ratioType}} {{ratio}}",

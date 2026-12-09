@@ -41,6 +41,7 @@ import {
 import { ITEMS_PER_PAGE } from '../../constants';
 import { useTableCompactMode } from '../common/useTableCompactMode';
 import ParamOverrideEntry from '../../components/table/usage-logs/components/ParamOverrideEntry';
+import { referenceVideoLogView } from '../../helpers/referenceVideoLog';
 
 export const useLogsData = () => {
   const { t } = useTranslation();
@@ -394,6 +395,10 @@ export const useLogsData = () => {
           value: logs[i].request_id,
         });
       }
+      if (other?.task_id) {
+        expandDataLocal.push({ key: t('任务ID'), value: other.task_id });
+      }
+      const referenceVideo = referenceVideoLogView(logs[i], other, renderQuota, t);
       if (other?.ws || other?.audio) {
         expandDataLocal.push({
           key: t('语音输入'),
@@ -427,7 +432,9 @@ export const useLogsData = () => {
       if (logs[i].type === 2) {
         expandDataLocal.push({
           key: t('日志详情'),
-          value: other?.claude
+          value: referenceVideo
+            ? referenceVideo.segments.map((segment) => segment.text).join(' · ')
+            : other?.claude
             ? renderClaudeLogContent(
                 other?.model_ratio,
                 other.completion_ratio,
@@ -499,7 +506,13 @@ export const useLogsData = () => {
         let content = '';
         if (!isViolationFeeLog) {
           const isTaskLog = other?.is_task === true || other?.task_id != null;
-          if (isTaskLog && other?.model_price === -1) {
+          if (referenceVideo) {
+            content = (
+              <div style={{ whiteSpace: 'pre-line' }}>
+                {referenceVideo.lines.join('\n')}
+              </div>
+            );
+          } else if (isTaskLog && other?.model_price === -1) {
             content = renderTaskBillingProcess(other, logs[i].content);
           } else if (other?.ws || other?.audio) {
             content = renderAudioModelPrice(
@@ -582,10 +595,14 @@ export const useLogsData = () => {
         }
       }
       if (logs[i].type === 6) {
-        if (other?.task_id) {
+        if (referenceVideo) {
           expandDataLocal.push({
-            key: t('任务ID'),
-            value: other.task_id,
+            key: t('计费过程'),
+            value: (
+              <div style={{ whiteSpace: 'pre-line' }}>
+                {referenceVideo.lines.join('\n')}
+              </div>
+            ),
           });
         }
         if (other?.reason) {

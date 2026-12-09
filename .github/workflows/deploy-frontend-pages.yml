@@ -41,7 +41,7 @@ jobs:
         env:
           VITE_REACT_APP_SERVER_URL: ${{ secrets.PUBLIC_API_BASE_URL }}
         run: |
-          bun test src/helpers/referenceVideoPricing.test.js
+          bun test src/helpers/referenceVideoPricing.test.js src/helpers/referenceVideoLog.test.js
           bun run build
 
       - name: Publish to Cloudflare Pages

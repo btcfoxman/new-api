@@ -1624,7 +1624,7 @@ function renderPriceSimpleCore({
 }
 
 export function renderTaskBillingProcess(other, content) {
-  if (other?.task_id != null) {
+  if (other?.task_id != null && other?.billing_phase !== 'precharge') {
     return renderBillingArticle(
       [content].filter(Boolean),
       { showReferenceNote: false },

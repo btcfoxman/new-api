@@ -36,6 +36,7 @@ import {
 } from '../../../helpers';
 import { IconHelpCircle } from '@douyinfe/semi-icons';
 import { CircleAlert, Route, Sparkles } from 'lucide-react';
+import { referenceVideoLogView } from '../../../helpers/referenceVideoLog';
 
 const colors = [
   'amber',
@@ -425,6 +426,9 @@ function renderCompactDetailSummary(summarySegments) {
 
 function getUsageLogDetailSummary(record, text, billingDisplayMode, t) {
   const other = getLogOther(record.other);
+
+  const referenceVideo = referenceVideoLogView(record, other, renderQuota, t);
+  if (referenceVideo) return referenceVideo;
 
   if (record.type === 6) {
     return {

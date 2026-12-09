@@ -16,7 +16,7 @@ import (
 
 // LogTaskConsumption 记录任务消费日志和统计信息（仅记录，不涉及实际扣费）。
 // 实际扣费已由 BillingSession（PreConsumeBilling + SettleBilling）完成。
-func LogTaskConsumption(c *gin.Context, info *relaycommon.RelayInfo) {
+func LogTaskConsumption(c *gin.Context, info *relaycommon.RelayInfo, taskID string) {
 	tokenName := c.GetString("token_name")
 	logContent := fmt.Sprintf("操作 %s", info.Action)
 	// 支持任务仅按次计费
@@ -37,6 +37,10 @@ func LogTaskConsumption(c *gin.Context, info *relaycommon.RelayInfo) {
 	}
 	other := make(map[string]interface{})
 	other["is_task"] = true
+	other["billing_phase"] = "precharge"
+	if taskID != "" {
+		other["task_id"] = taskID
+	}
 	other["request_path"] = c.Request.URL.Path
 	if responseID := c.GetString(responsesResponseIDContextKey); responseID != "" {
 		other["response_id"] = responseID
@@ -61,6 +65,7 @@ func LogTaskConsumption(c *gin.Context, info *relaycommon.RelayInfo) {
 		other["is_model_mapped"] = true
 		other["upstream_model_name"] = info.UpstreamModelName
 	}
+	addReferenceVideoLogMetadata(other, info.ReferenceVideoBilling, "precharge", -1)
 	model.RecordConsumeLog(c, info.UserId, model.RecordConsumeLogParams{
 		ChannelId: info.ChannelId,
 		ModelName: info.OriginModelName,
@@ -169,6 +174,8 @@ func taskAdjustTokenQuota(ctx context.Context, task *model.Task, delta int) {
 // taskBillingOther 从 task 的 BillingContext 构建日志 Other 字段。
 func taskBillingOther(task *model.Task) map[string]interface{} {
 	other := make(map[string]interface{})
+	other["is_task"] = true
+	other["task_id"] = task.TaskID
 	if bc := task.PrivateData.BillingContext; bc != nil {
 		other["model_price"] = bc.ModelPrice
 		if bc.ModelRatio > 0 {
@@ -180,6 +187,7 @@ func taskBillingOther(task *model.Task) map[string]interface{} {
 				other[k] = v
 			}
 		}
+		addReferenceVideoLogMetadata(other, bc.ReferenceVideo, "precharge", -1)
 	}
 	props := task.Properties
 	if props.UpstreamModelName != "" && props.UpstreamModelName != props.OriginModelName {
@@ -224,7 +232,11 @@ func RefundTaskQuota(ctx context.Context, task *model.Task, reason string) {
 	other := taskBillingOther(task)
 	other["task_id"] = task.TaskID
 	other["reason"] = reason
+	if other["reference_video_billing"] == true {
+		other["billing_phase"] = "failure_refund"
+	}
 	model.RecordTaskBillingLog(model.RecordTaskBillingLogParams{
+		RequestId: task.PrivateData.RequestID,
 		UserId:    task.UserId,
 		LogType:   model.LogTypeRefund,
 		Content:   fmt.Sprintf("task failed refund: %s", reason),
@@ -297,6 +309,7 @@ func RecalculateTaskQuota(ctx context.Context, task *model.Task, actualQuota int
 	other["pre_consumed_quota"] = preConsumedQuota
 	other["actual_quota"] = actualQuota
 	model.RecordTaskBillingLog(model.RecordTaskBillingLogParams{
+		RequestId: task.PrivateData.RequestID,
 		UserId:    task.UserId,
 		LogType:   logType,
 		Content:   reason,
