@@ -80,6 +80,23 @@ def test_public_description_names_only(scoped_database,before,after):
     assert importer.normalize_public_description(before)==after
     assert importer.normalize_public_description(after)==after
 
+
+@pytest.mark.parametrize("before,after", [
+    ("图像生成，支持 1K、2K，两档同价 0.08 钻石/次。兼容 Responses。", "图像生成，支持 1K、2K。兼容 Responses。"),
+    ("视频生成，售价 0.24/s；支持 4～30 秒，最多 10 张参考图。", "视频生成，支持 4～30 秒，最多 10 张参考图。"),
+    ("文字对话。输入 1.2 钻石/百万 Token，输出 7.2 钻石/百万 Token，缓存 0.12 钻石/百万 Token。", "文字对话。"),
+    ("模型说明，￥0.150/次，$0.02/张；支持 1K。", "模型说明，支持 1K。"),
+    ("参考视频输出同价。输出时长：4～30 秒。素材参考：10 图、5 视频。", "参考视频输出同价。输出时长：4～30 秒。素材参考：10 图、5 视频。"),
+    ("Sd 2.5，480p/1080p，1K/2K，seed=123，输入 2～30 秒。", "Sd 2.5，480p/1080p，1K/2K，seed=123，输入 2～30 秒。"),
+    ("Nano Banana 2.1 支持文本生图和最多 10 张参考图。", "Nano Banana 2.1 支持文生图、图生图。"),
+    ("Nano Banana 3 支持文本生图和最多 14 张参考图、多种宽高比。", "Nano Banana 3 支持文生图、图生图、多种宽高比。"),
+    ("Vidu Q4 支持最多 15 张参考图。", "Vidu Q4 支持最多 15 张参考图。"),
+])
+def test_public_descriptions_remove_prices_not_capabilities(scoped_database,before,after):
+    importer,_,_,_=scoped_database
+    assert importer.normalize_public_description(before)==after
+    assert importer.normalize_public_description(after)==after
+
 @pytest.mark.parametrize("model", [
     "agnes-video-v2.0","grok-video-3","doubao-seedance-1-0-lite-i2v-250428","doubao-seedance-1-0-lite-t2v-250428","doubao-seedance-1-5-pro-251215",
     "sd-2-0","sd-2-5-flash-480p","doubao-seedance-2-0-260128","happywan-1080p",
@@ -109,7 +126,7 @@ def test_description_only_does_not_change_catalog_prices_or_routes(scoped_databa
     _,config,path,_=scoped_database
     import description_only
     conn=sqlite3.connect(path)
-    conn.execute("UPDATE models SET model_name='sd-2-0',description='Seedance 2.0是视频模型' WHERE id=1")
+    conn.execute("UPDATE models SET model_name='sd-2-0',description='Seedance 2.0是视频模型，售价0.4钻石/秒；参考视频输出同价' WHERE id=1")
     conn.commit();conn.close()
     before=read_state(path)
     result=description_only.apply_descriptions("sqlite:///"+path.as_posix(),config,tmp_path/"descriptions")
@@ -118,6 +135,7 @@ def test_description_only_does_not_change_catalog_prices_or_routes(scoped_databa
     assert after["options"]==before["options"] and after["channels"]==before["channels"]
     assert after["abilities"]==before["abilities"]
     assert "Sd 2.0" in after["models"][0][2] and "输出时长：" in after["models"][0][2]
+    assert "0.4" not in after["models"][0][2] and "参考视频输出同价" in after["models"][0][2]
     assert description_only.apply_descriptions("sqlite:///"+path.as_posix(),config,tmp_path/"descriptions")["changed"]==0
 
 

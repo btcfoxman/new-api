@@ -1474,15 +1474,52 @@ def ensure_vendor_plan(db: Database, standard_models: Sequence[str], vendor_rule
     return {"existing": vendor_by_name, "creates": creates, "resolved_ids": resolved_ids}
 
 
+def strip_description_prices(value: str) -> str:
+    """Keep capabilities and billing policy; monetary prices belong in pricing fields."""
+    text = value
+    for before, after in {
+        "以主流价格提供": "提供",
+        "价格触底、效能封顶的全面模型": "兼顾生成质量与效率的视频模型",
+        "在视频生成质量、速度、价格之间取得了卓越平衡": "兼顾视频生成质量与速度",
+        "同时生成速度提升、价格更具竞争力": "同时提升生成速度",
+        "效率与成本双重优化的体验": "更高效的创作体验",
+        "质量高价格很低，性价比最高的选择": "生成质量高",
+        "质量超高，价格也超高，使用需注意": "侧重高质量生成",
+        "独立计价模型": "独立模型",
+    }.items():
+        text = text.replace(before, after)
+    monetary = re.compile(
+        r"[￥¥$€£]\s*\d|\d+(?:\.\d+)?\s*(?:钻石|美元|美金|人民币|元|USD\b|CNY\b|RMB\b)"
+        r"|\d+(?:\.\d+)?\s*[/／]\s*(?:次|张|首|秒|s\b|百万\s*tokens?\b)"
+        r"|售价|价格|定价|单价|性价比|优惠|折扣", re.I
+    )
+    # Decimal points, version numbers, dimensions and supported durations survive.
+    parts = re.split(r"([，,；;。！？!?\n]+|(?<!\d)\.(?!\d))", text)
+    kept = []
+    for index in range(0, len(parts), 2):
+        clause = parts[index]
+        separator = parts[index + 1] if index + 1 < len(parts) else ""
+        if monetary.search(clause):
+            if kept and any(mark in separator for mark in "。.!?！？"):
+                kept[-1] = kept[-1].rstrip("，,；;。.!?！？ \n") + separator
+            continue
+        kept.append(clause + separator)
+    return "".join(kept).strip("，,；; \n")
+
+
 def normalize_public_description(value: Any) -> str:
-    """Public display names only; keep model IDs, URLs and technical seed fields."""
+    """Normalize public display text without changing identifiers or actual tariffs."""
     text = str(value or "")
     text = re.sub(r"(?<![A-Za-z0-9_/-])Seedream(?![A-Za-z])", "Sdream", text, flags=re.I)
     text = re.sub(r"(?<![A-Za-z0-9_/-])Seedance(?![A-Za-z])", "Sd", text, flags=re.I)
     text = re.sub(r"(?<![A-Za-z0-9_/-])Seed[ -]*(Audio|Music|Edit)(?![A-Za-z])",
                   lambda match: "Sd " + match.group(1).title(), text, flags=re.I)
     # Capitalized standalone brand, distinct from a lower-case sampling seed.
-    return re.sub(r"(?<![A-Za-z0-9_/-])(?:Seed|SEED)(?![A-Za-z0-9_/-])", "Sd", text)
+    text = re.sub(r"(?<![A-Za-z0-9_/-])(?:Seed|SEED)(?![A-Za-z0-9_/-])", "Sd", text)
+    if re.search(r"nano[\s-]*banana", text, flags=re.I):
+        text = re.sub(r"文本生图和最多\s*\d+\s*张参考图", "文生图、图生图", text)
+        text = re.sub(r"(?:最多|最高|至多|不超过)\s*\d+\s*张参考图", "参考图", text)
+    return strip_description_prices(text)
 
 
 def ensure_model_meta_plan(
