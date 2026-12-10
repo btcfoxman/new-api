@@ -137,7 +137,7 @@ def test_sqlite_price_only_apply_changes_only_two_options_and_is_idempotent(tmp_
     assert rows["GroupRatio"] == raw["GroupRatio"]
     assert rows["unrelated_config"] == "must-stay-exact"
     after = {key: json.loads(rows[key]) for key in subject.OPTION_KEYS}
-    expected, _ = subject.build_changes(raw, config(), list(PRICES))
+    expected, _ = subject.build_changes(raw, subject.importer.load_config(source), list(PRICES))
     assert after == expected
     audit = Path(result["output"])
     assert json.loads((audit / "before-options.json").read_text(encoding="utf8")) == raw
