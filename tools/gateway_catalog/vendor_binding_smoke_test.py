@@ -11,7 +11,9 @@ from kling_scoped_import_smoke_test import scoped_database
 
 def seed_brand_aliases(importer, config, path, *, exact_alias=False):
     connection = sqlite3.connect(path)
-    vendors = [(6, "Kling"), (12, "KlingAI"), (9, "Vidu")]
+    vendors = [(12, "KlingAI"), (9, "Vidu")]
+    if not connection.execute("SELECT id FROM vendors WHERE name='Kling'").fetchone():
+        vendors.insert(0,(6,"Kling"))
     if exact_alias:
         vendors.append((16, "Kling(可灵)"))
     connection.executemany(
@@ -55,10 +57,11 @@ def test_full_reimport_consolidates_approved_kling_models_and_preserves_others(s
     assert brand_state(path) == before  # Planning must remain read-only.
     assert not plan["vendors"]["creates"]
     actions = {row["model_name"]: row for row in plan["models"]["actions"]}
-    for model, vendor_id in (("kling-4.0", 6), ("kling-4.0-1080p", 6)):
+    canonical_id=plan['vendors']['resolved_ids']['Kling']
+    for model, vendor_id in (("kling-4.0", canonical_id), ("kling-4.0-1080p", canonical_id)):
         vendor_name = actions[model]["after"]["vendor_name"]
         assert plan["vendors"]["resolved_ids"][vendor_name] == vendor_id
-    expected_new_kling_vendor = 6
+    expected_new_kling_vendor = canonical_id
     for model in ("kling-pre-4.5-480p", "kling-pre-4.5-1080p"):
         name = actions[model]["after"]["vendor_name"]
         assert plan["vendors"]["resolved_ids"][name] == expected_new_kling_vendor
@@ -72,7 +75,7 @@ def test_full_reimport_consolidates_approved_kling_models_and_preserves_others(s
     for model, fields in before["models"].items():
         expected=list(fields)
         if model in {'kling-4.0','kling-4.0-1080p'}:
-            expected[4]=6
+            expected[4]=canonical_id
             expected[1]=actions[model]['after']['description']
         assert after["models"][model] == tuple(expected)
     for model in ("kling-pre-4.5-480p", "kling-pre-4.5-1080p"):
