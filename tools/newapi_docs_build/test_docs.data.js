@@ -1001,7 +1001,7 @@
       "method": "POST",
       "path": "/api/v3/contents/generations/tasks",
       "summary": "创建视频（Seedance）",
-      "description": "该系列支持OpenAI视频生成格式（详见链接 [视频生成Sora兼容格式](/api-reference/cn/视频生成sora兼容格式/创建视频)）。\n\n用于创建视频生成任务，并通过任务 ID 查询状态与结果。\n\n创建任务核心字段：\n- `model`：必填，模型名称。\n- `prompt`：可选；不传时须在 `content` 中提供非空文本项。\n- `content`：可选，火山方舟 content 数组，混排文本、图片、视频、音频素材。\n- `function_mode`：可选，常用于全能参考等高级模式。\n\n兼容入参：\n\n以下字段主要用于历史客户端和旧协议适配。新接入请尽量采用本页“请求示例”中的标准格式：文本与参考素材使用 `content` 数组，生成配置使用顶层 `duration`、`ratio`、`resolution`、`fps` 等字段。\n\n- `mode`：`t2v / i2v / i2v_first_last / reference_images / reference_material`\n- `image_url / image_urls / input_reference`\n- `end_image_url / last_image_url`\n- `video_urls / audio_urls`\n- `seconds / duration`\n- `aspect_ratio / ratio / size`\n- `quality / resolution`\n- `fps`\n- `generate_audio / watermark`\n\n调用细节：\n- 当 `mode=reference_material` 或 `function_mode=omni_reference` 时，建议通过 `content` 传递文本与参考素材。\n- `content` 文本项写法为 `{ \"type\": \"text\", \"text\": \"测试文字\" }`。\n- `content` 图片、视频、音频素材项分别使用 `image_url`、`video_url`、`audio_url` 对象写法，例如 `{ \"type\": \"image_url\", \"image_url\": { \"url\": \"https://example.com/ref.png\" }, \"role\": \"reference_image\", \"name\": \"1\" }`。\n- `role` 可标识素材用途，`name` 可供提示词中按名称引用。\n- `ratio`、`duration`、`resolution`、`fps` 会影响最终生成配置。\n\nSeedance 2.5 图、视频、音频混合参考示例（素材 URL 为占位符，调用时请替换为实际可访问的链接）：\n\n```json\n{\n  \"model\": \"sd-2-5\",\n  \"ratio\": \"9:16\",\n  \"fps\": 24,\n  \"duration\": 10,\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"使用 @图片1 @图片2 @图片3 @音频1 参考@视频1 生成视频\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://demo1.png\"\n      },\n      \"role\": \"reference_image\",\n      \"name\": \"图片1\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://demo2.png\"\n      },\n      \"role\": \"reference_image\",\n      \"name\": \"图片2\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://demo3.png\"\n      },\n      \"role\": \"reference_image\",\n      \"name\": \"图片3\"\n    },\n    {\n      \"type\": \"video_url\",\n      \"video_url\": {\n        \"url\": \"https://video.mp4\"\n      },\n      \"role\": \"reference_video\",\n      \"name\": \"视频1\"\n    },\n    {\n      \"type\": \"audio_url\",\n      \"audio_url\": {\n        \"url\": \"https://audio.mp3\"\n      },\n      \"role\": \"reference_audio\",\n      \"name\": \"音频1\"\n    }\n  ]\n}\n```\n\nGemini Omni 调用：\n- `gemini-omni` 也可通过本 Seedance 任务接口调用。\n- `mode=t2v` 用于文生视频，`mode=r2v` 用于参考图/参考素材生成，`mode=edit` 用于视频编辑。\n- 文本可放在 `prompt` 或 `content` 的 `text` 项；图片可放在 `image_url / image_urls / reference_images / input_reference / content`；视频可放在 `video_urls / content`。\n- 时长字段可用 `duration` 或 `seconds`，会自动匹配到 4 / 6 / 8 / 10 秒档。\n\nMiniMax / Hailuo 调用：\n- `minimax-h3` 可通过本任务接口调用，支持文生视频、图片参考和音频参考；文本可放在 `prompt` 或 `content` 文本项，素材可放在 `content`、`image_urls`、`audio_urls` 等字段。\n- `hailuo-2.3` 可通过本任务接口调用，需要首帧图片，建议在 `content` 中传 `role=first_frame` 的 `image_url` 项。\n- `minimax-h3` 常用 `duration=5~15`、`resolution=1440p`；`hailuo-2.3` 常用 `duration=6` 或 `10`、`resolution=768p`。\n\nKling 4.0 调用：`kling-4.0`（720p）与 `kling-4.0-1080p` 同时支持 Seedance `content/duration/resolution/ratio/mode` 格式、`contents/settings/options` 与 OpenAI 视频格式；两种统一视频入口可复用请求体。分辨率须与模型名一致。Kling 4.0 可直接使用 Seedance 格式 content/duration/resolution/ratio/mode，或 OpenAI 视频格式 prompt/seconds/size/input_reference；两者都无需额外的 contents/settings/options。旧 contents/settings/options 信封仅作兼容。mode 可选 t2v（纯文本）、i2v（单张首帧）、i2v_first_last（首尾两帧）、reference_images（普通参考图）、reference_material（全能素材参考，音频须使用支持该能力的路由）。省略 mode 且没有显式工具时，有参考素材默认 reference_material，无任何参考素材默认 t2v。参考模式使用普通参考图角色，不把明确的首尾帧静默改成参考图；首尾帧请显式选择 i2v 或 i2v_first_last，并省略画幅参数。Kling 4.0 默认音画同出。全能参考模式支持公网音频 URL：/v1/videos 使用 audio_urls，Seedance 使用 content 的 audio_url 项；需使用支持音频素材的路由。三个原生专用入口当前不接收参考音频字段。\n\nVidu Q4：`vidu-q4` 固定 720p，`vidu-q4-540p` 固定 540p，支持生成 3～16 秒视频。至少需要 1 张图片，最多支持 15 张参考图；参考生成可附带最多 3 段 MP3 音频，每段 3～12 秒、最大 50MB。不支持纯文生、指定首尾帧或参考视频。多张图片用于共同参考，不表示首尾位置。可通过 `POST /v1/videos`、`POST /api/v3/contents/generations/tasks`，或 Vidu 格式 `POST /ent/v2/img2video`、`POST /ent/v2/reference2video` 创建任务。统一入口推荐使用 `mode=reference_images`；带音频时使用 `mode=reference_material`。参考音频可用 `audio_urls`，Seedance 格式也可用标准 `content` 的 `audio_url` 项；`audio` 布尔字段表示生成音频开关，与参考音频 URL 列表分别使用。分辨率须与模型名一致。\n\n### Magi-2 1080p\n\n`magi-2-1080p` 支持 OpenAI `/v1/videos` 和 Ark `/api/v3/contents/generations/tasks` 两种格式，分别通过对应路径的 `GET /{task_id}` 查询。固定 1080p，生成时长 4～30 秒。支持 16:9、9:16、1:1、4:3、3:4、21:9；1:1 输出为 1440×1440。参考模式最多 10 张图片、5 段视频、5 段音频，共 20 份素材。每段视频和音频为 2～30 秒，所有视频累计不超过 30 秒，所有音频累计不超过 30 秒。图片上限 30 MB，视频 200 MB，音频 15 MB。首尾帧模式不能混入其他图片、视频或音频参考。提示词可用 `<<<image_1>>>`、`<<<video_1>>>`、`<<<audio_1>>>` 按各类素材输入顺序引用。当前不提供独立 sand.ai 官方格式入口。\n\n```json\n{\n  \"model\": \"magi-2-1080p\",\n  \"duration\": 4,\n  \"resolution\": \"1080p\",\n  \"ratio\": \"1:1\",\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"以 <<<image_1>>> 的彩色积木为主体，参考 <<<video_1>>> 的缓慢转动及 <<<audio_1>>> 的轻柔节奏。\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://example.com/blocks.png\"\n      },\n      \"role\": \"reference_image\"\n    },\n    {\n      \"type\": \"video_url\",\n      \"video_url\": {\n        \"url\": \"https://example.com/rotation.mp4\"\n      },\n      \"role\": \"reference_video\"\n    },\n    {\n      \"type\": \"audio_url\",\n      \"audio_url\": {\n        \"url\": \"https://example.com/rhythm.wav\"\n      },\n      \"role\": \"reference_audio\"\n    }\n  ]\n}\n```\n\n查询结果关注字段：\n- `items[].status`\n- `items[].content.video_url` 或 `items[].video_url`\n- `items[].error`\n- `items[].progress`\n\nError fields: `error.code`, `error.message`.\n\n```json\n{\n  \"error\": {\n    \"code\": \"invalid_request_error\",\n    \"message\": \"requires at least one image in `images`\"\n  }\n}\n```\n\n### HappyWan\n\n`happywan-480p`、`happywan`、`happywan-1080p` 分别固定为 480p、720p、1080p，支持 4～45 秒整数时长。支持 OpenAI `/v1/videos`、Ark `/api/v3/contents/generations/tasks`，以及 HappyHorse / Wan 官方格式 `/api/v1/services/aigc/video-generation/video-synthesis`。官方格式创建后使用 `GET /api/v1/tasks/{task_id}` 查询，OpenAI / Ark 在各自创建路径追加 `/{task_id}` 查询。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16。参考模式最多 50 张图片、10 段视频、10 段音频，共 70 份素材；音频参考应同时提供图片或视频。单段参考视频和音频建议为 2～45 秒，视频累计与音频累计各不超过 45 秒。提示词上限 20,000 字符，可用 `Image 1`、`Video 1`、`Audio 1` 在提示词中引用各类素材的输入顺序。首尾帧模式与多模态参考模式分开使用，首尾帧不能混入其他参考图、视频或音频。\n\nHappyHorse / Wan 官方格式也支持以上三个 HappyWan 模型：使用 `POST /api/v1/services/aigc/video-generation/video-synthesis` 创建，通过 `GET /api/v1/tasks/{task_id}` 查询；提示词和参考素材放在 `input.prompt`、`input.media`，输出参数放在 `parameters`。顶层 `input_video_seconds` 只估算预扣，实扣按可信参考视频总时长结算。\n\n```json\n{\n  \"model\": \"happywan-480p\",\n  \"input_video_seconds\": 6,\n  \"duration\": 4,\n  \"resolution\": \"480p\",\n  \"ratio\": \"16:9\",\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"以 Image 1 的彩色积木为主体，参考 Video 1 的缓慢运动和 Audio 1 的柔和节奏。\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://example.com/blocks.png\"\n      },\n      \"role\": \"reference_image\"\n    },\n    {\n      \"type\": \"video_url\",\n      \"video_url\": {\n        \"url\": \"https://example.com/motion.mp4\"\n      },\n      \"role\": \"reference_video\"\n    },\n    {\n      \"type\": \"audio_url\",\n      \"audio_url\": {\n        \"url\": \"https://example.com/rhythm.wav\"\n      },\n      \"role\": \"reference_audio\"\n    }\n  ]\n}\n```\n\n### 参考视频时长参数\n\n`input_video_seconds`\n\n可选，非负数字，单位秒，支持小数；填写本次所有参考视频的预计总时长，不得超过模型支持的参考视频总时长上限。此值仅用于预扣额度估算，不能作为最终扣费依据。显式传入的值小于 2 秒（包括 0）时，参考视频部分自动按 2 秒预扣，但仍会正常传递视频素材，并在成功后按服务端核验或可信回执中的参考视频总时长结算，多退少补。有参考视频但未传此字段时，以本次输出时长作为参考视频总时长预扣，例如输出 6 秒时按 6 秒输出加 6 秒参考视频预扣。参考视频总时长先合计，再四舍五入为整数秒（小数部分小于 0.5 舍去，达到 0.5 进 1）；预扣和成功后的可信时长结算均采用此规则，不逐段取整。原始可信小数时长仍保留用于核对；无参考视频时不叠加参考时长。仅对当前模型及分组已开启“参考视频计时长”的请求生效；未开启时保持原有计价。\n\n字段位于请求体顶层，与 model 同级。示例：实际提供 6 秒参考视频、要求输出 4 秒，input_video_seconds 传 0 时，先按 2 秒参考视频估算；最终仍以可信的 6 秒参考视频时长结算。图片、音频时长不计入本字段。\n\n```json\n{\n  \"input_video_seconds\": 0\n}\n```\n\n",
+      "description": "该系列支持OpenAI视频生成格式（详见链接 [视频生成Sora兼容格式](/api-reference/cn/视频生成sora兼容格式/创建视频)）。\n\n用于创建视频生成任务，并通过任务 ID 查询状态与结果。\n\n创建任务核心字段：\n- `model`：必填，模型名称。\n- `prompt`：可选；不传时须在 `content` 中提供非空文本项。\n- `content`：可选，火山方舟 content 数组，混排文本、图片、视频、音频素材。\n- `function_mode`：可选，常用于全能参考等高级模式。\n\n兼容入参：\n\n以下字段主要用于历史客户端和旧协议适配。新接入请尽量采用本页“请求示例”中的标准格式：文本与参考素材使用 `content` 数组，生成配置使用顶层 `duration`、`ratio`、`resolution`、`fps` 等字段。\n\n- `mode`：`t2v / i2v / i2v_first_last / reference_images / reference_material`\n- `image_url / image_urls / input_reference`\n- `end_image_url / last_image_url`\n- `video_urls / audio_urls`\n- `seconds / duration`\n- `aspect_ratio / ratio / size`\n- `quality / resolution`\n- `fps`\n- `generate_audio / watermark`\n\n调用细节：\n- 当 `mode=reference_material` 或 `function_mode=omni_reference` 时，建议通过 `content` 传递文本与参考素材。\n- `content` 文本项写法为 `{ \"type\": \"text\", \"text\": \"测试文字\" }`。\n- `content` 图片、视频、音频素材项分别使用 `image_url`、`video_url`、`audio_url` 对象写法，例如 `{ \"type\": \"image_url\", \"image_url\": { \"url\": \"https://example.com/ref.png\" }, \"role\": \"reference_image\", \"name\": \"1\" }`。\n- `role` 可标识素材用途，`name` 可供提示词中按名称引用。\n- `ratio`、`duration`、`resolution`、`fps` 会影响最终生成配置。\n\nSeedance 2.5 图、视频、音频混合参考示例（素材 URL 为占位符，调用时请替换为实际可访问的链接）：\n\n```json\n{\n  \"model\": \"sd-2-5\",\n  \"ratio\": \"9:16\",\n  \"fps\": 24,\n  \"duration\": 10,\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"使用 @图片1 @图片2 @图片3 @音频1 参考@视频1 生成视频\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://demo1.png\"\n      },\n      \"role\": \"reference_image\",\n      \"name\": \"图片1\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://demo2.png\"\n      },\n      \"role\": \"reference_image\",\n      \"name\": \"图片2\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://demo3.png\"\n      },\n      \"role\": \"reference_image\",\n      \"name\": \"图片3\"\n    },\n    {\n      \"type\": \"video_url\",\n      \"video_url\": {\n        \"url\": \"https://video.mp4\"\n      },\n      \"role\": \"reference_video\",\n      \"name\": \"视频1\"\n    },\n    {\n      \"type\": \"audio_url\",\n      \"audio_url\": {\n        \"url\": \"https://audio.mp3\"\n      },\n      \"role\": \"reference_audio\",\n      \"name\": \"音频1\"\n    }\n  ]\n}\n```\n\nGemini Omni 调用：\n- `gemini-omni` 也可通过本 Seedance 任务接口调用。\n- `mode=t2v` 用于文生视频，`mode=r2v` 用于参考图/参考素材生成，`mode=edit` 用于视频编辑。\n- 文本可放在 `prompt` 或 `content` 的 `text` 项；图片可放在 `image_url / image_urls / reference_images / input_reference / content`；视频可放在 `video_urls / content`。\n- 时长字段可用 `duration` 或 `seconds`，会自动匹配到 4 / 6 / 8 / 10 秒档。\n\nMiniMax / Hailuo 调用：\n- `minimax-h3` 可通过本任务接口调用，支持文生视频、图片参考和音频参考；文本可放在 `prompt` 或 `content` 文本项，素材可放在 `content`、`image_urls`、`audio_urls` 等字段。\n- `hailuo-2.3` 可通过本任务接口调用，需要首帧图片，建议在 `content` 中传 `role=first_frame` 的 `image_url` 项。\n- `minimax-h3` 常用 `duration=5~15`、`resolution=1440p`；`hailuo-2.3` 常用 `duration=6` 或 `10`、`resolution=768p`。\n\nKling 4.0 调用：`kling-4.0`（720p）与 `kling-4.0-1080p` 同时支持 Seedance `content/duration/resolution/ratio/mode` 格式、`contents/settings/options` 与 OpenAI 视频格式；两种统一视频入口可复用请求体。分辨率须与模型名一致。Kling 4.0 可直接使用 Seedance 格式 content/duration/resolution/ratio/mode，或 OpenAI 视频格式 prompt/seconds/size/input_reference；两者都无需额外的 contents/settings/options。旧 contents/settings/options 信封仅作兼容。mode 可选 t2v（纯文本）、i2v（单张首帧）、i2v_first_last（首尾两帧）、reference_images（普通参考图）、reference_material（全能素材参考，音频须使用支持该能力的路由）。省略 mode 且没有显式工具时，有参考素材默认 reference_material，无任何参考素材默认 t2v。参考模式使用普通参考图角色，不把明确的首尾帧静默改成参考图；首尾帧请显式选择 i2v 或 i2v_first_last，并省略画幅参数。Kling 4.0 默认音画同出。全能参考模式支持公网音频 URL：/v1/videos 使用 audio_urls，Seedance 使用 content 的 audio_url 项；需使用支持音频素材的路由。三个原生专用入口当前不接收参考音频字段。\n\nVidu Q4：`vidu-q4` 固定 720p，`vidu-q4-540p` 固定 540p，支持生成 3～16 秒视频。至少需要 1 张图片，最多支持 15 张参考图；参考生成可附带最多 3 段 MP3 音频，每段 3～12 秒、最大 50MB。不支持纯文生、指定首尾帧或参考视频。多张图片用于共同参考，不表示首尾位置。可通过 `POST /v1/videos`、`POST /api/v3/contents/generations/tasks`，或 Vidu 格式 `POST /ent/v2/img2video`、`POST /ent/v2/reference2video` 创建任务。统一入口推荐使用 `mode=reference_images`；带音频时使用 `mode=reference_material`。参考音频可用 `audio_urls`，Seedance 格式也可用标准 `content` 的 `audio_url` 项；`audio` 布尔字段表示生成音频开关，与参考音频 URL 列表分别使用。分辨率须与模型名一致。\n\n### Magi-2 1080p\n\n`magi-2-1080p` 支持 OpenAI `/v1/videos` 和 Ark `/api/v3/contents/generations/tasks` 两种格式，分别通过对应路径的 `GET /{task_id}` 查询。固定 1080p，生成时长 4～30 秒。支持 16:9、9:16、1:1、4:3、3:4、21:9；1:1 输出为 1440×1440。参考模式最多 10 张图片、5 段视频、5 段音频，共 20 份素材。每段视频和音频为 2～30 秒，所有视频累计不超过 30 秒，所有音频累计不超过 30 秒。图片上限 30 MB，视频 200 MB，音频 15 MB。首尾帧模式不能混入其他图片、视频或音频参考。提示词可用 `<<<image_1>>>`、`<<<video_1>>>`、`<<<audio_1>>>` 按各类素材输入顺序引用。当前不提供独立 sand.ai 官方格式入口。\n\n```json\n{\n  \"model\": \"magi-2-1080p\",\n  \"duration\": 4,\n  \"resolution\": \"1080p\",\n  \"ratio\": \"1:1\",\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"以 <<<image_1>>> 的彩色积木为主体，参考 <<<video_1>>> 的缓慢转动及 <<<audio_1>>> 的轻柔节奏。\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://example.com/blocks.png\"\n      },\n      \"role\": \"reference_image\"\n    },\n    {\n      \"type\": \"video_url\",\n      \"video_url\": {\n        \"url\": \"https://example.com/rotation.mp4\"\n      },\n      \"role\": \"reference_video\"\n    },\n    {\n      \"type\": \"audio_url\",\n      \"audio_url\": {\n        \"url\": \"https://example.com/rhythm.wav\"\n      },\n      \"role\": \"reference_audio\"\n    }\n  ]\n}\n```\n\n查询结果关注字段：\n- `items[].status`\n- `items[].content.video_url` 或 `items[].video_url`\n- `items[].error`\n- `items[].progress`\n\nError fields: `error.code`, `error.message`.\n\n```json\n{\n  \"error\": {\n    \"code\": \"invalid_request_error\",\n    \"message\": \"requires at least one image in `images`\"\n  }\n}\n```\n\n### HappyWan\n\n`happywan-480p`、`happywan`、`happywan-1080p` 分别固定为 480p、720p、1080p，支持 4～45 秒整数时长。支持 OpenAI `/v1/videos`、Ark `/api/v3/contents/generations/tasks`，以及 HappyHorse / Wan 官方格式 `/api/v1/services/aigc/video-generation/video-synthesis`。官方格式创建后使用 `GET /api/v1/tasks/{task_id}` 查询，OpenAI / Ark 在各自创建路径追加 `/{task_id}` 查询。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16。参考模式最多 50 张图片、10 段视频、10 段音频，共 70 份素材；音频参考应同时提供图片或视频。单段参考视频和音频建议为 2～45 秒，视频累计与音频累计各不超过 45 秒。提示词上限 20,000 字符，可用 `Image 1`、`Video 1`、`Audio 1` 在提示词中引用各类素材的输入顺序。首尾帧模式与多模态参考模式分开使用，首尾帧不能混入其他参考图、视频或音频。\n\nHappyHorse / Wan 官方格式也支持以上三个 HappyWan 模型：使用 `POST /api/v1/services/aigc/video-generation/video-synthesis` 创建，通过 `GET /api/v1/tasks/{task_id}` 查询；提示词和参考素材放在 `input.prompt`、`input.media`，输出参数放在 `parameters`。顶层 `input_video_seconds` 只估算预扣，实扣按可信参考视频总时长结算。\n\n```json\n{\n  \"model\": \"happywan-480p\",\n  \"input_video_seconds\": 6,\n  \"duration\": 4,\n  \"resolution\": \"480p\",\n  \"ratio\": \"16:9\",\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"以 Image 1 的彩色积木为主体，参考 Video 1 的缓慢运动和 Audio 1 的柔和节奏。\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://example.com/blocks.png\"\n      },\n      \"role\": \"reference_image\"\n    },\n    {\n      \"type\": \"video_url\",\n      \"video_url\": {\n        \"url\": \"https://example.com/motion.mp4\"\n      },\n      \"role\": \"reference_video\"\n    },\n    {\n      \"type\": \"audio_url\",\n      \"audio_url\": {\n        \"url\": \"https://example.com/rhythm.wav\"\n      },\n      \"role\": \"reference_audio\"\n    }\n  ]\n}\n```\n\n### 参考视频时长参数\n\n`input_video_seconds`\n\n可选，非负数字，单位秒，支持小数；填写本次所有参考视频的预计总时长，不得超过模型支持的参考视频总时长上限。此值仅用于预扣额度估算，不能作为最终扣费依据。显式传入的值小于 2 秒（包括 0）时，参考视频部分自动按 2 秒预扣，但仍会正常传递视频素材，并在成功后按服务端核验或可信回执中的参考视频总时长结算，多退少补。有参考视频但未传此字段时，以本次输出时长作为参考视频总时长预扣，例如输出 6 秒时按 6 秒输出加 6 秒参考视频预扣。参考视频总时长先合计，再四舍五入为整数秒（小数部分小于 0.5 舍去，达到 0.5 进 1）；预扣和成功后的可信时长结算均采用此规则，不逐段取整。原始可信小数时长仍保留用于核对；无参考视频时不叠加参考时长。仅对当前模型及分组已开启“参考视频计时长”的请求生效；未开启时保持原有计价。\n\n字段位于请求体顶层，与 model 同级。示例：实际提供 6 秒参考视频、要求输出 4 秒，input_video_seconds 传 0 时，先按 2 秒参考视频估算；最终仍以可信的 6 秒参考视频时长结算。图片、音频时长不计入本字段。\n\n```json\n{\n  \"input_video_seconds\": 0\n}\n```\n\n{/* december-models:start */}\n\n### PixVerse V7\n\nPixVerse V7 提供 480p、720p、1080p、2K 四个固定分辨率模型，输出 4～60 秒整数时长。支持 OpenAI/Sora 和 Ark，两种格式均在提交路径后追加 /{task_id} 查询。未传 mode 时，有素材使用 reference_material，无素材使用 t2v。全能参考最多 30 图、5 视频、5 音频，合计 40 份；音频参考必须同时提供图片或视频。视频和音频累计时长各为 3～30 秒。显式 i2v 仅支持一张首帧，不支持首尾两图模式。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16、3:2、2:3。提示词最多 20,000 字符，可按顺序引用 Image 1、Video 1、Audio 1。input_video_seconds 仅用于预估；最终采用服务端核验的参考视频总时长。\n\n`pixverse-v7-480p`, `pixverse-v7`, `pixverse-v7-1080p`, `pixverse-v7-2k`\n\n`POST /v1/videos` · `POST /api/v3/contents/generations/tasks`\n\n`GET /v1/videos/{task_id}` · `GET /api/v3/contents/generations/tasks/{task_id}`\n\n`21:9` · `16:9` · `4:3` · `1:1` · `3:4` · `9:16` · `3:2` · `2:3`\n\n```json\n{\n  \"model\": \"pixverse-v7-480p\",\n  \"duration\": 4,\n  \"input_video_seconds\": 3,\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"彩色积木在柔和光线下缓慢旋转\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://example.com/blocks.png\"\n      }\n    },\n    {\n      \"type\": \"video_url\",\n      \"video_url\": {\n        \"url\": \"https://example.com/motion.mp4\"\n      }\n    },\n    {\n      \"type\": \"audio_url\",\n      \"audio_url\": {\n        \"url\": \"https://example.com/rhythm.wav\"\n      }\n    }\n  ],\n  \"ratio\": \"16:9\"\n}\n```\n\n### Kling 4.5 Preview\n\nKling 4.5 Preview 提供 480p 样片和 1080p 两个模型，输出 4～45 秒整数时长。支持 OpenAI/Sora 和 Ark，并通过对应 GET 任务路径查询。未传 mode 时，零图为文生、一图为首帧、两图为首尾帧；超过两图、视频参考、音频参考均拒绝。明确要求全能参考 reference_material/reference_images 也会拒绝。可显式选择 t2v、i2v、i2v_first_last。Kling 4.0 仍保持默认全能参考的既有行为。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16；提示词最多 22,000 字符。\n\n`kling-pre-4.5-480p`, `kling-pre-4.5-1080p`\n\n`POST /v1/videos` · `POST /api/v3/contents/generations/tasks` · `POST /text-to-video/kling-pre-4.5` · `POST /image-to-video/kling-pre-4.5`\n\n`GET /v1/videos/{task_id}` · `GET /api/v3/contents/generations/tasks/{task_id}`\n\n`21:9` · `16:9` · `4:3` · `1:1` · `3:4` · `9:16`\n\n```json\n{\n  \"model\": \"kling-pre-4.5-480p\",\n  \"duration\": 4,\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"彩色积木在柔和光线下缓慢旋转\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://example.com/blocks.png\"\n      }\n    }\n  ],\n  \"ratio\": \"16:9\"\n}\n```\n\n{/* december-models:end */}\n",
       "tags": [
         "视频生成Seedance格式"
       ],
@@ -1193,7 +1193,13 @@
         "gemini-omni",
         "happywan-480p",
         "happywan",
-        "happywan-1080p"
+        "happywan-1080p",
+        "pixverse-v7-480p",
+        "pixverse-v7",
+        "pixverse-v7-1080p",
+        "pixverse-v7-2k",
+        "kling-pre-4.5-480p",
+        "kling-pre-4.5-1080p"
       ],
       "request_content_types": [
         "application/json"
@@ -1867,7 +1873,7 @@
       "drift_types": [],
       "doc_source": "",
       "interface_extension": {
-        "public_description_md": "用于创建视频生成任务，并通过任务 ID 查询状态与结果。\n\n创建任务核心字段：\n- `model`：必填，模型名称。\n- `prompt`：可选；不传时须在 `content` 中提供非空文本项。\n- `content`：可选，火山方舟 content 数组，混排文本、图片、视频、音频素材。\n- `function_mode`：可选，常用于全能参考等高级模式。\n\n兼容入参：\n\n以下字段主要用于历史客户端和旧协议适配。新接入请尽量采用本页“请求示例”中的标准格式：文本与参考素材使用 `content` 数组，生成配置使用顶层 `duration`、`ratio`、`resolution`、`fps` 等字段。\n\n- `mode`：`t2v / i2v / i2v_first_last / reference_images / reference_material`\n- `image_url / image_urls / input_reference`\n- `end_image_url / last_image_url`\n- `video_urls / audio_urls`\n- `seconds / duration`\n- `aspect_ratio / ratio / size`\n- `quality / resolution`\n- `fps`\n- `generate_audio / watermark`\n\n调用细节：\n- 当 `mode=reference_material` 或 `function_mode=omni_reference` 时，建议通过 `content` 传递文本与参考素材。\n- `content` 文本项写法为 `{ \"type\": \"text\", \"text\": \"测试文字\" }`。\n- `content` 图片、视频、音频素材项分别使用 `image_url`、`video_url`、`audio_url` 对象写法，例如 `{ \"type\": \"image_url\", \"image_url\": { \"url\": \"https://example.com/ref.png\" }, \"role\": \"reference_image\", \"name\": \"1\" }`。\n- `role` 可标识素材用途，`name` 可供提示词中按名称引用。\n- `ratio`、`duration`、`resolution`、`fps` 会影响最终生成配置。\n\nSeedance 2.5 图、视频、音频混合参考示例（素材 URL 为占位符，调用时请替换为实际可访问的链接）：\n\n```json\n{\n  \"model\": \"sd-2-5\",\n  \"ratio\": \"9:16\",\n  \"fps\": 24,\n  \"duration\": 10,\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"使用 @图片1 @图片2 @图片3 @音频1 参考@视频1 生成视频\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://demo1.png\"\n      },\n      \"role\": \"reference_image\",\n      \"name\": \"图片1\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://demo2.png\"\n      },\n      \"role\": \"reference_image\",\n      \"name\": \"图片2\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://demo3.png\"\n      },\n      \"role\": \"reference_image\",\n      \"name\": \"图片3\"\n    },\n    {\n      \"type\": \"video_url\",\n      \"video_url\": {\n        \"url\": \"https://video.mp4\"\n      },\n      \"role\": \"reference_video\",\n      \"name\": \"视频1\"\n    },\n    {\n      \"type\": \"audio_url\",\n      \"audio_url\": {\n        \"url\": \"https://audio.mp3\"\n      },\n      \"role\": \"reference_audio\",\n      \"name\": \"音频1\"\n    }\n  ]\n}\n```\n\nGemini Omni 调用：\n- `gemini-omni` 也可通过本 Seedance 任务接口调用。\n- `mode=t2v` 用于文生视频，`mode=r2v` 用于参考图/参考素材生成，`mode=edit` 用于视频编辑。\n- 文本可放在 `prompt` 或 `content` 的 `text` 项；图片可放在 `image_url / image_urls / reference_images / input_reference / content`；视频可放在 `video_urls / content`。\n- 时长字段可用 `duration` 或 `seconds`，会自动匹配到 4 / 6 / 8 / 10 秒档。\n\nMiniMax / Hailuo 调用：\n- `minimax-h3` 可通过本任务接口调用，支持文生视频、图片参考和音频参考；文本可放在 `prompt` 或 `content` 文本项，素材可放在 `content`、`image_urls`、`audio_urls` 等字段。\n- `hailuo-2.3` 可通过本任务接口调用，需要首帧图片，建议在 `content` 中传 `role=first_frame` 的 `image_url` 项。\n- `minimax-h3` 常用 `duration=5~15`、`resolution=1440p`；`hailuo-2.3` 常用 `duration=6` 或 `10`、`resolution=768p`。\n\nKling 4.0 调用：`kling-4.0`（720p）与 `kling-4.0-1080p` 同时支持 Seedance `content/duration/resolution/ratio/mode` 格式、`contents/settings/options` 与 OpenAI 视频格式；两种统一视频入口可复用请求体。分辨率须与模型名一致。Kling 4.0 可直接使用 Seedance 格式 content/duration/resolution/ratio/mode，或 OpenAI 视频格式 prompt/seconds/size/input_reference；两者都无需额外的 contents/settings/options。旧 contents/settings/options 信封仅作兼容。mode 可选 t2v（纯文本）、i2v（单张首帧）、i2v_first_last（首尾两帧）、reference_images（普通参考图）、reference_material（全能素材参考，音频须使用支持该能力的路由）。省略 mode 且没有显式工具时，有参考素材默认 reference_material，无任何参考素材默认 t2v。参考模式使用普通参考图角色，不把明确的首尾帧静默改成参考图；首尾帧请显式选择 i2v 或 i2v_first_last，并省略画幅参数。Kling 4.0 默认音画同出。全能参考模式支持公网音频 URL：/v1/videos 使用 audio_urls，Seedance 使用 content 的 audio_url 项；需使用支持音频素材的路由。三个原生专用入口当前不接收参考音频字段。\n\nVidu Q4：`vidu-q4` 固定 720p，`vidu-q4-540p` 固定 540p，支持生成 3～16 秒视频。至少需要 1 张图片，最多支持 15 张参考图；参考生成可附带最多 3 段 MP3 音频，每段 3～12 秒、最大 50MB。不支持纯文生、指定首尾帧或参考视频。多张图片用于共同参考，不表示首尾位置。可通过 `POST /v1/videos`、`POST /api/v3/contents/generations/tasks`，或 Vidu 格式 `POST /ent/v2/img2video`、`POST /ent/v2/reference2video` 创建任务。统一入口推荐使用 `mode=reference_images`；带音频时使用 `mode=reference_material`。参考音频可用 `audio_urls`，Seedance 格式也可用标准 `content` 的 `audio_url` 项；`audio` 布尔字段表示生成音频开关，与参考音频 URL 列表分别使用。分辨率须与模型名一致。\n\n### Magi-2 1080p\n\n`magi-2-1080p` 支持 OpenAI `/v1/videos` 和 Ark `/api/v3/contents/generations/tasks` 两种格式，分别通过对应路径的 `GET /{task_id}` 查询。固定 1080p，生成时长 4～30 秒。支持 16:9、9:16、1:1、4:3、3:4、21:9；1:1 输出为 1440×1440。参考模式最多 10 张图片、5 段视频、5 段音频，共 20 份素材。每段视频和音频为 2～30 秒，所有视频累计不超过 30 秒，所有音频累计不超过 30 秒。图片上限 30 MB，视频 200 MB，音频 15 MB。首尾帧模式不能混入其他图片、视频或音频参考。提示词可用 `<<<image_1>>>`、`<<<video_1>>>`、`<<<audio_1>>>` 按各类素材输入顺序引用。当前不提供独立 sand.ai 官方格式入口。\n\n```json\n{\n  \"model\": \"magi-2-1080p\",\n  \"duration\": 4,\n  \"resolution\": \"1080p\",\n  \"ratio\": \"1:1\",\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"以 <<<image_1>>> 的彩色积木为主体，参考 <<<video_1>>> 的缓慢转动及 <<<audio_1>>> 的轻柔节奏。\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://example.com/blocks.png\"\n      },\n      \"role\": \"reference_image\"\n    },\n    {\n      \"type\": \"video_url\",\n      \"video_url\": {\n        \"url\": \"https://example.com/rotation.mp4\"\n      },\n      \"role\": \"reference_video\"\n    },\n    {\n      \"type\": \"audio_url\",\n      \"audio_url\": {\n        \"url\": \"https://example.com/rhythm.wav\"\n      },\n      \"role\": \"reference_audio\"\n    }\n  ]\n}\n```\n\n查询结果关注字段：\n- `items[].status`\n- `items[].content.video_url` 或 `items[].video_url`\n- `items[].error`\n- `items[].progress`\n\nError fields: `error.code`, `error.message`.\n\n```json\n{\n  \"error\": {\n    \"code\": \"invalid_request_error\",\n    \"message\": \"requires at least one image in `images`\"\n  }\n}\n```\n\n### HappyWan\n\n`happywan-480p`、`happywan`、`happywan-1080p` 分别固定为 480p、720p、1080p，支持 4～45 秒整数时长。支持 OpenAI `/v1/videos`、Ark `/api/v3/contents/generations/tasks`，以及 HappyHorse / Wan 官方格式 `/api/v1/services/aigc/video-generation/video-synthesis`。官方格式创建后使用 `GET /api/v1/tasks/{task_id}` 查询，OpenAI / Ark 在各自创建路径追加 `/{task_id}` 查询。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16。参考模式最多 50 张图片、10 段视频、10 段音频，共 70 份素材；音频参考应同时提供图片或视频。单段参考视频和音频建议为 2～45 秒，视频累计与音频累计各不超过 45 秒。提示词上限 20,000 字符，可用 `Image 1`、`Video 1`、`Audio 1` 在提示词中引用各类素材的输入顺序。首尾帧模式与多模态参考模式分开使用，首尾帧不能混入其他参考图、视频或音频。\n\nHappyHorse / Wan 官方格式也支持以上三个 HappyWan 模型：使用 `POST /api/v1/services/aigc/video-generation/video-synthesis` 创建，通过 `GET /api/v1/tasks/{task_id}` 查询；提示词和参考素材放在 `input.prompt`、`input.media`，输出参数放在 `parameters`。顶层 `input_video_seconds` 只估算预扣，实扣按可信参考视频总时长结算。\n\n```json\n{\n  \"model\": \"happywan-480p\",\n  \"input_video_seconds\": 6,\n  \"duration\": 4,\n  \"resolution\": \"480p\",\n  \"ratio\": \"16:9\",\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"以 Image 1 的彩色积木为主体，参考 Video 1 的缓慢运动和 Audio 1 的柔和节奏。\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://example.com/blocks.png\"\n      },\n      \"role\": \"reference_image\"\n    },\n    {\n      \"type\": \"video_url\",\n      \"video_url\": {\n        \"url\": \"https://example.com/motion.mp4\"\n      },\n      \"role\": \"reference_video\"\n    },\n    {\n      \"type\": \"audio_url\",\n      \"audio_url\": {\n        \"url\": \"https://example.com/rhythm.wav\"\n      },\n      \"role\": \"reference_audio\"\n    }\n  ]\n}\n```\n\n### 参考视频时长参数\n\n`input_video_seconds`\n\n可选，非负数字，单位秒，支持小数；填写本次所有参考视频的预计总时长，不得超过模型支持的参考视频总时长上限。此值仅用于预扣额度估算，不能作为最终扣费依据。显式传入的值小于 2 秒（包括 0）时，参考视频部分自动按 2 秒预扣，但仍会正常传递视频素材，并在成功后按服务端核验或可信回执中的参考视频总时长结算，多退少补。有参考视频但未传此字段时，以本次输出时长作为参考视频总时长预扣，例如输出 6 秒时按 6 秒输出加 6 秒参考视频预扣。参考视频总时长先合计，再四舍五入为整数秒（小数部分小于 0.5 舍去，达到 0.5 进 1）；预扣和成功后的可信时长结算均采用此规则，不逐段取整。原始可信小数时长仍保留用于核对；无参考视频时不叠加参考时长。仅对当前模型及分组已开启“参考视频计时长”的请求生效；未开启时保持原有计价。\n\n字段位于请求体顶层，与 model 同级。示例：实际提供 6 秒参考视频、要求输出 4 秒，input_video_seconds 传 0 时，先按 2 秒参考视频估算；最终仍以可信的 6 秒参考视频时长结算。图片、音频时长不计入本字段。\n\n```json\n{\n  \"input_video_seconds\": 0\n}\n```\n\n",
+        "public_description_md": "用于创建视频生成任务，并通过任务 ID 查询状态与结果。\n\n创建任务核心字段：\n- `model`：必填，模型名称。\n- `prompt`：可选；不传时须在 `content` 中提供非空文本项。\n- `content`：可选，火山方舟 content 数组，混排文本、图片、视频、音频素材。\n- `function_mode`：可选，常用于全能参考等高级模式。\n\n兼容入参：\n\n以下字段主要用于历史客户端和旧协议适配。新接入请尽量采用本页“请求示例”中的标准格式：文本与参考素材使用 `content` 数组，生成配置使用顶层 `duration`、`ratio`、`resolution`、`fps` 等字段。\n\n- `mode`：`t2v / i2v / i2v_first_last / reference_images / reference_material`\n- `image_url / image_urls / input_reference`\n- `end_image_url / last_image_url`\n- `video_urls / audio_urls`\n- `seconds / duration`\n- `aspect_ratio / ratio / size`\n- `quality / resolution`\n- `fps`\n- `generate_audio / watermark`\n\n调用细节：\n- 当 `mode=reference_material` 或 `function_mode=omni_reference` 时，建议通过 `content` 传递文本与参考素材。\n- `content` 文本项写法为 `{ \"type\": \"text\", \"text\": \"测试文字\" }`。\n- `content` 图片、视频、音频素材项分别使用 `image_url`、`video_url`、`audio_url` 对象写法，例如 `{ \"type\": \"image_url\", \"image_url\": { \"url\": \"https://example.com/ref.png\" }, \"role\": \"reference_image\", \"name\": \"1\" }`。\n- `role` 可标识素材用途，`name` 可供提示词中按名称引用。\n- `ratio`、`duration`、`resolution`、`fps` 会影响最终生成配置。\n\nSeedance 2.5 图、视频、音频混合参考示例（素材 URL 为占位符，调用时请替换为实际可访问的链接）：\n\n```json\n{\n  \"model\": \"sd-2-5\",\n  \"ratio\": \"9:16\",\n  \"fps\": 24,\n  \"duration\": 10,\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"使用 @图片1 @图片2 @图片3 @音频1 参考@视频1 生成视频\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://demo1.png\"\n      },\n      \"role\": \"reference_image\",\n      \"name\": \"图片1\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://demo2.png\"\n      },\n      \"role\": \"reference_image\",\n      \"name\": \"图片2\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://demo3.png\"\n      },\n      \"role\": \"reference_image\",\n      \"name\": \"图片3\"\n    },\n    {\n      \"type\": \"video_url\",\n      \"video_url\": {\n        \"url\": \"https://video.mp4\"\n      },\n      \"role\": \"reference_video\",\n      \"name\": \"视频1\"\n    },\n    {\n      \"type\": \"audio_url\",\n      \"audio_url\": {\n        \"url\": \"https://audio.mp3\"\n      },\n      \"role\": \"reference_audio\",\n      \"name\": \"音频1\"\n    }\n  ]\n}\n```\n\nGemini Omni 调用：\n- `gemini-omni` 也可通过本 Seedance 任务接口调用。\n- `mode=t2v` 用于文生视频，`mode=r2v` 用于参考图/参考素材生成，`mode=edit` 用于视频编辑。\n- 文本可放在 `prompt` 或 `content` 的 `text` 项；图片可放在 `image_url / image_urls / reference_images / input_reference / content`；视频可放在 `video_urls / content`。\n- 时长字段可用 `duration` 或 `seconds`，会自动匹配到 4 / 6 / 8 / 10 秒档。\n\nMiniMax / Hailuo 调用：\n- `minimax-h3` 可通过本任务接口调用，支持文生视频、图片参考和音频参考；文本可放在 `prompt` 或 `content` 文本项，素材可放在 `content`、`image_urls`、`audio_urls` 等字段。\n- `hailuo-2.3` 可通过本任务接口调用，需要首帧图片，建议在 `content` 中传 `role=first_frame` 的 `image_url` 项。\n- `minimax-h3` 常用 `duration=5~15`、`resolution=1440p`；`hailuo-2.3` 常用 `duration=6` 或 `10`、`resolution=768p`。\n\nKling 4.0 调用：`kling-4.0`（720p）与 `kling-4.0-1080p` 同时支持 Seedance `content/duration/resolution/ratio/mode` 格式、`contents/settings/options` 与 OpenAI 视频格式；两种统一视频入口可复用请求体。分辨率须与模型名一致。Kling 4.0 可直接使用 Seedance 格式 content/duration/resolution/ratio/mode，或 OpenAI 视频格式 prompt/seconds/size/input_reference；两者都无需额外的 contents/settings/options。旧 contents/settings/options 信封仅作兼容。mode 可选 t2v（纯文本）、i2v（单张首帧）、i2v_first_last（首尾两帧）、reference_images（普通参考图）、reference_material（全能素材参考，音频须使用支持该能力的路由）。省略 mode 且没有显式工具时，有参考素材默认 reference_material，无任何参考素材默认 t2v。参考模式使用普通参考图角色，不把明确的首尾帧静默改成参考图；首尾帧请显式选择 i2v 或 i2v_first_last，并省略画幅参数。Kling 4.0 默认音画同出。全能参考模式支持公网音频 URL：/v1/videos 使用 audio_urls，Seedance 使用 content 的 audio_url 项；需使用支持音频素材的路由。三个原生专用入口当前不接收参考音频字段。\n\nVidu Q4：`vidu-q4` 固定 720p，`vidu-q4-540p` 固定 540p，支持生成 3～16 秒视频。至少需要 1 张图片，最多支持 15 张参考图；参考生成可附带最多 3 段 MP3 音频，每段 3～12 秒、最大 50MB。不支持纯文生、指定首尾帧或参考视频。多张图片用于共同参考，不表示首尾位置。可通过 `POST /v1/videos`、`POST /api/v3/contents/generations/tasks`，或 Vidu 格式 `POST /ent/v2/img2video`、`POST /ent/v2/reference2video` 创建任务。统一入口推荐使用 `mode=reference_images`；带音频时使用 `mode=reference_material`。参考音频可用 `audio_urls`，Seedance 格式也可用标准 `content` 的 `audio_url` 项；`audio` 布尔字段表示生成音频开关，与参考音频 URL 列表分别使用。分辨率须与模型名一致。\n\n### Magi-2 1080p\n\n`magi-2-1080p` 支持 OpenAI `/v1/videos` 和 Ark `/api/v3/contents/generations/tasks` 两种格式，分别通过对应路径的 `GET /{task_id}` 查询。固定 1080p，生成时长 4～30 秒。支持 16:9、9:16、1:1、4:3、3:4、21:9；1:1 输出为 1440×1440。参考模式最多 10 张图片、5 段视频、5 段音频，共 20 份素材。每段视频和音频为 2～30 秒，所有视频累计不超过 30 秒，所有音频累计不超过 30 秒。图片上限 30 MB，视频 200 MB，音频 15 MB。首尾帧模式不能混入其他图片、视频或音频参考。提示词可用 `<<<image_1>>>`、`<<<video_1>>>`、`<<<audio_1>>>` 按各类素材输入顺序引用。当前不提供独立 sand.ai 官方格式入口。\n\n```json\n{\n  \"model\": \"magi-2-1080p\",\n  \"duration\": 4,\n  \"resolution\": \"1080p\",\n  \"ratio\": \"1:1\",\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"以 <<<image_1>>> 的彩色积木为主体，参考 <<<video_1>>> 的缓慢转动及 <<<audio_1>>> 的轻柔节奏。\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://example.com/blocks.png\"\n      },\n      \"role\": \"reference_image\"\n    },\n    {\n      \"type\": \"video_url\",\n      \"video_url\": {\n        \"url\": \"https://example.com/rotation.mp4\"\n      },\n      \"role\": \"reference_video\"\n    },\n    {\n      \"type\": \"audio_url\",\n      \"audio_url\": {\n        \"url\": \"https://example.com/rhythm.wav\"\n      },\n      \"role\": \"reference_audio\"\n    }\n  ]\n}\n```\n\n查询结果关注字段：\n- `items[].status`\n- `items[].content.video_url` 或 `items[].video_url`\n- `items[].error`\n- `items[].progress`\n\nError fields: `error.code`, `error.message`.\n\n```json\n{\n  \"error\": {\n    \"code\": \"invalid_request_error\",\n    \"message\": \"requires at least one image in `images`\"\n  }\n}\n```\n\n### HappyWan\n\n`happywan-480p`、`happywan`、`happywan-1080p` 分别固定为 480p、720p、1080p，支持 4～45 秒整数时长。支持 OpenAI `/v1/videos`、Ark `/api/v3/contents/generations/tasks`，以及 HappyHorse / Wan 官方格式 `/api/v1/services/aigc/video-generation/video-synthesis`。官方格式创建后使用 `GET /api/v1/tasks/{task_id}` 查询，OpenAI / Ark 在各自创建路径追加 `/{task_id}` 查询。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16。参考模式最多 50 张图片、10 段视频、10 段音频，共 70 份素材；音频参考应同时提供图片或视频。单段参考视频和音频建议为 2～45 秒，视频累计与音频累计各不超过 45 秒。提示词上限 20,000 字符，可用 `Image 1`、`Video 1`、`Audio 1` 在提示词中引用各类素材的输入顺序。首尾帧模式与多模态参考模式分开使用，首尾帧不能混入其他参考图、视频或音频。\n\nHappyHorse / Wan 官方格式也支持以上三个 HappyWan 模型：使用 `POST /api/v1/services/aigc/video-generation/video-synthesis` 创建，通过 `GET /api/v1/tasks/{task_id}` 查询；提示词和参考素材放在 `input.prompt`、`input.media`，输出参数放在 `parameters`。顶层 `input_video_seconds` 只估算预扣，实扣按可信参考视频总时长结算。\n\n```json\n{\n  \"model\": \"happywan-480p\",\n  \"input_video_seconds\": 6,\n  \"duration\": 4,\n  \"resolution\": \"480p\",\n  \"ratio\": \"16:9\",\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"以 Image 1 的彩色积木为主体，参考 Video 1 的缓慢运动和 Audio 1 的柔和节奏。\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://example.com/blocks.png\"\n      },\n      \"role\": \"reference_image\"\n    },\n    {\n      \"type\": \"video_url\",\n      \"video_url\": {\n        \"url\": \"https://example.com/motion.mp4\"\n      },\n      \"role\": \"reference_video\"\n    },\n    {\n      \"type\": \"audio_url\",\n      \"audio_url\": {\n        \"url\": \"https://example.com/rhythm.wav\"\n      },\n      \"role\": \"reference_audio\"\n    }\n  ]\n}\n```\n\n### 参考视频时长参数\n\n`input_video_seconds`\n\n可选，非负数字，单位秒，支持小数；填写本次所有参考视频的预计总时长，不得超过模型支持的参考视频总时长上限。此值仅用于预扣额度估算，不能作为最终扣费依据。显式传入的值小于 2 秒（包括 0）时，参考视频部分自动按 2 秒预扣，但仍会正常传递视频素材，并在成功后按服务端核验或可信回执中的参考视频总时长结算，多退少补。有参考视频但未传此字段时，以本次输出时长作为参考视频总时长预扣，例如输出 6 秒时按 6 秒输出加 6 秒参考视频预扣。参考视频总时长先合计，再四舍五入为整数秒（小数部分小于 0.5 舍去，达到 0.5 进 1）；预扣和成功后的可信时长结算均采用此规则，不逐段取整。原始可信小数时长仍保留用于核对；无参考视频时不叠加参考时长。仅对当前模型及分组已开启“参考视频计时长”的请求生效；未开启时保持原有计价。\n\n字段位于请求体顶层，与 model 同级。示例：实际提供 6 秒参考视频、要求输出 4 秒，input_video_seconds 传 0 时，先按 2 秒参考视频估算；最终仍以可信的 6 秒参考视频时长结算。图片、音频时长不计入本字段。\n\n```json\n{\n  \"input_video_seconds\": 0\n}\n```\n\n{/* december-models:start */}\n\n### PixVerse V7\n\nPixVerse V7 提供 480p、720p、1080p、2K 四个固定分辨率模型，输出 4～60 秒整数时长。支持 OpenAI/Sora 和 Ark，两种格式均在提交路径后追加 /{task_id} 查询。未传 mode 时，有素材使用 reference_material，无素材使用 t2v。全能参考最多 30 图、5 视频、5 音频，合计 40 份；音频参考必须同时提供图片或视频。视频和音频累计时长各为 3～30 秒。显式 i2v 仅支持一张首帧，不支持首尾两图模式。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16、3:2、2:3。提示词最多 20,000 字符，可按顺序引用 Image 1、Video 1、Audio 1。input_video_seconds 仅用于预估；最终采用服务端核验的参考视频总时长。\n\n`pixverse-v7-480p`, `pixverse-v7`, `pixverse-v7-1080p`, `pixverse-v7-2k`\n\n`POST /v1/videos` · `POST /api/v3/contents/generations/tasks`\n\n`GET /v1/videos/{task_id}` · `GET /api/v3/contents/generations/tasks/{task_id}`\n\n`21:9` · `16:9` · `4:3` · `1:1` · `3:4` · `9:16` · `3:2` · `2:3`\n\n```json\n{\n  \"model\": \"pixverse-v7-480p\",\n  \"duration\": 4,\n  \"input_video_seconds\": 3,\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"彩色积木在柔和光线下缓慢旋转\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://example.com/blocks.png\"\n      }\n    },\n    {\n      \"type\": \"video_url\",\n      \"video_url\": {\n        \"url\": \"https://example.com/motion.mp4\"\n      }\n    },\n    {\n      \"type\": \"audio_url\",\n      \"audio_url\": {\n        \"url\": \"https://example.com/rhythm.wav\"\n      }\n    }\n  ],\n  \"ratio\": \"16:9\"\n}\n```\n\n### Kling 4.5 Preview\n\nKling 4.5 Preview 提供 480p 样片和 1080p 两个模型，输出 4～45 秒整数时长。支持 OpenAI/Sora 和 Ark，并通过对应 GET 任务路径查询。未传 mode 时，零图为文生、一图为首帧、两图为首尾帧；超过两图、视频参考、音频参考均拒绝。明确要求全能参考 reference_material/reference_images 也会拒绝。可显式选择 t2v、i2v、i2v_first_last。Kling 4.0 仍保持默认全能参考的既有行为。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16；提示词最多 22,000 字符。\n\n`kling-pre-4.5-480p`, `kling-pre-4.5-1080p`\n\n`POST /v1/videos` · `POST /api/v3/contents/generations/tasks` · `POST /text-to-video/kling-pre-4.5` · `POST /image-to-video/kling-pre-4.5`\n\n`GET /v1/videos/{task_id}` · `GET /api/v3/contents/generations/tasks/{task_id}`\n\n`21:9` · `16:9` · `4:3` · `1:1` · `3:4` · `9:16`\n\n```json\n{\n  \"model\": \"kling-pre-4.5-480p\",\n  \"duration\": 4,\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"彩色积木在柔和光线下缓慢旋转\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://example.com/blocks.png\"\n      }\n    }\n  ],\n  \"ratio\": \"16:9\"\n}\n```\n\n{/* december-models:end */}\n",
         "request_field_docs": {
           "model": "必填。模型名称。可传 Seedance、Kling 4.0、Vidu Q4、`gemini-omni`、`minimax-h3` 或 `hailuo-2.3` 对外模型。",
           "prompt": "可选；标准 Seedance 请求可直接在 content 的非空 text 项中提供文本，或使用顶层 prompt。Kling 4.0 同样适用，无需 contents/settings/options。",
@@ -3004,6 +3010,238 @@
                       "role": "reference_audio"
                     }
                   ]
+                }
+              }
+            ]
+          },
+          {
+            "key": "december_pixverse_v7_480p",
+            "label": "pixverse-v7-480p",
+            "description": "### PixVerse V7\n\nPixVerse V7 提供 480p、720p、1080p、2K 四个固定分辨率模型，输出 4～60 秒整数时长。支持 OpenAI/Sora 和 Ark，两种格式均在提交路径后追加 /{task_id} 查询。未传 mode 时，有素材使用 reference_material，无素材使用 t2v。全能参考最多 30 图、5 视频、5 音频，合计 40 份；音频参考必须同时提供图片或视频。视频和音频累计时长各为 3～30 秒。显式 i2v 仅支持一张首帧，不支持首尾两图模式。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16、3:2、2:3。提示词最多 20,000 字符，可按顺序引用 Image 1、Video 1、Audio 1。input_video_seconds 仅用于预估；最终采用服务端核验的参考视频总时长。\n\n### Kling 4.5 Preview\n\nKling 4.5 Preview 提供 480p 样片和 1080p 两个模型，输出 4～45 秒整数时长。支持 OpenAI/Sora 和 Ark，并通过对应 GET 任务路径查询。未传 mode 时，零图为文生、一图为首帧、两图为首尾帧；超过两图、视频参考、音频参考均拒绝。明确要求全能参考 reference_material/reference_images 也会拒绝。可显式选择 t2v、i2v、i2v_first_last。Kling 4.0 仍保持默认全能参考的既有行为。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16；提示词最多 22,000 字符。",
+            "models": [
+              "pixverse-v7-480p"
+            ],
+            "content_type": "application/json",
+            "cases": [
+              {
+                "__body": {
+                  "model": "pixverse-v7-480p",
+                  "duration": 4,
+                  "input_video_seconds": 3,
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "彩色积木在柔和光线下缓慢旋转"
+                    },
+                    {
+                      "type": "image_url",
+                      "image_url": {
+                        "url": "https://example.com/blocks.png"
+                      }
+                    },
+                    {
+                      "type": "video_url",
+                      "video_url": {
+                        "url": "https://example.com/motion.mp4"
+                      }
+                    },
+                    {
+                      "type": "audio_url",
+                      "audio_url": {
+                        "url": "https://example.com/rhythm.wav"
+                      }
+                    }
+                  ],
+                  "ratio": "16:9"
+                }
+              }
+            ]
+          },
+          {
+            "key": "december_pixverse_v7",
+            "label": "pixverse-v7",
+            "description": "### PixVerse V7\n\nPixVerse V7 提供 480p、720p、1080p、2K 四个固定分辨率模型，输出 4～60 秒整数时长。支持 OpenAI/Sora 和 Ark，两种格式均在提交路径后追加 /{task_id} 查询。未传 mode 时，有素材使用 reference_material，无素材使用 t2v。全能参考最多 30 图、5 视频、5 音频，合计 40 份；音频参考必须同时提供图片或视频。视频和音频累计时长各为 3～30 秒。显式 i2v 仅支持一张首帧，不支持首尾两图模式。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16、3:2、2:3。提示词最多 20,000 字符，可按顺序引用 Image 1、Video 1、Audio 1。input_video_seconds 仅用于预估；最终采用服务端核验的参考视频总时长。\n\n### Kling 4.5 Preview\n\nKling 4.5 Preview 提供 480p 样片和 1080p 两个模型，输出 4～45 秒整数时长。支持 OpenAI/Sora 和 Ark，并通过对应 GET 任务路径查询。未传 mode 时，零图为文生、一图为首帧、两图为首尾帧；超过两图、视频参考、音频参考均拒绝。明确要求全能参考 reference_material/reference_images 也会拒绝。可显式选择 t2v、i2v、i2v_first_last。Kling 4.0 仍保持默认全能参考的既有行为。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16；提示词最多 22,000 字符。",
+            "models": [
+              "pixverse-v7"
+            ],
+            "content_type": "application/json",
+            "cases": [
+              {
+                "__body": {
+                  "model": "pixverse-v7",
+                  "duration": 4,
+                  "input_video_seconds": 3,
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "彩色积木在柔和光线下缓慢旋转"
+                    },
+                    {
+                      "type": "image_url",
+                      "image_url": {
+                        "url": "https://example.com/blocks.png"
+                      }
+                    },
+                    {
+                      "type": "video_url",
+                      "video_url": {
+                        "url": "https://example.com/motion.mp4"
+                      }
+                    },
+                    {
+                      "type": "audio_url",
+                      "audio_url": {
+                        "url": "https://example.com/rhythm.wav"
+                      }
+                    }
+                  ],
+                  "ratio": "16:9"
+                }
+              }
+            ]
+          },
+          {
+            "key": "december_pixverse_v7_1080p",
+            "label": "pixverse-v7-1080p",
+            "description": "### PixVerse V7\n\nPixVerse V7 提供 480p、720p、1080p、2K 四个固定分辨率模型，输出 4～60 秒整数时长。支持 OpenAI/Sora 和 Ark，两种格式均在提交路径后追加 /{task_id} 查询。未传 mode 时，有素材使用 reference_material，无素材使用 t2v。全能参考最多 30 图、5 视频、5 音频，合计 40 份；音频参考必须同时提供图片或视频。视频和音频累计时长各为 3～30 秒。显式 i2v 仅支持一张首帧，不支持首尾两图模式。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16、3:2、2:3。提示词最多 20,000 字符，可按顺序引用 Image 1、Video 1、Audio 1。input_video_seconds 仅用于预估；最终采用服务端核验的参考视频总时长。\n\n### Kling 4.5 Preview\n\nKling 4.5 Preview 提供 480p 样片和 1080p 两个模型，输出 4～45 秒整数时长。支持 OpenAI/Sora 和 Ark，并通过对应 GET 任务路径查询。未传 mode 时，零图为文生、一图为首帧、两图为首尾帧；超过两图、视频参考、音频参考均拒绝。明确要求全能参考 reference_material/reference_images 也会拒绝。可显式选择 t2v、i2v、i2v_first_last。Kling 4.0 仍保持默认全能参考的既有行为。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16；提示词最多 22,000 字符。",
+            "models": [
+              "pixverse-v7-1080p"
+            ],
+            "content_type": "application/json",
+            "cases": [
+              {
+                "__body": {
+                  "model": "pixverse-v7-1080p",
+                  "duration": 4,
+                  "input_video_seconds": 3,
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "彩色积木在柔和光线下缓慢旋转"
+                    },
+                    {
+                      "type": "image_url",
+                      "image_url": {
+                        "url": "https://example.com/blocks.png"
+                      }
+                    },
+                    {
+                      "type": "video_url",
+                      "video_url": {
+                        "url": "https://example.com/motion.mp4"
+                      }
+                    },
+                    {
+                      "type": "audio_url",
+                      "audio_url": {
+                        "url": "https://example.com/rhythm.wav"
+                      }
+                    }
+                  ],
+                  "ratio": "16:9"
+                }
+              }
+            ]
+          },
+          {
+            "key": "december_pixverse_v7_2k",
+            "label": "pixverse-v7-2k",
+            "description": "### PixVerse V7\n\nPixVerse V7 提供 480p、720p、1080p、2K 四个固定分辨率模型，输出 4～60 秒整数时长。支持 OpenAI/Sora 和 Ark，两种格式均在提交路径后追加 /{task_id} 查询。未传 mode 时，有素材使用 reference_material，无素材使用 t2v。全能参考最多 30 图、5 视频、5 音频，合计 40 份；音频参考必须同时提供图片或视频。视频和音频累计时长各为 3～30 秒。显式 i2v 仅支持一张首帧，不支持首尾两图模式。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16、3:2、2:3。提示词最多 20,000 字符，可按顺序引用 Image 1、Video 1、Audio 1。input_video_seconds 仅用于预估；最终采用服务端核验的参考视频总时长。\n\n### Kling 4.5 Preview\n\nKling 4.5 Preview 提供 480p 样片和 1080p 两个模型，输出 4～45 秒整数时长。支持 OpenAI/Sora 和 Ark，并通过对应 GET 任务路径查询。未传 mode 时，零图为文生、一图为首帧、两图为首尾帧；超过两图、视频参考、音频参考均拒绝。明确要求全能参考 reference_material/reference_images 也会拒绝。可显式选择 t2v、i2v、i2v_first_last。Kling 4.0 仍保持默认全能参考的既有行为。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16；提示词最多 22,000 字符。",
+            "models": [
+              "pixverse-v7-2k"
+            ],
+            "content_type": "application/json",
+            "cases": [
+              {
+                "__body": {
+                  "model": "pixverse-v7-2k",
+                  "duration": 4,
+                  "input_video_seconds": 3,
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "彩色积木在柔和光线下缓慢旋转"
+                    },
+                    {
+                      "type": "image_url",
+                      "image_url": {
+                        "url": "https://example.com/blocks.png"
+                      }
+                    },
+                    {
+                      "type": "video_url",
+                      "video_url": {
+                        "url": "https://example.com/motion.mp4"
+                      }
+                    },
+                    {
+                      "type": "audio_url",
+                      "audio_url": {
+                        "url": "https://example.com/rhythm.wav"
+                      }
+                    }
+                  ],
+                  "ratio": "16:9"
+                }
+              }
+            ]
+          },
+          {
+            "key": "december_kling_pre_4_5_480p",
+            "label": "kling-pre-4.5-480p",
+            "description": "### PixVerse V7\n\nPixVerse V7 提供 480p、720p、1080p、2K 四个固定分辨率模型，输出 4～60 秒整数时长。支持 OpenAI/Sora 和 Ark，两种格式均在提交路径后追加 /{task_id} 查询。未传 mode 时，有素材使用 reference_material，无素材使用 t2v。全能参考最多 30 图、5 视频、5 音频，合计 40 份；音频参考必须同时提供图片或视频。视频和音频累计时长各为 3～30 秒。显式 i2v 仅支持一张首帧，不支持首尾两图模式。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16、3:2、2:3。提示词最多 20,000 字符，可按顺序引用 Image 1、Video 1、Audio 1。input_video_seconds 仅用于预估；最终采用服务端核验的参考视频总时长。\n\n### Kling 4.5 Preview\n\nKling 4.5 Preview 提供 480p 样片和 1080p 两个模型，输出 4～45 秒整数时长。支持 OpenAI/Sora 和 Ark，并通过对应 GET 任务路径查询。未传 mode 时，零图为文生、一图为首帧、两图为首尾帧；超过两图、视频参考、音频参考均拒绝。明确要求全能参考 reference_material/reference_images 也会拒绝。可显式选择 t2v、i2v、i2v_first_last。Kling 4.0 仍保持默认全能参考的既有行为。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16；提示词最多 22,000 字符。",
+            "models": [
+              "kling-pre-4.5-480p"
+            ],
+            "content_type": "application/json",
+            "cases": [
+              {
+                "__body": {
+                  "model": "kling-pre-4.5-480p",
+                  "duration": 4,
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "彩色积木在柔和光线下缓慢旋转"
+                    },
+                    {
+                      "type": "image_url",
+                      "image_url": {
+                        "url": "https://example.com/blocks.png"
+                      }
+                    }
+                  ],
+                  "ratio": "16:9"
+                }
+              }
+            ]
+          },
+          {
+            "key": "december_kling_pre_4_5_1080p",
+            "label": "kling-pre-4.5-1080p",
+            "description": "### PixVerse V7\n\nPixVerse V7 提供 480p、720p、1080p、2K 四个固定分辨率模型，输出 4～60 秒整数时长。支持 OpenAI/Sora 和 Ark，两种格式均在提交路径后追加 /{task_id} 查询。未传 mode 时，有素材使用 reference_material，无素材使用 t2v。全能参考最多 30 图、5 视频、5 音频，合计 40 份；音频参考必须同时提供图片或视频。视频和音频累计时长各为 3～30 秒。显式 i2v 仅支持一张首帧，不支持首尾两图模式。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16、3:2、2:3。提示词最多 20,000 字符，可按顺序引用 Image 1、Video 1、Audio 1。input_video_seconds 仅用于预估；最终采用服务端核验的参考视频总时长。\n\n### Kling 4.5 Preview\n\nKling 4.5 Preview 提供 480p 样片和 1080p 两个模型，输出 4～45 秒整数时长。支持 OpenAI/Sora 和 Ark，并通过对应 GET 任务路径查询。未传 mode 时，零图为文生、一图为首帧、两图为首尾帧；超过两图、视频参考、音频参考均拒绝。明确要求全能参考 reference_material/reference_images 也会拒绝。可显式选择 t2v、i2v、i2v_first_last。Kling 4.0 仍保持默认全能参考的既有行为。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16；提示词最多 22,000 字符。",
+            "models": [
+              "kling-pre-4.5-1080p"
+            ],
+            "content_type": "application/json",
+            "cases": [
+              {
+                "__body": {
+                  "model": "kling-pre-4.5-1080p",
+                  "duration": 4,
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "彩色积木在柔和光线下缓慢旋转"
+                    },
+                    {
+                      "type": "image_url",
+                      "image_url": {
+                        "url": "https://example.com/blocks.png"
+                      }
+                    }
+                  ],
+                  "ratio": "16:9"
                 }
               }
             ]
@@ -7041,7 +7279,7 @@
       "method": "GET",
       "path": "/tasks",
       "summary": "批量查询 Kling 任务",
-      "description": "该系列支持OpenAI视频生成格式（详见链接 [视频生成Sora兼容格式](/api-reference/cn/视频生成sora兼容格式/创建视频)）。\n\n使用创建接口返回的本站任务ID。task_ids为逗号分隔的1至100个唯一ID；只查询当前令牌所属用户的Kling 4.0任务。任意ID不存在、不属于当前用户或不是Kling 4.0任务时整体返回404。data始终为数组，完成后的outputs包含视频URL。不支持external_task_ids或POST /tasks列表查询。\n\n将task_ids中的占位值替换为创建接口返回的data.id；单个ID查询一个任务，多个ID用英文逗号分隔。无需model字段，不要填视频ID或外部任务ID。",
+      "description": "使用创建接口返回的本站任务ID。task_ids为逗号分隔的1至100个唯一ID；只查询当前令牌所属用户的Kling 4.0 / 4.5 Preview任务。任意ID不存在、不属于当前用户或不是Kling 4.0 / 4.5 Preview任务时整体返回404。data始终为数组，完成后的outputs包含视频URL。不支持external_task_ids或POST /tasks列表查询。\n\nKling 4.5 Preview: 使用 Bearer API Key；无需 model。settings.resolution 支持 480p 样片或 1080p，默认 1080p；settings.duration 为 4–45 秒整数，默认 10。文生传顶层 prompt；图生传 contents 中的 prompt、first_frame，可加一张 last_frame，各帧最多一张。图生不接受 settings.aspect_ratio，画幅沿首帧。拒绝全能参考、额外图片、视频及音频。文生画幅可用 21:9、16:9、9:16、1:1。options 可省略或为空；不支持回调、自定义任务ID或开启水印。使用返回的 data.id 查询 GET /tasks?task_ids=任务ID，结果位于 data[].outputs[].url。查询支持同一用户的 Kling 4.0 和 4.5 Preview 任务。",
       "tags": [
         "视频生成Kling格式"
       ],
@@ -7060,7 +7298,12 @@
       ],
       "header_params": [],
       "body_params": [],
-      "supported_models": [],
+      "supported_models": [
+        "kling-4.0",
+        "kling-4.0-1080p",
+        "kling-pre-4.5-480p",
+        "kling-pre-4.5-1080p"
+      ],
       "request_content_types": [],
       "default_content_type": "",
       "default_cases": [
@@ -7076,11 +7319,13 @@
       "doc_source": "relay-openapi+contract-transform",
       "interface_extension": {
         "title": "批量查询 Kling 任务",
-        "description": "使用创建接口返回的本站任务ID。task_ids为逗号分隔的1至100个唯一ID；只查询当前令牌所属用户的Kling 4.0任务。任意ID不存在、不属于当前用户或不是Kling 4.0任务时整体返回404。data始终为数组，完成后的outputs包含视频URL。不支持external_task_ids或POST /tasks列表查询。\n\n将task_ids中的占位值替换为创建接口返回的data.id；单个ID查询一个任务，多个ID用英文逗号分隔。无需model字段，不要填视频ID或外部任务ID。",
-        "public_description_md": "使用创建接口返回的本站任务ID。task_ids为逗号分隔的1至100个唯一ID；只查询当前令牌所属用户的Kling 4.0任务。任意ID不存在、不属于当前用户或不是Kling 4.0任务时整体返回404。data始终为数组，完成后的outputs包含视频URL。不支持external_task_ids或POST /tasks列表查询。",
+        "description": "使用创建接口返回的本站任务ID。task_ids为逗号分隔的1至100个唯一ID；只查询当前令牌所属用户的Kling 4.0 / 4.5 Preview任务。任意ID不存在、不属于当前用户或不是Kling 4.0 / 4.5 Preview任务时整体返回404。data始终为数组，完成后的outputs包含视频URL。不支持external_task_ids或POST /tasks列表查询。\n\nKling 4.5 Preview: 使用 Bearer API Key；无需 model。settings.resolution 支持 480p 样片或 1080p，默认 1080p；settings.duration 为 4–45 秒整数，默认 10。文生传顶层 prompt；图生传 contents 中的 prompt、first_frame，可加一张 last_frame，各帧最多一张。图生不接受 settings.aspect_ratio，画幅沿首帧。拒绝全能参考、额外图片、视频及音频。文生画幅可用 21:9、16:9、9:16、1:1。options 可省略或为空；不支持回调、自定义任务ID或开启水印。使用返回的 data.id 查询 GET /tasks?task_ids=任务ID，结果位于 data[].outputs[].url。查询支持同一用户的 Kling 4.0 和 4.5 Preview 任务。",
+        "public_description_md": "使用创建接口返回的本站任务ID。task_ids为逗号分隔的1至100个唯一ID；只查询当前令牌所属用户的Kling 4.0 / 4.5 Preview任务。任意ID不存在、不属于当前用户或不是Kling 4.0 / 4.5 Preview任务时整体返回404。data始终为数组，完成后的outputs包含视频URL。不支持external_task_ids或POST /tasks列表查询。\n\nKling 4.5 Preview: 使用 Bearer API Key；无需 model。settings.resolution 支持 480p 样片或 1080p，默认 1080p；settings.duration 为 4–45 秒整数，默认 10。文生传顶层 prompt；图生传 contents 中的 prompt、first_frame，可加一张 last_frame，各帧最多一张。图生不接受 settings.aspect_ratio，画幅沿首帧。拒绝全能参考、额外图片、视频及音频。文生画幅可用 21:9、16:9、9:16、1:1。options 可省略或为空；不支持回调、自定义任务ID或开启水印。使用返回的 data.id 查询 GET /tasks?task_ids=任务ID，结果位于 data[].outputs[].url。查询支持同一用户的 Kling 4.0 和 4.5 Preview 任务。",
         "supported_models": [
           "kling-4.0",
-          "kling-4.0-1080p"
+          "kling-4.0-1080p",
+          "kling-pre-4.5-480p",
+          "kling-pre-4.5-1080p"
         ],
         "response_examples": [
           {
@@ -7136,7 +7381,34 @@
               }
             ]
           }
-        ]
+        ],
+        "test_docs_presets": [
+          {
+            "key": "kling_native_query_single",
+            "label": "查询一个任务",
+            "description": "将 task_ids 替换为创建接口返回的 data.id。",
+            "cases": [
+              {
+                "__query": {
+                  "task_ids": "REPLACE_WITH_CREATED_TASK_ID"
+                }
+              }
+            ]
+          },
+          {
+            "key": "kling_native_query_batch",
+            "label": "批量查询任务",
+            "description": "填写同一用户创建的多个 data.id，以英文逗号分隔；这是一条批量查询请求。",
+            "cases": [
+              {
+                "__query": {
+                  "task_ids": "REPLACE_WITH_CREATED_TASK_ID_1,REPLACE_WITH_CREATED_TASK_ID_2"
+                }
+              }
+            ]
+          }
+        ],
+        "test_docs_description": "将task_ids中的占位值替换为创建接口返回的data.id；单个ID查询一个任务，多个ID用英文逗号分隔。无需model字段，不要填视频ID或外部任务ID。"
       }
     },
     {
@@ -7551,7 +7823,7 @@
       "method": "POST",
       "path": "/v1/images/edits",
       "summary": "编辑图像（OpenAI Dall-E兼容）",
-      "description": "OpenAI Dall-E格式图片编辑接口。\n\n- `POST /v1/images/edits`：编辑图片\n\n标准鉴权头：\n- `Content-Type: application/json`\n\n- `model: string`：必填，对外模型名\n- `prompt: string`：推荐，图片生成描述\n- `n: number`：可选，生成张数\n- `size: string`：可选，尺寸或分辨率表达\n- `quality: string`：可选，质量等级\n- `response_format: string`：可选，返回格式\n\n常用兼容扩展参数：\n- `image`\n- `image_url`\n- `image_urls`\n- `image_list`\n- `subject_image_list`\n- `scene_image`\n- `style_image`\n- `negative_prompt`\n- `aspect_ratio`\n- `resolution`\n- `callback_url`\n- `external_task_id`\n\n### 3.1 Nano Banana 系列\n\n对外模型：\n- `nano-banana`\n- `nano-banana-pro`\n- `nano-banana-pro-2k`\n- `nano-banana-pro-4k`\n- `nano-banana-2`\n- `nano-banana-2-2k`\n- `nano-banana-2-4k`\n\n能力说明：\n- `nano-banana`：基础文生图，也兼容图编辑\n- `nano-banana-pro*`：更高质量版本\n- `nano-banana-2*`：更新版本族\n- `*-2k` / `*-4k`：高分辨率型号\n\n常用参数：\n- 文生图：`model + prompt`\n- 图编辑：`model + prompt + image`，也兼容 `image_urls`\n- 常用扩展：`n` `size` `quality` `response_format`\n\n示例：\n\n```json\n{\n  \"model\": \"nano-banana\",\n  \"prompt\": \"a cute cat running in cloud\",\n  \"n\": 1,\n  \"size\": \"1024x1792\"\n}\n```\n\n```json\n{\n  \"model\": \"nano-banana-pro\",\n  \"prompt\": \"把主体改成赛博朋克夜景\",\n  \"image\": \"https://example.com/input.png\",\n  \"n\": 1\n}\n```\n\n### 3.2 Seedream 系列\n\n对外模型：\n- `doubao-seedream-3-0-t2i-250415`\n- `doubao-seedream-4-0-250828`\n- `doubao-seedream-4-5-251128`\n- `doubao-seedream-5-0-260128`\n\n能力说明：\n- 统一按文生图调用\n- 建议优先传标准参数：`prompt + model + size/aspect_ratio`\n\n常用参数：\n- `model + prompt`\n- 可选：`size` `aspect_ratio` `n`\n\n### 3.3 Kolors 虚拟试衣\n\n这是独立虚拟试衣服务，不属于 Kling 视频模型版本。\n支持 `kolors-virtual-try-on-v1`、`kolors-virtual-try-on-v1-5`。\n最小入参为 `model + human_image + cloth_image`，不需要 `model_name`。\n\n```json\n{\n  \"model\": \"kolors-virtual-try-on-v1\",\n  \"human_image\": \"https://example.com/human.jpg\",\n  \"cloth_image\": \"https://example.com/cloth.jpg\"\n}\n```",
+      "description": "OpenAI Dall-E格式图片编辑接口。\n\n- `POST /v1/images/edits`：编辑图片\n\n标准鉴权头：\n- `Content-Type: application/json`\n\n- `model: string`：必填，对外模型名\n- `prompt: string`：推荐，图片生成描述\n- `n: number`：可选，生成张数\n- `size: string`：可选，尺寸或分辨率表达\n- `quality: string`：可选，质量等级\n- `response_format: string`：可选，返回格式\n\n常用兼容扩展参数：\n- `image`\n- `image_url`\n- `image_urls`\n- `image_list`\n- `subject_image_list`\n- `scene_image`\n- `style_image`\n- `negative_prompt`\n- `aspect_ratio`\n- `resolution`\n- `callback_url`\n- `external_task_id`\n\n### 3.1 Nano Banana 系列\n\n对外模型：\n- `nano-banana`\n- `nano-banana-pro`\n- `nano-banana-pro-2k`\n- `nano-banana-pro-4k`\n- `nano-banana-2`\n- `nano-banana-2-2k`\n- `nano-banana-2-4k`\n\n能力说明：\n- `nano-banana`：基础文生图，也兼容图编辑\n- `nano-banana-pro*`：更高质量版本\n- `nano-banana-2*`：更新版本族\n- `*-2k` / `*-4k`：高分辨率型号\n\n常用参数：\n- 文生图：`model + prompt`\n- 图编辑：`model + prompt + image`，也兼容 `image_urls`\n- 常用扩展：`n` `size` `quality` `response_format`\n\n示例：\n\n```json\n{\n  \"model\": \"nano-banana\",\n  \"prompt\": \"a cute cat running in cloud\",\n  \"n\": 1,\n  \"size\": \"1024x1792\"\n}\n```\n\n```json\n{\n  \"model\": \"nano-banana-pro\",\n  \"prompt\": \"把主体改成赛博朋克夜景\",\n  \"image\": \"https://example.com/input.png\",\n  \"n\": 1\n}\n```\n\n### 3.2 Seedream 系列\n\n对外模型：\n- `doubao-seedream-3-0-t2i-250415`\n- `doubao-seedream-4-0-250828`\n- `doubao-seedream-4-5-251128`\n- `doubao-seedream-5-0-260128`\n\n能力说明：\n- 统一按文生图调用\n- 建议优先传标准参数：`prompt + model + size/aspect_ratio`\n\n常用参数：\n- `model + prompt`\n- 可选：`size` `aspect_ratio` `n`\n\n### 3.3 Kolors 虚拟试衣\n\n这是独立虚拟试衣服务，不属于 Kling 视频模型版本。\n支持 `kolors-virtual-try-on-v1`、`kolors-virtual-try-on-v1-5`。\n最小入参为 `model + human_image + cloth_image`，不需要 `model_name`。\n\n```json\n{\n  \"model\": \"kolors-virtual-try-on-v1\",\n  \"human_image\": \"https://example.com/human.jpg\",\n  \"cloth_image\": \"https://example.com/cloth.jpg\"\n}\n```\n\n{/* december-models:start */}\n\n### MJ V8.2\n\nMJ V8.2 支持同步 POST /v1/images/generations、POST /v1/images/edits，以及异步 POST /v1/responses；异步任务使用 GET /v1/responses/{response_id} 查询。每次固定返回四张独立图片链接；未传 n 默认 4，显式非 4 拒绝。其他图片模型仍默认并固定 n=1。参考图最多 20 张，提示词最多 1,024 字符，支持 1K/2K；默认画幅 1:1。quality 支持 low、medium、high、xhigh，默认 xhigh。所有四张结果完成后才返回成功。\n\n`mj-v8.2`\n\n`POST /v1/images/generations` · `POST /v1/images/edits` · `POST /v1/responses`\n\n`GET /v1/responses/{response_id}`\n\n```json\n{\n  \"model\": \"mj-v8.2\",\n  \"prompt\": \"四种简洁的几何海报构图\",\n  \"n\": 4,\n  \"ratio\": \"1:1\",\n  \"image_urls\": [\n    \"https://example.com/reference.png\"\n  ]\n}\n```\n\n{/* december-models:end */}\n",
       "tags": [
         "图片生成OpenAI DALL-E格式"
       ],
@@ -7641,7 +7913,8 @@
         "seedream-5.5",
         "kolors-virtual-try-on-v1",
         "kolors-virtual-try-on-v1-5",
-        "dall-e-2"
+        "dall-e-2",
+        "mj-v8.2"
       ],
       "request_content_types": [
         "multipart/form-data",
@@ -7823,9 +8096,31 @@
                 }
               }
             ]
+          },
+          {
+            "key": "december_mj_v8_2",
+            "label": "mj-v8.2",
+            "description": "### MJ V8.2\n\nMJ V8.2 支持同步 POST /v1/images/generations、POST /v1/images/edits，以及异步 POST /v1/responses；异步任务使用 GET /v1/responses/{response_id} 查询。每次固定返回四张独立图片链接；未传 n 默认 4，显式非 4 拒绝。其他图片模型仍默认并固定 n=1。参考图最多 20 张，提示词最多 1,024 字符，支持 1K/2K；默认画幅 1:1。quality 支持 low、medium、high、xhigh，默认 xhigh。所有四张结果完成后才返回成功。",
+            "models": [
+              "mj-v8.2"
+            ],
+            "content_type": "application/json",
+            "cases": [
+              {
+                "__body": {
+                  "model": "mj-v8.2",
+                  "prompt": "四种简洁的几何海报构图",
+                  "n": 4,
+                  "ratio": "1:1",
+                  "image_urls": [
+                    "https://example.com/reference.png"
+                  ]
+                }
+              }
+            ]
           }
         ],
-        "public_description_md": "- `POST /v1/images/edits`：编辑图片\n\n标准鉴权头：\n- `Content-Type: application/json`\n\n- `model: string`：必填，对外模型名\n- `prompt: string`：推荐，图片生成描述\n- `n: number`：可选，生成张数\n- `size: string`：可选，尺寸或分辨率表达\n- `quality: string`：可选，质量等级\n- `response_format: string`：可选，返回格式\n\n常用兼容扩展参数：\n- `image`\n- `image_url`\n- `image_urls`\n- `image_list`\n- `subject_image_list`\n- `scene_image`\n- `style_image`\n- `negative_prompt`\n- `aspect_ratio`\n- `resolution`\n- `callback_url`\n- `external_task_id`\n\n### 3.1 Nano Banana 系列\n\n对外模型：\n- `nano-banana`\n- `nano-banana-pro`\n- `nano-banana-pro-2k`\n- `nano-banana-pro-4k`\n- `nano-banana-2`\n- `nano-banana-2-2k`\n- `nano-banana-2-4k`\n\n能力说明：\n- `nano-banana`：基础文生图，也兼容图编辑\n- `nano-banana-pro*`：更高质量版本\n- `nano-banana-2*`：更新版本族\n- `*-2k` / `*-4k`：高分辨率型号\n\n常用参数：\n- 文生图：`model + prompt`\n- 图编辑：`model + prompt + image`，也兼容 `image_urls`\n- 常用扩展：`n` `size` `quality` `response_format`\n\n示例：\n\n```json\n{\n  \"model\": \"nano-banana\",\n  \"prompt\": \"a cute cat running in cloud\",\n  \"n\": 1,\n  \"size\": \"1024x1792\"\n}\n```\n\n```json\n{\n  \"model\": \"nano-banana-pro\",\n  \"prompt\": \"把主体改成赛博朋克夜景\",\n  \"image\": \"https://example.com/input.png\",\n  \"n\": 1\n}\n```\n\n### 3.2 Seedream 系列\n\n对外模型：\n- `doubao-seedream-3-0-t2i-250415`\n- `doubao-seedream-4-0-250828`\n- `doubao-seedream-4-5-251128`\n- `doubao-seedream-5-0-260128`\n\n能力说明：\n- 统一按文生图调用\n- 建议优先传标准参数：`prompt + model + size/aspect_ratio`\n\n常用参数：\n- `model + prompt`\n- 可选：`size` `aspect_ratio` `n`\n\n### 3.3 Kolors 虚拟试衣\n\n这是独立虚拟试衣服务，不属于 Kling 视频模型版本。\n支持 `kolors-virtual-try-on-v1`、`kolors-virtual-try-on-v1-5`。\n最小入参为 `model + human_image + cloth_image`，不需要 `model_name`。\n\n```json\n{\n  \"model\": \"kolors-virtual-try-on-v1\",\n  \"human_image\": \"https://example.com/human.jpg\",\n  \"cloth_image\": \"https://example.com/cloth.jpg\"\n}\n```",
+        "public_description_md": "- `POST /v1/images/edits`：编辑图片\n\n标准鉴权头：\n- `Content-Type: application/json`\n\n- `model: string`：必填，对外模型名\n- `prompt: string`：推荐，图片生成描述\n- `n: number`：可选，生成张数\n- `size: string`：可选，尺寸或分辨率表达\n- `quality: string`：可选，质量等级\n- `response_format: string`：可选，返回格式\n\n常用兼容扩展参数：\n- `image`\n- `image_url`\n- `image_urls`\n- `image_list`\n- `subject_image_list`\n- `scene_image`\n- `style_image`\n- `negative_prompt`\n- `aspect_ratio`\n- `resolution`\n- `callback_url`\n- `external_task_id`\n\n### 3.1 Nano Banana 系列\n\n对外模型：\n- `nano-banana`\n- `nano-banana-pro`\n- `nano-banana-pro-2k`\n- `nano-banana-pro-4k`\n- `nano-banana-2`\n- `nano-banana-2-2k`\n- `nano-banana-2-4k`\n\n能力说明：\n- `nano-banana`：基础文生图，也兼容图编辑\n- `nano-banana-pro*`：更高质量版本\n- `nano-banana-2*`：更新版本族\n- `*-2k` / `*-4k`：高分辨率型号\n\n常用参数：\n- 文生图：`model + prompt`\n- 图编辑：`model + prompt + image`，也兼容 `image_urls`\n- 常用扩展：`n` `size` `quality` `response_format`\n\n示例：\n\n```json\n{\n  \"model\": \"nano-banana\",\n  \"prompt\": \"a cute cat running in cloud\",\n  \"n\": 1,\n  \"size\": \"1024x1792\"\n}\n```\n\n```json\n{\n  \"model\": \"nano-banana-pro\",\n  \"prompt\": \"把主体改成赛博朋克夜景\",\n  \"image\": \"https://example.com/input.png\",\n  \"n\": 1\n}\n```\n\n### 3.2 Seedream 系列\n\n对外模型：\n- `doubao-seedream-3-0-t2i-250415`\n- `doubao-seedream-4-0-250828`\n- `doubao-seedream-4-5-251128`\n- `doubao-seedream-5-0-260128`\n\n能力说明：\n- 统一按文生图调用\n- 建议优先传标准参数：`prompt + model + size/aspect_ratio`\n\n常用参数：\n- `model + prompt`\n- 可选：`size` `aspect_ratio` `n`\n\n### 3.3 Kolors 虚拟试衣\n\n这是独立虚拟试衣服务，不属于 Kling 视频模型版本。\n支持 `kolors-virtual-try-on-v1`、`kolors-virtual-try-on-v1-5`。\n最小入参为 `model + human_image + cloth_image`，不需要 `model_name`。\n\n```json\n{\n  \"model\": \"kolors-virtual-try-on-v1\",\n  \"human_image\": \"https://example.com/human.jpg\",\n  \"cloth_image\": \"https://example.com/cloth.jpg\"\n}\n```\n\n{/* december-models:start */}\n\n### MJ V8.2\n\nMJ V8.2 支持同步 POST /v1/images/generations、POST /v1/images/edits，以及异步 POST /v1/responses；异步任务使用 GET /v1/responses/{response_id} 查询。每次固定返回四张独立图片链接；未传 n 默认 4，显式非 4 拒绝。其他图片模型仍默认并固定 n=1。参考图最多 20 张，提示词最多 1,024 字符，支持 1K/2K；默认画幅 1:1。quality 支持 low、medium、high、xhigh，默认 xhigh。所有四张结果完成后才返回成功。\n\n`mj-v8.2`\n\n`POST /v1/images/generations` · `POST /v1/images/edits` · `POST /v1/responses`\n\n`GET /v1/responses/{response_id}`\n\n```json\n{\n  \"model\": \"mj-v8.2\",\n  \"prompt\": \"四种简洁的几何海报构图\",\n  \"n\": 4,\n  \"ratio\": \"1:1\",\n  \"image_urls\": [\n    \"https://example.com/reference.png\"\n  ]\n}\n```\n\n{/* december-models:end */}\n",
         "request_field_docs": {
           "model: string": "必填，对外模型名",
           "prompt: string": "推荐，图片生成描述",
@@ -7843,7 +8138,7 @@
       "method": "POST",
       "path": "/v1/images/generations",
       "summary": "生成图像（OpenAI Dall-E兼容）",
-      "description": "OpenAI Dall-E格式图片生成接口。\n\n- `POST /v1/images/generations`：创建图片生成任务\n\n标准鉴权头：\n- `Content-Type: application/json`\n\n- `model: string`：必填，对外模型名\n- `prompt: string`：推荐，图片生成描述\n- `n: number`：可选，生成张数\n- `size: string`：可选，尺寸或分辨率表达\n- `quality: string`：可选，质量等级\n- `response_format: string`：可选，返回格式\n\n常用兼容扩展参数：\n- `image`\n- `image_url`\n- `image_urls`\n- `image_list`\n- `subject_image_list`\n- `scene_image`\n- `style_image`\n- `negative_prompt`\n- `aspect_ratio`\n- `resolution`\n- `callback_url`\n- `external_task_id`\n\n### 3.1 Nano Banana 系列\n\n对外模型：\n- `nano-banana`\n- `nano-banana-pro`\n- `nano-banana-pro-2k`\n- `nano-banana-pro-4k`\n- `nano-banana-2`\n- `nano-banana-2-2k`\n- `nano-banana-2-4k`\n\n能力说明：\n- `nano-banana`：基础文生图，也兼容图编辑\n- `nano-banana-pro*`：更高质量版本\n- `nano-banana-2*`：更新版本族\n- `*-2k` / `*-4k`：高分辨率型号\n\n常用参数：\n- 文生图：`model + prompt`\n- 图编辑：`model + prompt + image`，也兼容 `image_urls`\n- 常用扩展：`n` `size` `quality` `response_format`\n\n示例：\n\n```json\n{\n  \"model\": \"nano-banana\",\n  \"prompt\": \"a cute cat running in cloud\",\n  \"n\": 1,\n  \"size\": \"1024x1792\"\n}\n```\n\n```json\n{\n  \"model\": \"nano-banana-pro\",\n  \"prompt\": \"把主体改成赛博朋克夜景\",\n  \"image\": \"https://example.com/input.png\",\n  \"n\": 1\n}\n```\n\n### 3.2 Seedream 系列\n\n对外模型：\n- `doubao-seedream-3-0-t2i-250415`\n- `doubao-seedream-4-0-250828`\n- `doubao-seedream-4-5-251128`\n- `doubao-seedream-5-0-260128`\n\n能力说明：\n- 统一按文生图调用\n- 建议优先传标准参数：`prompt + model + size/aspect_ratio`\n\n常用参数：\n- `model + prompt`\n- 可选：`size` `aspect_ratio` `n`\n\n### 3.3 Kolors 虚拟试衣\n\n这是独立虚拟试衣服务，不属于 Kling 视频模型版本。\n支持 `kolors-virtual-try-on-v1`、`kolors-virtual-try-on-v1-5`。\n最小入参为 `model + human_image + cloth_image`，不需要 `model_name`。\n\n```json\n{\n  \"model\": \"kolors-virtual-try-on-v1\",\n  \"human_image\": \"https://example.com/human.jpg\",\n  \"cloth_image\": \"https://example.com/cloth.jpg\"\n}\n```",
+      "description": "OpenAI Dall-E格式图片生成接口。\n\n- `POST /v1/images/generations`：创建图片生成任务\n\n标准鉴权头：\n- `Content-Type: application/json`\n\n- `model: string`：必填，对外模型名\n- `prompt: string`：推荐，图片生成描述\n- `n: number`：可选，生成张数\n- `size: string`：可选，尺寸或分辨率表达\n- `quality: string`：可选，质量等级\n- `response_format: string`：可选，返回格式\n\n常用兼容扩展参数：\n- `image`\n- `image_url`\n- `image_urls`\n- `image_list`\n- `subject_image_list`\n- `scene_image`\n- `style_image`\n- `negative_prompt`\n- `aspect_ratio`\n- `resolution`\n- `callback_url`\n- `external_task_id`\n\n### 3.1 Nano Banana 系列\n\n对外模型：\n- `nano-banana`\n- `nano-banana-pro`\n- `nano-banana-pro-2k`\n- `nano-banana-pro-4k`\n- `nano-banana-2`\n- `nano-banana-2-2k`\n- `nano-banana-2-4k`\n\n能力说明：\n- `nano-banana`：基础文生图，也兼容图编辑\n- `nano-banana-pro*`：更高质量版本\n- `nano-banana-2*`：更新版本族\n- `*-2k` / `*-4k`：高分辨率型号\n\n常用参数：\n- 文生图：`model + prompt`\n- 图编辑：`model + prompt + image`，也兼容 `image_urls`\n- 常用扩展：`n` `size` `quality` `response_format`\n\n示例：\n\n```json\n{\n  \"model\": \"nano-banana\",\n  \"prompt\": \"a cute cat running in cloud\",\n  \"n\": 1,\n  \"size\": \"1024x1792\"\n}\n```\n\n```json\n{\n  \"model\": \"nano-banana-pro\",\n  \"prompt\": \"把主体改成赛博朋克夜景\",\n  \"image\": \"https://example.com/input.png\",\n  \"n\": 1\n}\n```\n\n### 3.2 Seedream 系列\n\n对外模型：\n- `doubao-seedream-3-0-t2i-250415`\n- `doubao-seedream-4-0-250828`\n- `doubao-seedream-4-5-251128`\n- `doubao-seedream-5-0-260128`\n\n能力说明：\n- 统一按文生图调用\n- 建议优先传标准参数：`prompt + model + size/aspect_ratio`\n\n常用参数：\n- `model + prompt`\n- 可选：`size` `aspect_ratio` `n`\n\n### 3.3 Kolors 虚拟试衣\n\n这是独立虚拟试衣服务，不属于 Kling 视频模型版本。\n支持 `kolors-virtual-try-on-v1`、`kolors-virtual-try-on-v1-5`。\n最小入参为 `model + human_image + cloth_image`，不需要 `model_name`。\n\n```json\n{\n  \"model\": \"kolors-virtual-try-on-v1\",\n  \"human_image\": \"https://example.com/human.jpg\",\n  \"cloth_image\": \"https://example.com/cloth.jpg\"\n}\n```\n\n{/* december-models:start */}\n\n### MJ V8.2\n\nMJ V8.2 支持同步 POST /v1/images/generations、POST /v1/images/edits，以及异步 POST /v1/responses；异步任务使用 GET /v1/responses/{response_id} 查询。每次固定返回四张独立图片链接；未传 n 默认 4，显式非 4 拒绝。其他图片模型仍默认并固定 n=1。参考图最多 20 张，提示词最多 1,024 字符，支持 1K/2K；默认画幅 1:1。quality 支持 low、medium、high、xhigh，默认 xhigh。所有四张结果完成后才返回成功。\n\n`mj-v8.2`\n\n`POST /v1/images/generations` · `POST /v1/images/edits` · `POST /v1/responses`\n\n`GET /v1/responses/{response_id}`\n\n```json\n{\n  \"model\": \"mj-v8.2\",\n  \"prompt\": \"四种简洁的几何海报构图\",\n  \"n\": 4,\n  \"ratio\": \"1:1\"\n}\n```\n\n{/* december-models:end */}\n",
       "tags": [
         "图片生成OpenAI DALL-E格式"
       ],
@@ -7933,7 +8228,8 @@
         "seedream-5.5",
         "kolors-virtual-try-on-v1",
         "kolors-virtual-try-on-v1-5",
-        "dall-e-3"
+        "dall-e-3",
+        "mj-v8.2"
       ],
       "request_content_types": [
         "application/json"
@@ -8120,9 +8416,28 @@
                 }
               }
             ]
+          },
+          {
+            "key": "december_mj_v8_2",
+            "label": "mj-v8.2",
+            "description": "### MJ V8.2\n\nMJ V8.2 支持同步 POST /v1/images/generations、POST /v1/images/edits，以及异步 POST /v1/responses；异步任务使用 GET /v1/responses/{response_id} 查询。每次固定返回四张独立图片链接；未传 n 默认 4，显式非 4 拒绝。其他图片模型仍默认并固定 n=1。参考图最多 20 张，提示词最多 1,024 字符，支持 1K/2K；默认画幅 1:1。quality 支持 low、medium、high、xhigh，默认 xhigh。所有四张结果完成后才返回成功。",
+            "models": [
+              "mj-v8.2"
+            ],
+            "content_type": "application/json",
+            "cases": [
+              {
+                "__body": {
+                  "model": "mj-v8.2",
+                  "prompt": "四种简洁的几何海报构图",
+                  "n": 4,
+                  "ratio": "1:1"
+                }
+              }
+            ]
           }
         ],
-        "public_description_md": "- `POST /v1/images/generations`：创建图片生成任务\n\n标准鉴权头：\n- `Content-Type: application/json`\n\n- `model: string`：必填，对外模型名\n- `prompt: string`：推荐，图片生成描述\n- `n: number`：可选，生成张数\n- `size: string`：可选，尺寸或分辨率表达\n- `quality: string`：可选，质量等级\n- `response_format: string`：可选，返回格式\n\n常用兼容扩展参数：\n- `image`\n- `image_url`\n- `image_urls`\n- `image_list`\n- `subject_image_list`\n- `scene_image`\n- `style_image`\n- `negative_prompt`\n- `aspect_ratio`\n- `resolution`\n- `callback_url`\n- `external_task_id`\n\n### 3.1 Nano Banana 系列\n\n对外模型：\n- `nano-banana`\n- `nano-banana-pro`\n- `nano-banana-pro-2k`\n- `nano-banana-pro-4k`\n- `nano-banana-2`\n- `nano-banana-2-2k`\n- `nano-banana-2-4k`\n\n能力说明：\n- `nano-banana`：基础文生图，也兼容图编辑\n- `nano-banana-pro*`：更高质量版本\n- `nano-banana-2*`：更新版本族\n- `*-2k` / `*-4k`：高分辨率型号\n\n常用参数：\n- 文生图：`model + prompt`\n- 图编辑：`model + prompt + image`，也兼容 `image_urls`\n- 常用扩展：`n` `size` `quality` `response_format`\n\n示例：\n\n```json\n{\n  \"model\": \"nano-banana\",\n  \"prompt\": \"a cute cat running in cloud\",\n  \"n\": 1,\n  \"size\": \"1024x1792\"\n}\n```\n\n```json\n{\n  \"model\": \"nano-banana-pro\",\n  \"prompt\": \"把主体改成赛博朋克夜景\",\n  \"image\": \"https://example.com/input.png\",\n  \"n\": 1\n}\n```\n\n### 3.2 Seedream 系列\n\n对外模型：\n- `doubao-seedream-3-0-t2i-250415`\n- `doubao-seedream-4-0-250828`\n- `doubao-seedream-4-5-251128`\n- `doubao-seedream-5-0-260128`\n\n能力说明：\n- 统一按文生图调用\n- 建议优先传标准参数：`prompt + model + size/aspect_ratio`\n\n常用参数：\n- `model + prompt`\n- 可选：`size` `aspect_ratio` `n`\n\n### 3.3 Kolors 虚拟试衣\n\n这是独立虚拟试衣服务，不属于 Kling 视频模型版本。\n支持 `kolors-virtual-try-on-v1`、`kolors-virtual-try-on-v1-5`。\n最小入参为 `model + human_image + cloth_image`，不需要 `model_name`。\n\n```json\n{\n  \"model\": \"kolors-virtual-try-on-v1\",\n  \"human_image\": \"https://example.com/human.jpg\",\n  \"cloth_image\": \"https://example.com/cloth.jpg\"\n}\n```",
+        "public_description_md": "- `POST /v1/images/generations`：创建图片生成任务\n\n标准鉴权头：\n- `Content-Type: application/json`\n\n- `model: string`：必填，对外模型名\n- `prompt: string`：推荐，图片生成描述\n- `n: number`：可选，生成张数\n- `size: string`：可选，尺寸或分辨率表达\n- `quality: string`：可选，质量等级\n- `response_format: string`：可选，返回格式\n\n常用兼容扩展参数：\n- `image`\n- `image_url`\n- `image_urls`\n- `image_list`\n- `subject_image_list`\n- `scene_image`\n- `style_image`\n- `negative_prompt`\n- `aspect_ratio`\n- `resolution`\n- `callback_url`\n- `external_task_id`\n\n### 3.1 Nano Banana 系列\n\n对外模型：\n- `nano-banana`\n- `nano-banana-pro`\n- `nano-banana-pro-2k`\n- `nano-banana-pro-4k`\n- `nano-banana-2`\n- `nano-banana-2-2k`\n- `nano-banana-2-4k`\n\n能力说明：\n- `nano-banana`：基础文生图，也兼容图编辑\n- `nano-banana-pro*`：更高质量版本\n- `nano-banana-2*`：更新版本族\n- `*-2k` / `*-4k`：高分辨率型号\n\n常用参数：\n- 文生图：`model + prompt`\n- 图编辑：`model + prompt + image`，也兼容 `image_urls`\n- 常用扩展：`n` `size` `quality` `response_format`\n\n示例：\n\n```json\n{\n  \"model\": \"nano-banana\",\n  \"prompt\": \"a cute cat running in cloud\",\n  \"n\": 1,\n  \"size\": \"1024x1792\"\n}\n```\n\n```json\n{\n  \"model\": \"nano-banana-pro\",\n  \"prompt\": \"把主体改成赛博朋克夜景\",\n  \"image\": \"https://example.com/input.png\",\n  \"n\": 1\n}\n```\n\n### 3.2 Seedream 系列\n\n对外模型：\n- `doubao-seedream-3-0-t2i-250415`\n- `doubao-seedream-4-0-250828`\n- `doubao-seedream-4-5-251128`\n- `doubao-seedream-5-0-260128`\n\n能力说明：\n- 统一按文生图调用\n- 建议优先传标准参数：`prompt + model + size/aspect_ratio`\n\n常用参数：\n- `model + prompt`\n- 可选：`size` `aspect_ratio` `n`\n\n### 3.3 Kolors 虚拟试衣\n\n这是独立虚拟试衣服务，不属于 Kling 视频模型版本。\n支持 `kolors-virtual-try-on-v1`、`kolors-virtual-try-on-v1-5`。\n最小入参为 `model + human_image + cloth_image`，不需要 `model_name`。\n\n```json\n{\n  \"model\": \"kolors-virtual-try-on-v1\",\n  \"human_image\": \"https://example.com/human.jpg\",\n  \"cloth_image\": \"https://example.com/cloth.jpg\"\n}\n```\n\n{/* december-models:start */}\n\n### MJ V8.2\n\nMJ V8.2 支持同步 POST /v1/images/generations、POST /v1/images/edits，以及异步 POST /v1/responses；异步任务使用 GET /v1/responses/{response_id} 查询。每次固定返回四张独立图片链接；未传 n 默认 4，显式非 4 拒绝。其他图片模型仍默认并固定 n=1。参考图最多 20 张，提示词最多 1,024 字符，支持 1K/2K；默认画幅 1:1。quality 支持 low、medium、high、xhigh，默认 xhigh。所有四张结果完成后才返回成功。\n\n`mj-v8.2`\n\n`POST /v1/images/generations` · `POST /v1/images/edits` · `POST /v1/responses`\n\n`GET /v1/responses/{response_id}`\n\n```json\n{\n  \"model\": \"mj-v8.2\",\n  \"prompt\": \"四种简洁的几何海报构图\",\n  \"n\": 4,\n  \"ratio\": \"1:1\"\n}\n```\n\n{/* december-models:end */}\n",
         "request_field_docs": {
           "model: string": "必填，对外模型名",
           "prompt: string": "推荐，图片生成描述",
@@ -8210,7 +8525,7 @@
       "method": "POST",
       "path": "/v1/responses",
       "summary": "创建响应 (OpenAI Responses API)",
-      "description": "OpenAI Responses API，用于创建模型响应。\n支持多轮对话、工具调用、推理等功能。\n\n补充 OpenAI Responses API 的图片生成异步用例。`background=true` 用于提交后台任务，创建接口会立即返回 `status=queued` 和完整 `id`，随后使用该 `id` 调用 `GET /v1/responses/{response_id}` 查询结果。\n\n## 异步图片生成流程\n\n1. 调用 `POST /v1/responses`，请求体中传 `tools=[{ \"type\": \"image_generation\" }]` 且 `background=true`。\n2. 保存创建接口返回的完整 `id`，例如 `resp_xxx`。不要截断、重写或只保存 `metadata.task_id`。\n3. 调用 `GET /v1/responses/{response_id}` 查询，直到 `status=completed` 或 `status=failed`。\n4. 成功后读取 `output[].url` 获取图片链接。\n\n### 创建异步图片任务示例\n\n```http\nPOST /v1/responses\nContent-Type: application/json\n```\n\n```json\n{\n  \"model\": \"gpt-image-2-2k\",\n  \"input\": \"生成一张 2K 横屏产品海报，白色运动鞋，干净棚拍光线，高级商业摄影风格。\",\n  \"stream\": false,\n  \"tools\": [\n    {\n      \"type\": \"image_generation\"\n    }\n  ],\n  \"background\": true\n}\n```\n\n### 使用参考图编辑并指定画幅比例\n\n`input` 可传消息数组；在同一条用户消息的 `content` 中混排 `input_text` 和 `input_image`。`tools[].ratio` 指定生成画幅比例。\n\n```json\n{\n  \"model\": \"gpt-image-2-2k\",\n  \"input\": [\n    {\n      \"role\": \"user\",\n      \"content\": [\n        {\n          \"type\": \"input_text\",\n          \"text\": \"生成新图片 4K, 16:9\"\n        },\n        {\n          \"type\": \"input_image\",\n          \"image_url\": \"https://imageproxy.zhongzhuan.chat/api/proxy/image/70a98de9c9d48160812454b4ee21edbf.jpg\",\n          \"detail\": \"auto\"\n        }\n      ]\n    }\n  ],\n  \"stream\": false,\n  \"tools\": [\n    {\n      \"type\": \"image_generation\",\n      \"ratio\": \"16:9\"\n    }\n  ],\n  \"background\": true\n}\n```\n\n此例的 `model` 为 `gpt-image-2-2k`；若需要 4K 档，请改用 `gpt-image-2-4k`，不要只在提示词中写“4K”。\n\n创建接口返回示例：\n\n```json\n{\n  \"id\": \"resp_xxx\",\n  \"created_at\": 1780649146,\n  \"error\": null,\n  \"incomplete_details\": null,\n  \"instructions\": null,\n  \"metadata\": {\n    \"task_id\": \"010c31178d26436ca6194cde07931b33\"\n  },\n  \"model\": \"gpt-image-2-2k\",\n  \"object\": \"response\",\n  \"output\": [],\n  \"parallel_tool_calls\": true,\n  \"temperature\": null,\n  \"tool_choice\": null,\n  \"tools\": null,\n  \"top_p\": null,\n  \"max_output_tokens\": null,\n  \"previous_response_id\": null,\n  \"reasoning\": null,\n  \"status\": \"queued\",\n  \"text\": null,\n  \"truncation\": null,\n  \"usage\": null,\n  \"user\": null,\n  \"store\": null\n}\n```\n\n支持模型：`gpt-image-2-2k`、`gpt-image-2-4k`、`nano-banana-pro`。",
+      "description": "OpenAI Responses API，用于创建模型响应。\n支持多轮对话、工具调用、推理等功能。\n\n补充 OpenAI Responses API 的图片生成异步用例。`background=true` 用于提交后台任务，创建接口会立即返回 `status=queued` 和完整 `id`，随后使用该 `id` 调用 `GET /v1/responses/{response_id}` 查询结果。\n\n## 异步图片生成流程\n\n1. 调用 `POST /v1/responses`，请求体中传 `tools=[{ \"type\": \"image_generation\" }]` 且 `background=true`。\n2. 保存创建接口返回的完整 `id`，例如 `resp_xxx`。不要截断、重写或只保存 `metadata.task_id`。\n3. 调用 `GET /v1/responses/{response_id}` 查询，直到 `status=completed` 或 `status=failed`。\n4. 成功后读取 `output[].url` 获取图片链接。\n\n### 创建异步图片任务示例\n\n```http\nPOST /v1/responses\nContent-Type: application/json\n```\n\n```json\n{\n  \"model\": \"gpt-image-2-2k\",\n  \"input\": \"生成一张 2K 横屏产品海报，白色运动鞋，干净棚拍光线，高级商业摄影风格。\",\n  \"stream\": false,\n  \"tools\": [\n    {\n      \"type\": \"image_generation\"\n    }\n  ],\n  \"background\": true\n}\n```\n\n### 使用参考图编辑并指定画幅比例\n\n`input` 可传消息数组；在同一条用户消息的 `content` 中混排 `input_text` 和 `input_image`。`tools[].ratio` 指定生成画幅比例。\n\n```json\n{\n  \"model\": \"gpt-image-2-2k\",\n  \"input\": [\n    {\n      \"role\": \"user\",\n      \"content\": [\n        {\n          \"type\": \"input_text\",\n          \"text\": \"生成新图片 4K, 16:9\"\n        },\n        {\n          \"type\": \"input_image\",\n          \"image_url\": \"https://imageproxy.zhongzhuan.chat/api/proxy/image/70a98de9c9d48160812454b4ee21edbf.jpg\",\n          \"detail\": \"auto\"\n        }\n      ]\n    }\n  ],\n  \"stream\": false,\n  \"tools\": [\n    {\n      \"type\": \"image_generation\",\n      \"ratio\": \"16:9\"\n    }\n  ],\n  \"background\": true\n}\n```\n\n此例的 `model` 为 `gpt-image-2-2k`；若需要 4K 档，请改用 `gpt-image-2-4k`，不要只在提示词中写“4K”。\n\n创建接口返回示例：\n\n```json\n{\n  \"id\": \"resp_xxx\",\n  \"created_at\": 1780649146,\n  \"error\": null,\n  \"incomplete_details\": null,\n  \"instructions\": null,\n  \"metadata\": {\n    \"task_id\": \"010c31178d26436ca6194cde07931b33\"\n  },\n  \"model\": \"gpt-image-2-2k\",\n  \"object\": \"response\",\n  \"output\": [],\n  \"parallel_tool_calls\": true,\n  \"temperature\": null,\n  \"tool_choice\": null,\n  \"tools\": null,\n  \"top_p\": null,\n  \"max_output_tokens\": null,\n  \"previous_response_id\": null,\n  \"reasoning\": null,\n  \"status\": \"queued\",\n  \"text\": null,\n  \"truncation\": null,\n  \"usage\": null,\n  \"user\": null,\n  \"store\": null\n}\n```\n\n支持模型：`gpt-image-2-2k`、`gpt-image-2-4k`、`nano-banana-pro`。\n\n{/* december-models:start */}\n\n### MJ V8.2\n\nMJ V8.2 支持同步 POST /v1/images/generations、POST /v1/images/edits，以及异步 POST /v1/responses；异步任务使用 GET /v1/responses/{response_id} 查询。每次固定返回四张独立图片链接；未传 n 默认 4，显式非 4 拒绝。其他图片模型仍默认并固定 n=1。参考图最多 20 张，提示词最多 1,024 字符，支持 1K/2K；默认画幅 1:1。quality 支持 low、medium、high、xhigh，默认 xhigh。所有四张结果完成后才返回成功。\n\n`mj-v8.2`\n\n`POST /v1/images/generations` · `POST /v1/images/edits` · `POST /v1/responses`\n\n`GET /v1/responses/{response_id}`\n\n```json\n{\n  \"model\": \"mj-v8.2\",\n  \"n\": 4,\n  \"ratio\": \"1:1\",\n  \"input\": [\n    {\n      \"role\": \"user\",\n      \"content\": [\n        {\n          \"type\": \"input_text\",\n          \"text\": \"四种简洁的几何海报构图\"\n        }\n      ]\n    }\n  ],\n  \"tools\": [\n    {\n      \"type\": \"image_generation\"\n    }\n  ],\n  \"background\": true\n}\n```\n\n{/* december-models:end */}\n",
       "tags": [
         "OpenAI格式(Responses)"
       ],
@@ -8301,7 +8616,8 @@
       "supported_models": [
         "gpt-image-2-2k",
         "gpt-image-2-4k",
-        "nano-banana-pro"
+        "nano-banana-pro",
+        "mj-v8.2"
       ],
       "request_content_types": [
         "application/json"
@@ -8371,7 +8687,7 @@
       "doc_source": "relay-openapi+contract-transform",
       "interface_extension": {
         "description": "补充 OpenAI Responses API 的图片生成异步用例。`background=true` 用于提交后台任务，随后使用返回的完整 `id` 调用 `GET /v1/responses/{response_id}` 查询。",
-        "public_description_md": "补充 OpenAI Responses API 的图片生成异步用例。`background=true` 用于提交后台任务，创建接口会立即返回 `status=queued` 和完整 `id`，随后使用该 `id` 调用 `GET /v1/responses/{response_id}` 查询结果。\n\n## 异步图片生成流程\n\n1. 调用 `POST /v1/responses`，请求体中传 `tools=[{ \"type\": \"image_generation\" }]` 且 `background=true`。\n2. 保存创建接口返回的完整 `id`，例如 `resp_xxx`。不要截断、重写或只保存 `metadata.task_id`。\n3. 调用 `GET /v1/responses/{response_id}` 查询，直到 `status=completed` 或 `status=failed`。\n4. 成功后读取 `output[].url` 获取图片链接。\n\n### 创建异步图片任务示例\n\n```http\nPOST /v1/responses\nContent-Type: application/json\n```\n\n```json\n{\n  \"model\": \"gpt-image-2-2k\",\n  \"input\": \"生成一张 2K 横屏产品海报，白色运动鞋，干净棚拍光线，高级商业摄影风格。\",\n  \"stream\": false,\n  \"tools\": [\n    {\n      \"type\": \"image_generation\"\n    }\n  ],\n  \"background\": true\n}\n```\n\n### 使用参考图编辑并指定画幅比例\n\n`input` 可传消息数组；在同一条用户消息的 `content` 中混排 `input_text` 和 `input_image`。`tools[].ratio` 指定生成画幅比例。\n\n```json\n{\n  \"model\": \"gpt-image-2-2k\",\n  \"input\": [\n    {\n      \"role\": \"user\",\n      \"content\": [\n        {\n          \"type\": \"input_text\",\n          \"text\": \"生成新图片 4K, 16:9\"\n        },\n        {\n          \"type\": \"input_image\",\n          \"image_url\": \"https://imageproxy.zhongzhuan.chat/api/proxy/image/70a98de9c9d48160812454b4ee21edbf.jpg\",\n          \"detail\": \"auto\"\n        }\n      ]\n    }\n  ],\n  \"stream\": false,\n  \"tools\": [\n    {\n      \"type\": \"image_generation\",\n      \"ratio\": \"16:9\"\n    }\n  ],\n  \"background\": true\n}\n```\n\n此例的 `model` 为 `gpt-image-2-2k`；若需要 4K 档，请改用 `gpt-image-2-4k`，不要只在提示词中写“4K”。\n\n创建接口返回示例：\n\n```json\n{\n  \"id\": \"resp_xxx\",\n  \"created_at\": 1780649146,\n  \"error\": null,\n  \"incomplete_details\": null,\n  \"instructions\": null,\n  \"metadata\": {\n    \"task_id\": \"010c31178d26436ca6194cde07931b33\"\n  },\n  \"model\": \"gpt-image-2-2k\",\n  \"object\": \"response\",\n  \"output\": [],\n  \"parallel_tool_calls\": true,\n  \"temperature\": null,\n  \"tool_choice\": null,\n  \"tools\": null,\n  \"top_p\": null,\n  \"max_output_tokens\": null,\n  \"previous_response_id\": null,\n  \"reasoning\": null,\n  \"status\": \"queued\",\n  \"text\": null,\n  \"truncation\": null,\n  \"usage\": null,\n  \"user\": null,\n  \"store\": null\n}\n```\n\n支持模型：`gpt-image-2-2k`、`gpt-image-2-4k`、`nano-banana-pro`。",
+        "public_description_md": "补充 OpenAI Responses API 的图片生成异步用例。`background=true` 用于提交后台任务，创建接口会立即返回 `status=queued` 和完整 `id`，随后使用该 `id` 调用 `GET /v1/responses/{response_id}` 查询结果。\n\n## 异步图片生成流程\n\n1. 调用 `POST /v1/responses`，请求体中传 `tools=[{ \"type\": \"image_generation\" }]` 且 `background=true`。\n2. 保存创建接口返回的完整 `id`，例如 `resp_xxx`。不要截断、重写或只保存 `metadata.task_id`。\n3. 调用 `GET /v1/responses/{response_id}` 查询，直到 `status=completed` 或 `status=failed`。\n4. 成功后读取 `output[].url` 获取图片链接。\n\n### 创建异步图片任务示例\n\n```http\nPOST /v1/responses\nContent-Type: application/json\n```\n\n```json\n{\n  \"model\": \"gpt-image-2-2k\",\n  \"input\": \"生成一张 2K 横屏产品海报，白色运动鞋，干净棚拍光线，高级商业摄影风格。\",\n  \"stream\": false,\n  \"tools\": [\n    {\n      \"type\": \"image_generation\"\n    }\n  ],\n  \"background\": true\n}\n```\n\n### 使用参考图编辑并指定画幅比例\n\n`input` 可传消息数组；在同一条用户消息的 `content` 中混排 `input_text` 和 `input_image`。`tools[].ratio` 指定生成画幅比例。\n\n```json\n{\n  \"model\": \"gpt-image-2-2k\",\n  \"input\": [\n    {\n      \"role\": \"user\",\n      \"content\": [\n        {\n          \"type\": \"input_text\",\n          \"text\": \"生成新图片 4K, 16:9\"\n        },\n        {\n          \"type\": \"input_image\",\n          \"image_url\": \"https://imageproxy.zhongzhuan.chat/api/proxy/image/70a98de9c9d48160812454b4ee21edbf.jpg\",\n          \"detail\": \"auto\"\n        }\n      ]\n    }\n  ],\n  \"stream\": false,\n  \"tools\": [\n    {\n      \"type\": \"image_generation\",\n      \"ratio\": \"16:9\"\n    }\n  ],\n  \"background\": true\n}\n```\n\n此例的 `model` 为 `gpt-image-2-2k`；若需要 4K 档，请改用 `gpt-image-2-4k`，不要只在提示词中写“4K”。\n\n创建接口返回示例：\n\n```json\n{\n  \"id\": \"resp_xxx\",\n  \"created_at\": 1780649146,\n  \"error\": null,\n  \"incomplete_details\": null,\n  \"instructions\": null,\n  \"metadata\": {\n    \"task_id\": \"010c31178d26436ca6194cde07931b33\"\n  },\n  \"model\": \"gpt-image-2-2k\",\n  \"object\": \"response\",\n  \"output\": [],\n  \"parallel_tool_calls\": true,\n  \"temperature\": null,\n  \"tool_choice\": null,\n  \"tools\": null,\n  \"top_p\": null,\n  \"max_output_tokens\": null,\n  \"previous_response_id\": null,\n  \"reasoning\": null,\n  \"status\": \"queued\",\n  \"text\": null,\n  \"truncation\": null,\n  \"usage\": null,\n  \"user\": null,\n  \"store\": null\n}\n```\n\n支持模型：`gpt-image-2-2k`、`gpt-image-2-4k`、`nano-banana-pro`。\n\n{/* december-models:start */}\n\n### MJ V8.2\n\nMJ V8.2 支持同步 POST /v1/images/generations、POST /v1/images/edits，以及异步 POST /v1/responses；异步任务使用 GET /v1/responses/{response_id} 查询。每次固定返回四张独立图片链接；未传 n 默认 4，显式非 4 拒绝。其他图片模型仍默认并固定 n=1。参考图最多 20 张，提示词最多 1,024 字符，支持 1K/2K；默认画幅 1:1。quality 支持 low、medium、high、xhigh，默认 xhigh。所有四张结果完成后才返回成功。\n\n`mj-v8.2`\n\n`POST /v1/images/generations` · `POST /v1/images/edits` · `POST /v1/responses`\n\n`GET /v1/responses/{response_id}`\n\n```json\n{\n  \"model\": \"mj-v8.2\",\n  \"n\": 4,\n  \"ratio\": \"1:1\",\n  \"input\": [\n    {\n      \"role\": \"user\",\n      \"content\": [\n        {\n          \"type\": \"input_text\",\n          \"text\": \"四种简洁的几何海报构图\"\n        }\n      ]\n    }\n  ],\n  \"tools\": [\n    {\n      \"type\": \"image_generation\"\n    }\n  ],\n  \"background\": true\n}\n```\n\n{/* december-models:end */}\n",
         "request_content_types": [
           "application/json"
         ],
@@ -8475,6 +8791,41 @@
                     {
                       "type": "image_generation",
                       "ratio": "16:9"
+                    }
+                  ],
+                  "background": true
+                }
+              }
+            ]
+          },
+          {
+            "key": "december_mj_v8_2",
+            "label": "mj-v8.2",
+            "description": "### MJ V8.2\n\nMJ V8.2 支持同步 POST /v1/images/generations、POST /v1/images/edits，以及异步 POST /v1/responses；异步任务使用 GET /v1/responses/{response_id} 查询。每次固定返回四张独立图片链接；未传 n 默认 4，显式非 4 拒绝。其他图片模型仍默认并固定 n=1。参考图最多 20 张，提示词最多 1,024 字符，支持 1K/2K；默认画幅 1:1。quality 支持 low、medium、high、xhigh，默认 xhigh。所有四张结果完成后才返回成功。",
+            "models": [
+              "mj-v8.2"
+            ],
+            "content_type": "application/json",
+            "cases": [
+              {
+                "__body": {
+                  "model": "mj-v8.2",
+                  "n": 4,
+                  "ratio": "1:1",
+                  "input": [
+                    {
+                      "role": "user",
+                      "content": [
+                        {
+                          "type": "input_text",
+                          "text": "四种简洁的几何海报构图"
+                        }
+                      ]
+                    }
+                  ],
+                  "tools": [
+                    {
+                      "type": "image_generation"
                     }
                   ],
                   "background": true
@@ -8612,7 +8963,7 @@
       "method": "POST",
       "path": "/v1/videos",
       "summary": "创建视频",
-      "description": "OpenAI Sora 兼容格式的视频生成接口。支持文生视频与图/视频参考生成模式。\n\n- `POST /v1/videos`：创建视频任务\n- `GET /v1/videos/{video_id}`：查询任务状态\n- `GET /v1/videos/{video_id}/content`：获取视频二进制内容\n\n当前对外不提供：\n- `GET /v1/videos`\n- `POST /v1/videos/{video_id}/remix`\n\n标准鉴权头：\n- `Content-Type: application/json`\n\n1. `POST /v1/videos` 创建任务，获取 `id`\n2. 轮询 `GET /v1/videos/{id}` 直到 `completed` 或 `failed`\n3. 完成后优先使用返回中的 `video_url`\n4. 如需统一下载，调用 `GET /v1/videos/{id}/content`\n\n核心参数：\n- `model: string`：必填，对外模型名\n- `prompt: string`：推荐，视频生成描述\n- `seconds: number|string`：可选，目标时长\n- `duration: number|string`：可选，时长别名\n- `size: string`：可选，输出尺寸\n- `mode: string`：可选，常见值 `t2v` `i2v` `i2v_first_last` `reference_material`\n\n常用兼容参数：\n- `aspect_ratio`\n- `ratio`\n- `quality`\n- `resolution`\n- `fps`\n- `image`\n- `image_url`\n- `image_urls`\n- `images`\n- `reference_images`\n- `input_reference`\n- `end_image_url`\n- `last_image_url`\n- `video_urls`\n- `audio_urls`\n- `function_mode`\n- `content`\n- `callback_url`\n- `external_task_id`\n\nKling 4.0 直接使用标准视频参数；具体请求格式见 4.6 节。\n\n### 4.1 Veo 系列\n\n说明：`stable`、`official` 等表示不同分组，不是对外 `model` 后缀；调用时请保持 `model` 为基础模型名，由账户或令牌分组决定实际走哪个分组。\n\n#### Veo 3.x 主模型\n\n- `veo3`\n- `veo3-fast`\n- `veo3-fast-frames`\n- `veo3-frames`\n- `veo3-pro`\n- `veo3-pro-frames`\n- `veo3.1`\n- `veo3.1-fast`\n- `veo3.1-pro`\n- `veo3.1-components`\n- `veo3.1-4k`\n- `veo3.1-pro-4k`\n\n建议：\n- 纯文生视频优先使用 `veo3*` / `veo3.1*` 主模型\n- 图生或参考生视频场景，建议显式传 `mode + image_url/reference_images`\n\n### 4.2 Sora 系列\n\n基础模型：\n- `sora-2`\n- `sora-2-pro`\n\n建议：\n- `sora-2*` 适合通用调用\n- 如需使用 `stable` / `official` 等分组，请保持 `model` 为基础模型名，不要在模型名后追加后缀。\n\n请求示例：\n\n```json\n{\n  \"size\": \"1280x720\",\n  \"images\": [\n    \"https://example.png\"\n  ],\n  \"model\": \"sora-2\",\n  \"prompt\": \"this is an example\",\n  \"duration\": 12,\n  \"fps\": \"24\",\n  \"seed\": \"20231024\",\n  \"mode\": \"i2v\"\n}\n```\n\n### 4.3 HappyHorse 系列\n\n对外模型：\n- `happyhorse-1.0`\n\n建议：\n- `happyhorse-1.0` 通过 `mode` 区分 `t2v`、`i2v`、`r2v`、`video_edit`。\n- Sora 兼容格式中参考图建议使用 `content` 数组传递媒体项。\n- 文本项使用 `type=text`，媒体项使用 `type=image_url` 并可配合 `role`、`name` 标识素材用途。\n\n请求示例：\n\n```json\n{\n  \"size\": \"720x1280\",\n  \"model\": \"happyhorse-1.0\",\n  \"mode\": \"r2v\",\n  \"prompt\": \"this is an example\",\n  \"duration\": 15,\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"this is an example\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://example.png\"\n      },\n      \"role\": \"reference_image\",\n      \"name\": \"image1\"\n    }\n  ],\n  \"parameters\": {\n    \"resolution\": \"720P\",\n    \"ratio\": \"9:16\",\n    \"duration\": 15,\n    \"seed\": 1\n  }\n}\n```\n\n### 4.4 Seedance 系列\n\n对外模型：\n- `doubao-seedance-1-0-lite-t2v-250428`\n- `doubao-seedance-1-0-lite-i2v-250428`\n- `doubao-seedance-1-0-pro-250528`\n- `doubao-seedance-1-0-pro-fast-251015`\n- `doubao-seedance-1-5-pro-251215`\n- `doubao-seedance-2-0-260128`\n- `doubao-seedance-2-0-fast-260128`\n\n建议：\n- 文生视频优先 `*-t2v-*` 或 `pro / fast`\n- 图生视频优先 `*-i2v-*`\n- 复杂参考素材场景优先使用 `content`\n\n请求示例：\n\n```json\n{\n  \"size\": \"1280x720\",\n  \"model\": \"doubao-seedance-2-0-fast-260128\",\n  \"prompt\": \"this is an example\",\n  \"duration\": 15,\n  \"fps\": \"24\",\n  \"seed\": \"20231024\",\n  \"mode\": \"reference_material\",\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"this is an example\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://example.png\"\n      },\n      \"role\": \"reference_image\",\n      \"name\": \"image1\"\n    },\n    {\n      \"type\": \"audio_url\",\n      \"audio_url\": {\n        \"url\": \"https://example.mp3\"\n      },\n      \"role\": \"reference_audio\",\n      \"name\": \"audio1\"\n    }\n  ]\n}\n```\n\n### 4.5 Grok 视频系列\n\n对外模型：\n- `grok-imagine-1.0-video`\n- `grok-imagine-video-1.5-preview`\n- `grok-video-3`\n\n常用参数：\n- `prompt`\n- `ratio` / `aspect_ratio`\n- `resolution` / `size`\n- `seconds` / `duration`\n- `image` / `image_url` / `input_reference`\n- `reference_images`\n\n示例：\n\n```json\n{\n  \"model\": \"grok-imagine-1.0-video\",\n  \"prompt\": \"雨夜霓虹街道上的电影感推镜，光影丰富，运动自然\",\n  \"reference_images\": [\n    \"https://example.com/ref-1.jpg\"\n  ],\n  \"seconds\": 10,\n  \"aspect_ratio\": \"16:9\",\n  \"resolution\": \"720P\"\n}\n```\n\n### 4.6 Kling 4.0 视频\n\n对外模型：`kling-4.0`（720p）、`kling-4.0-1080p`。原生格式可使用 `POST /text-to-video/kling-4.0`、`POST /image-to-video/kling-4.0`、`POST /omni-video/kling-4.0`，并通过 `GET /tasks?task_ids=任务ID` 查询。原生请求无需 `model`，由 `settings.resolution` 选择清晰度，默认1080p；原生参考图/视频类型为 `refer_image`、`feature_video`，创建返回 `data` 对象，查询返回 `data` 数组。可通过 `POST /api/v3/contents/generations/tasks` 或 `POST /v1/videos` 提交，分别通过对应路径的 `GET /{task_id}` 查询。OpenAI/Sora 直接使用 `prompt`、`seconds`、`size` 和 `input_reference`；Seedance 直接使用 `content` 与顶层 `duration/resolution/ratio/mode`，两者都无需额外 `contents/settings/options`。旧信封仍兼容：`contents` 中 `type=prompt` 为文本，`type=reference_image`、`reference_video` 为参考素材，`first_frame`、`last_frame` 为首尾帧。`kling-4.0` 对应 720p，`kling-4.0-1080p` 对应 1080p；请让 `settings.resolution` 与模型名一致。`settings` 中使用 `duration`（4–30 秒）、`resolution`（720p/1080p）、`aspect_ratio`（21:9、16:9、9:16、1:1）。当前接口最多支持 10 张参考图、5 段参考视频。Kling 4.0 默认音画同出。全能参考模式支持公网音频 URL：/v1/videos 使用 audio_urls，Seedance 使用 content 的 audio_url 项；需使用支持音频素材的路由。三个原生专用入口当前不接收参考音频字段。\n\n```json\n{\n  \"model\": \"kling-4.0\",\n  \"prompt\": \"A cinematic product shot\",\n  \"seconds\": \"4\",\n  \"size\": \"1280x720\",\n  \"input_reference\": \"https://example.com/product.jpg\"\n}\n```\n\n### 4.7 MiniMax / Hailuo 视频系列\n\n对外模型：\n- `minimax-h3`\n- `hailuo-2.3`\n\n建议：\n- `minimax-h3` 支持文生视频、图片参考和音频参考，推荐通过 `content` 混排文本与素材；也可使用 `image_urls`、`audio_urls` 等兼容字段。\n- `hailuo-2.3` 需要首帧图片，推荐在 `content` 中传 `role=first_frame` 的 `image_url` 项，或使用 `image_urls` 传首帧图片。\n- `minimax-h3` 常用 `duration=5~15`、`resolution=1440p`；`hailuo-2.3` 常用 `duration=6` 或 `10`、`resolution=768p`。\n\n`minimax-h3` 示例：\n\n```json\n{\n  \"model\": \"minimax-h3\",\n  \"prompt\": \"A cinematic product video with smooth camera motion\",\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"Use the product image as reference and match the rhythm of the audio.\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://example.com/product.jpg\"\n      },\n      \"role\": \"reference_image\",\n      \"name\": \"product\"\n    },\n    {\n      \"type\": \"audio_url\",\n      \"audio_url\": {\n        \"url\": \"https://example.com/music.mp3\"\n      },\n      \"role\": \"reference_audio\",\n      \"name\": \"music\"\n    }\n  ],\n  \"duration\": 8,\n  \"resolution\": \"1440p\",\n  \"aspect_ratio\": \"16:9\",\n  \"generate_audio\": true\n}\n```\n\n`hailuo-2.3` 示例：\n\n```json\n{\n  \"model\": \"hailuo-2.3\",\n  \"prompt\": \"The camera slowly pushes in, natural motion and cinematic lighting.\",\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"The camera slowly pushes in, natural motion and cinematic lighting.\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://example.com/first-frame.jpg\"\n      },\n      \"role\": \"first_frame\",\n      \"name\": \"first\"\n    }\n  ],\n  \"duration\": 10,\n  \"resolution\": \"768p\",\n  \"aspect_ratio\": \"16:9\"\n}\n```\n\n- `mode=t2v`\n- 最小入参：`model + prompt`\n\n- `mode=i2v`\n- 最小入参：`model + prompt + image_url`\n\n- `mode=i2v_first_last`\n- 最小入参：`model + prompt + image_url + end_image_url`\n\n- `mode=reference_images`\n- 最小入参：`model + prompt + reference_images`\n\n- `mode=reference_material`\n- 最小入参：`model + prompt + (image_urls/video_urls/audio_urls 至少一种)`\n\n### Gemini Omni 调用说明\n\n- `gemini-omni` 是 new-api 对外公开的视频模型名，可直接走 `POST /v1/videos`。\n- `mode=t2v`：文生视频，最小入参为 `model + prompt`。\n- `mode=r2v`：参考图/参考素材生成，图片可放在 `image`、`image_url`、`images`、`image_urls`、`reference_images`、`input_reference` 或 `content` 中。\n- `mode=edit`：视频编辑，视频可放在 `video`、`video_url`、`videos` 或 `content` 中，也可同时传参考图。\n- 时长字段可用 `seconds` 或 `duration`，会自动匹配到 4 / 6 / 8 / 10 秒档。\n\nKling 4.0 可直接使用 Seedance 格式 content/duration/resolution/ratio/mode，或 OpenAI 视频格式 prompt/seconds/size/input_reference；两者都无需额外的 contents/settings/options。旧 contents/settings/options 信封仅作兼容。mode 可选 t2v（纯文本）、i2v（单张首帧）、i2v_first_last（首尾两帧）、reference_images（普通参考图）、reference_material（全能素材参考，音频须使用支持该能力的路由）。省略 mode 且没有显式工具时，有参考素材默认 reference_material，无任何参考素材默认 t2v。参考模式使用普通参考图角色，不把明确的首尾帧静默改成参考图；首尾帧请显式选择 i2v 或 i2v_first_last，并省略画幅参数。Kling 4.0 默认音画同出。全能参考模式支持公网音频 URL：/v1/videos 使用 audio_urls，Seedance 使用 content 的 audio_url 项；需使用支持音频素材的路由。三个原生专用入口当前不接收参考音频字段。\n\nVidu Q4：`vidu-q4` 固定 720p，`vidu-q4-540p` 固定 540p，支持生成 3～16 秒视频。至少需要 1 张图片，最多支持 15 张参考图；参考生成可附带最多 3 段 MP3 音频，每段 3～12 秒、最大 50MB。不支持纯文生、指定首尾帧或参考视频。多张图片用于共同参考，不表示首尾位置。可通过 `POST /v1/videos`、`POST /api/v3/contents/generations/tasks`，或 Vidu 格式 `POST /ent/v2/img2video`、`POST /ent/v2/reference2video` 创建任务。统一入口推荐使用 `mode=reference_images`；带音频时使用 `mode=reference_material`。参考音频可用 `audio_urls`，Seedance 格式也可用标准 `content` 的 `audio_url` 项；`audio` 布尔字段表示生成音频开关，与参考音频 URL 列表分别使用。分辨率须与模型名一致。\n\n### Magi-2 1080p\n\n`magi-2-1080p` 支持 OpenAI `/v1/videos` 和 Ark `/api/v3/contents/generations/tasks` 两种格式，分别通过对应路径的 `GET /{task_id}` 查询。固定 1080p，生成时长 4～30 秒。支持 16:9、9:16、1:1、4:3、3:4、21:9；1:1 输出为 1440×1440。参考模式最多 10 张图片、5 段视频、5 段音频，共 20 份素材。每段视频和音频为 2～30 秒，所有视频累计不超过 30 秒，所有音频累计不超过 30 秒。图片上限 30 MB，视频 200 MB，音频 15 MB。首尾帧模式不能混入其他图片、视频或音频参考。提示词可用 `<<<image_1>>>`、`<<<video_1>>>`、`<<<audio_1>>>` 按各类素材输入顺序引用。当前不提供独立 sand.ai 官方格式入口。\n\n```json\n{\n  \"model\": \"magi-2-1080p\",\n  \"prompt\": \"以 <<<image_1>>> 的彩色积木为主体，参考 <<<video_1>>> 的缓慢转动及 <<<audio_1>>> 的轻柔节奏。\",\n  \"seconds\": \"4\",\n  \"size\": \"1440x1440\",\n  \"image_urls\": [\n    \"https://example.com/blocks.png\"\n  ],\n  \"video_urls\": [\n    \"https://example.com/rotation.mp4\"\n  ],\n  \"audio_urls\": [\n    \"https://example.com/rhythm.wav\"\n  ]\n}\n```\n\n### HappyWan\n\n`happywan-480p`、`happywan`、`happywan-1080p` 分别固定为 480p、720p、1080p，支持 4～45 秒整数时长。支持 OpenAI `/v1/videos`、Ark `/api/v3/contents/generations/tasks`，以及 HappyHorse / Wan 官方格式 `/api/v1/services/aigc/video-generation/video-synthesis`。官方格式创建后使用 `GET /api/v1/tasks/{task_id}` 查询，OpenAI / Ark 在各自创建路径追加 `/{task_id}` 查询。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16。参考模式最多 50 张图片、10 段视频、10 段音频，共 70 份素材；音频参考应同时提供图片或视频。单段参考视频和音频建议为 2～45 秒，视频累计与音频累计各不超过 45 秒。提示词上限 20,000 字符，可用 `Image 1`、`Video 1`、`Audio 1` 在提示词中引用各类素材的输入顺序。首尾帧模式与多模态参考模式分开使用，首尾帧不能混入其他参考图、视频或音频。\n\nHappyHorse / Wan 官方格式也支持以上三个 HappyWan 模型：使用 `POST /api/v1/services/aigc/video-generation/video-synthesis` 创建，通过 `GET /api/v1/tasks/{task_id}` 查询；提示词和参考素材放在 `input.prompt`、`input.media`，输出参数放在 `parameters`。顶层 `input_video_seconds` 只估算预扣，实扣按可信参考视频总时长结算。\n\n```json\n{\n  \"model\": \"happywan-480p\",\n  \"input_video_seconds\": 6,\n  \"prompt\": \"以 Image 1 的彩色积木为主体，参考 Video 1 的缓慢运动和 Audio 1 的柔和节奏。\",\n  \"seconds\": \"4\",\n  \"resolution\": \"480p\",\n  \"aspect_ratio\": \"16:9\",\n  \"image_urls\": [\n    \"https://example.com/blocks.png\"\n  ],\n  \"video_urls\": [\n    \"https://example.com/motion.mp4\"\n  ],\n  \"audio_urls\": [\n    \"https://example.com/rhythm.wav\"\n  ]\n}\n```\n\n### 参考视频时长参数\n\n`input_video_seconds`\n\n可选，非负数字，单位秒，支持小数；填写本次所有参考视频的预计总时长，不得超过模型支持的参考视频总时长上限。此值仅用于预扣额度估算，不能作为最终扣费依据。显式传入的值小于 2 秒（包括 0）时，参考视频部分自动按 2 秒预扣，但仍会正常传递视频素材，并在成功后按服务端核验或可信回执中的参考视频总时长结算，多退少补。有参考视频但未传此字段时，以本次输出时长作为参考视频总时长预扣，例如输出 6 秒时按 6 秒输出加 6 秒参考视频预扣。参考视频总时长先合计，再四舍五入为整数秒（小数部分小于 0.5 舍去，达到 0.5 进 1）；预扣和成功后的可信时长结算均采用此规则，不逐段取整。原始可信小数时长仍保留用于核对；无参考视频时不叠加参考时长。仅对当前模型及分组已开启“参考视频计时长”的请求生效；未开启时保持原有计价。\n\n字段位于请求体顶层，与 model 同级。示例：实际提供 6 秒参考视频、要求输出 4 秒，input_video_seconds 传 0 时，先按 2 秒参考视频估算；最终仍以可信的 6 秒参考视频时长结算。图片、音频时长不计入本字段。\n\n```json\n{\n  \"input_video_seconds\": 0\n}\n```\n\n",
+      "description": "OpenAI Sora 兼容格式的视频生成接口。支持文生视频与图/视频参考生成模式。\n\n- `POST /v1/videos`：创建视频任务\n- `GET /v1/videos/{video_id}`：查询任务状态\n- `GET /v1/videos/{video_id}/content`：获取视频二进制内容\n\n当前对外不提供：\n- `GET /v1/videos`\n- `POST /v1/videos/{video_id}/remix`\n\n标准鉴权头：\n- `Content-Type: application/json`\n\n1. `POST /v1/videos` 创建任务，获取 `id`\n2. 轮询 `GET /v1/videos/{id}` 直到 `completed` 或 `failed`\n3. 完成后优先使用返回中的 `video_url`\n4. 如需统一下载，调用 `GET /v1/videos/{id}/content`\n\n核心参数：\n- `model: string`：必填，对外模型名\n- `prompt: string`：推荐，视频生成描述\n- `seconds: number|string`：可选，目标时长\n- `duration: number|string`：可选，时长别名\n- `size: string`：可选，输出尺寸\n- `mode: string`：可选，常见值 `t2v` `i2v` `i2v_first_last` `reference_material`\n\n常用兼容参数：\n- `aspect_ratio`\n- `ratio`\n- `quality`\n- `resolution`\n- `fps`\n- `image`\n- `image_url`\n- `image_urls`\n- `images`\n- `reference_images`\n- `input_reference`\n- `end_image_url`\n- `last_image_url`\n- `video_urls`\n- `audio_urls`\n- `function_mode`\n- `content`\n- `callback_url`\n- `external_task_id`\n\nKling 4.0 直接使用标准视频参数；具体请求格式见 4.6 节。\n\n### 4.1 Veo 系列\n\n说明：`stable`、`official` 等表示不同分组，不是对外 `model` 后缀；调用时请保持 `model` 为基础模型名，由账户或令牌分组决定实际走哪个分组。\n\n#### Veo 3.x 主模型\n\n- `veo3`\n- `veo3-fast`\n- `veo3-fast-frames`\n- `veo3-frames`\n- `veo3-pro`\n- `veo3-pro-frames`\n- `veo3.1`\n- `veo3.1-fast`\n- `veo3.1-pro`\n- `veo3.1-components`\n- `veo3.1-4k`\n- `veo3.1-pro-4k`\n\n建议：\n- 纯文生视频优先使用 `veo3*` / `veo3.1*` 主模型\n- 图生或参考生视频场景，建议显式传 `mode + image_url/reference_images`\n\n### 4.2 Sora 系列\n\n基础模型：\n- `sora-2`\n- `sora-2-pro`\n\n建议：\n- `sora-2*` 适合通用调用\n- 如需使用 `stable` / `official` 等分组，请保持 `model` 为基础模型名，不要在模型名后追加后缀。\n\n请求示例：\n\n```json\n{\n  \"size\": \"1280x720\",\n  \"images\": [\n    \"https://example.png\"\n  ],\n  \"model\": \"sora-2\",\n  \"prompt\": \"this is an example\",\n  \"duration\": 12,\n  \"fps\": \"24\",\n  \"seed\": \"20231024\",\n  \"mode\": \"i2v\"\n}\n```\n\n### 4.3 HappyHorse 系列\n\n对外模型：\n- `happyhorse-1.0`\n\n建议：\n- `happyhorse-1.0` 通过 `mode` 区分 `t2v`、`i2v`、`r2v`、`video_edit`。\n- Sora 兼容格式中参考图建议使用 `content` 数组传递媒体项。\n- 文本项使用 `type=text`，媒体项使用 `type=image_url` 并可配合 `role`、`name` 标识素材用途。\n\n请求示例：\n\n```json\n{\n  \"size\": \"720x1280\",\n  \"model\": \"happyhorse-1.0\",\n  \"mode\": \"r2v\",\n  \"prompt\": \"this is an example\",\n  \"duration\": 15,\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"this is an example\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://example.png\"\n      },\n      \"role\": \"reference_image\",\n      \"name\": \"image1\"\n    }\n  ],\n  \"parameters\": {\n    \"resolution\": \"720P\",\n    \"ratio\": \"9:16\",\n    \"duration\": 15,\n    \"seed\": 1\n  }\n}\n```\n\n### 4.4 Seedance 系列\n\n对外模型：\n- `doubao-seedance-1-0-lite-t2v-250428`\n- `doubao-seedance-1-0-lite-i2v-250428`\n- `doubao-seedance-1-0-pro-250528`\n- `doubao-seedance-1-0-pro-fast-251015`\n- `doubao-seedance-1-5-pro-251215`\n- `doubao-seedance-2-0-260128`\n- `doubao-seedance-2-0-fast-260128`\n\n建议：\n- 文生视频优先 `*-t2v-*` 或 `pro / fast`\n- 图生视频优先 `*-i2v-*`\n- 复杂参考素材场景优先使用 `content`\n\n请求示例：\n\n```json\n{\n  \"size\": \"1280x720\",\n  \"model\": \"doubao-seedance-2-0-fast-260128\",\n  \"prompt\": \"this is an example\",\n  \"duration\": 15,\n  \"fps\": \"24\",\n  \"seed\": \"20231024\",\n  \"mode\": \"reference_material\",\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"this is an example\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://example.png\"\n      },\n      \"role\": \"reference_image\",\n      \"name\": \"image1\"\n    },\n    {\n      \"type\": \"audio_url\",\n      \"audio_url\": {\n        \"url\": \"https://example.mp3\"\n      },\n      \"role\": \"reference_audio\",\n      \"name\": \"audio1\"\n    }\n  ]\n}\n```\n\n### 4.5 Grok 视频系列\n\n对外模型：\n- `grok-imagine-1.0-video`\n- `grok-imagine-video-1.5-preview`\n- `grok-video-3`\n\n常用参数：\n- `prompt`\n- `ratio` / `aspect_ratio`\n- `resolution` / `size`\n- `seconds` / `duration`\n- `image` / `image_url` / `input_reference`\n- `reference_images`\n\n示例：\n\n```json\n{\n  \"model\": \"grok-imagine-1.0-video\",\n  \"prompt\": \"雨夜霓虹街道上的电影感推镜，光影丰富，运动自然\",\n  \"reference_images\": [\n    \"https://example.com/ref-1.jpg\"\n  ],\n  \"seconds\": 10,\n  \"aspect_ratio\": \"16:9\",\n  \"resolution\": \"720P\"\n}\n```\n\n### 4.6 Kling 4.0 视频\n\n对外模型：`kling-4.0`（720p）、`kling-4.0-1080p`。原生格式可使用 `POST /text-to-video/kling-4.0`、`POST /image-to-video/kling-4.0`、`POST /omni-video/kling-4.0`，并通过 `GET /tasks?task_ids=任务ID` 查询。原生请求无需 `model`，由 `settings.resolution` 选择清晰度，默认1080p；原生参考图/视频类型为 `refer_image`、`feature_video`，创建返回 `data` 对象，查询返回 `data` 数组。可通过 `POST /api/v3/contents/generations/tasks` 或 `POST /v1/videos` 提交，分别通过对应路径的 `GET /{task_id}` 查询。OpenAI/Sora 直接使用 `prompt`、`seconds`、`size` 和 `input_reference`；Seedance 直接使用 `content` 与顶层 `duration/resolution/ratio/mode`，两者都无需额外 `contents/settings/options`。旧信封仍兼容：`contents` 中 `type=prompt` 为文本，`type=reference_image`、`reference_video` 为参考素材，`first_frame`、`last_frame` 为首尾帧。`kling-4.0` 对应 720p，`kling-4.0-1080p` 对应 1080p；请让 `settings.resolution` 与模型名一致。`settings` 中使用 `duration`（4–30 秒）、`resolution`（720p/1080p）、`aspect_ratio`（21:9、16:9、9:16、1:1）。当前接口最多支持 10 张参考图、5 段参考视频。Kling 4.0 默认音画同出。全能参考模式支持公网音频 URL：/v1/videos 使用 audio_urls，Seedance 使用 content 的 audio_url 项；需使用支持音频素材的路由。三个原生专用入口当前不接收参考音频字段。\n\n```json\n{\n  \"model\": \"kling-4.0\",\n  \"prompt\": \"A cinematic product shot\",\n  \"seconds\": \"4\",\n  \"size\": \"1280x720\",\n  \"input_reference\": \"https://example.com/product.jpg\"\n}\n```\n\n### 4.7 MiniMax / Hailuo 视频系列\n\n对外模型：\n- `minimax-h3`\n- `hailuo-2.3`\n\n建议：\n- `minimax-h3` 支持文生视频、图片参考和音频参考，推荐通过 `content` 混排文本与素材；也可使用 `image_urls`、`audio_urls` 等兼容字段。\n- `hailuo-2.3` 需要首帧图片，推荐在 `content` 中传 `role=first_frame` 的 `image_url` 项，或使用 `image_urls` 传首帧图片。\n- `minimax-h3` 常用 `duration=5~15`、`resolution=1440p`；`hailuo-2.3` 常用 `duration=6` 或 `10`、`resolution=768p`。\n\n`minimax-h3` 示例：\n\n```json\n{\n  \"model\": \"minimax-h3\",\n  \"prompt\": \"A cinematic product video with smooth camera motion\",\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"Use the product image as reference and match the rhythm of the audio.\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://example.com/product.jpg\"\n      },\n      \"role\": \"reference_image\",\n      \"name\": \"product\"\n    },\n    {\n      \"type\": \"audio_url\",\n      \"audio_url\": {\n        \"url\": \"https://example.com/music.mp3\"\n      },\n      \"role\": \"reference_audio\",\n      \"name\": \"music\"\n    }\n  ],\n  \"duration\": 8,\n  \"resolution\": \"1440p\",\n  \"aspect_ratio\": \"16:9\",\n  \"generate_audio\": true\n}\n```\n\n`hailuo-2.3` 示例：\n\n```json\n{\n  \"model\": \"hailuo-2.3\",\n  \"prompt\": \"The camera slowly pushes in, natural motion and cinematic lighting.\",\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"The camera slowly pushes in, natural motion and cinematic lighting.\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://example.com/first-frame.jpg\"\n      },\n      \"role\": \"first_frame\",\n      \"name\": \"first\"\n    }\n  ],\n  \"duration\": 10,\n  \"resolution\": \"768p\",\n  \"aspect_ratio\": \"16:9\"\n}\n```\n\n- `mode=t2v`\n- 最小入参：`model + prompt`\n\n- `mode=i2v`\n- 最小入参：`model + prompt + image_url`\n\n- `mode=i2v_first_last`\n- 最小入参：`model + prompt + image_url + end_image_url`\n\n- `mode=reference_images`\n- 最小入参：`model + prompt + reference_images`\n\n- `mode=reference_material`\n- 最小入参：`model + prompt + (image_urls/video_urls/audio_urls 至少一种)`\n\n### Gemini Omni 调用说明\n\n- `gemini-omni` 是 new-api 对外公开的视频模型名，可直接走 `POST /v1/videos`。\n- `mode=t2v`：文生视频，最小入参为 `model + prompt`。\n- `mode=r2v`：参考图/参考素材生成，图片可放在 `image`、`image_url`、`images`、`image_urls`、`reference_images`、`input_reference` 或 `content` 中。\n- `mode=edit`：视频编辑，视频可放在 `video`、`video_url`、`videos` 或 `content` 中，也可同时传参考图。\n- 时长字段可用 `seconds` 或 `duration`，会自动匹配到 4 / 6 / 8 / 10 秒档。\n\nKling 4.0 可直接使用 Seedance 格式 content/duration/resolution/ratio/mode，或 OpenAI 视频格式 prompt/seconds/size/input_reference；两者都无需额外的 contents/settings/options。旧 contents/settings/options 信封仅作兼容。mode 可选 t2v（纯文本）、i2v（单张首帧）、i2v_first_last（首尾两帧）、reference_images（普通参考图）、reference_material（全能素材参考，音频须使用支持该能力的路由）。省略 mode 且没有显式工具时，有参考素材默认 reference_material，无任何参考素材默认 t2v。参考模式使用普通参考图角色，不把明确的首尾帧静默改成参考图；首尾帧请显式选择 i2v 或 i2v_first_last，并省略画幅参数。Kling 4.0 默认音画同出。全能参考模式支持公网音频 URL：/v1/videos 使用 audio_urls，Seedance 使用 content 的 audio_url 项；需使用支持音频素材的路由。三个原生专用入口当前不接收参考音频字段。\n\nVidu Q4：`vidu-q4` 固定 720p，`vidu-q4-540p` 固定 540p，支持生成 3～16 秒视频。至少需要 1 张图片，最多支持 15 张参考图；参考生成可附带最多 3 段 MP3 音频，每段 3～12 秒、最大 50MB。不支持纯文生、指定首尾帧或参考视频。多张图片用于共同参考，不表示首尾位置。可通过 `POST /v1/videos`、`POST /api/v3/contents/generations/tasks`，或 Vidu 格式 `POST /ent/v2/img2video`、`POST /ent/v2/reference2video` 创建任务。统一入口推荐使用 `mode=reference_images`；带音频时使用 `mode=reference_material`。参考音频可用 `audio_urls`，Seedance 格式也可用标准 `content` 的 `audio_url` 项；`audio` 布尔字段表示生成音频开关，与参考音频 URL 列表分别使用。分辨率须与模型名一致。\n\n### Magi-2 1080p\n\n`magi-2-1080p` 支持 OpenAI `/v1/videos` 和 Ark `/api/v3/contents/generations/tasks` 两种格式，分别通过对应路径的 `GET /{task_id}` 查询。固定 1080p，生成时长 4～30 秒。支持 16:9、9:16、1:1、4:3、3:4、21:9；1:1 输出为 1440×1440。参考模式最多 10 张图片、5 段视频、5 段音频，共 20 份素材。每段视频和音频为 2～30 秒，所有视频累计不超过 30 秒，所有音频累计不超过 30 秒。图片上限 30 MB，视频 200 MB，音频 15 MB。首尾帧模式不能混入其他图片、视频或音频参考。提示词可用 `<<<image_1>>>`、`<<<video_1>>>`、`<<<audio_1>>>` 按各类素材输入顺序引用。当前不提供独立 sand.ai 官方格式入口。\n\n```json\n{\n  \"model\": \"magi-2-1080p\",\n  \"prompt\": \"以 <<<image_1>>> 的彩色积木为主体，参考 <<<video_1>>> 的缓慢转动及 <<<audio_1>>> 的轻柔节奏。\",\n  \"seconds\": \"4\",\n  \"size\": \"1440x1440\",\n  \"image_urls\": [\n    \"https://example.com/blocks.png\"\n  ],\n  \"video_urls\": [\n    \"https://example.com/rotation.mp4\"\n  ],\n  \"audio_urls\": [\n    \"https://example.com/rhythm.wav\"\n  ]\n}\n```\n\n### HappyWan\n\n`happywan-480p`、`happywan`、`happywan-1080p` 分别固定为 480p、720p、1080p，支持 4～45 秒整数时长。支持 OpenAI `/v1/videos`、Ark `/api/v3/contents/generations/tasks`，以及 HappyHorse / Wan 官方格式 `/api/v1/services/aigc/video-generation/video-synthesis`。官方格式创建后使用 `GET /api/v1/tasks/{task_id}` 查询，OpenAI / Ark 在各自创建路径追加 `/{task_id}` 查询。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16。参考模式最多 50 张图片、10 段视频、10 段音频，共 70 份素材；音频参考应同时提供图片或视频。单段参考视频和音频建议为 2～45 秒，视频累计与音频累计各不超过 45 秒。提示词上限 20,000 字符，可用 `Image 1`、`Video 1`、`Audio 1` 在提示词中引用各类素材的输入顺序。首尾帧模式与多模态参考模式分开使用，首尾帧不能混入其他参考图、视频或音频。\n\nHappyHorse / Wan 官方格式也支持以上三个 HappyWan 模型：使用 `POST /api/v1/services/aigc/video-generation/video-synthesis` 创建，通过 `GET /api/v1/tasks/{task_id}` 查询；提示词和参考素材放在 `input.prompt`、`input.media`，输出参数放在 `parameters`。顶层 `input_video_seconds` 只估算预扣，实扣按可信参考视频总时长结算。\n\n```json\n{\n  \"model\": \"happywan-480p\",\n  \"input_video_seconds\": 6,\n  \"prompt\": \"以 Image 1 的彩色积木为主体，参考 Video 1 的缓慢运动和 Audio 1 的柔和节奏。\",\n  \"seconds\": \"4\",\n  \"resolution\": \"480p\",\n  \"aspect_ratio\": \"16:9\",\n  \"image_urls\": [\n    \"https://example.com/blocks.png\"\n  ],\n  \"video_urls\": [\n    \"https://example.com/motion.mp4\"\n  ],\n  \"audio_urls\": [\n    \"https://example.com/rhythm.wav\"\n  ]\n}\n```\n\n### 参考视频时长参数\n\n`input_video_seconds`\n\n可选，非负数字，单位秒，支持小数；填写本次所有参考视频的预计总时长，不得超过模型支持的参考视频总时长上限。此值仅用于预扣额度估算，不能作为最终扣费依据。显式传入的值小于 2 秒（包括 0）时，参考视频部分自动按 2 秒预扣，但仍会正常传递视频素材，并在成功后按服务端核验或可信回执中的参考视频总时长结算，多退少补。有参考视频但未传此字段时，以本次输出时长作为参考视频总时长预扣，例如输出 6 秒时按 6 秒输出加 6 秒参考视频预扣。参考视频总时长先合计，再四舍五入为整数秒（小数部分小于 0.5 舍去，达到 0.5 进 1）；预扣和成功后的可信时长结算均采用此规则，不逐段取整。原始可信小数时长仍保留用于核对；无参考视频时不叠加参考时长。仅对当前模型及分组已开启“参考视频计时长”的请求生效；未开启时保持原有计价。\n\n字段位于请求体顶层，与 model 同级。示例：实际提供 6 秒参考视频、要求输出 4 秒，input_video_seconds 传 0 时，先按 2 秒参考视频估算；最终仍以可信的 6 秒参考视频时长结算。图片、音频时长不计入本字段。\n\n```json\n{\n  \"input_video_seconds\": 0\n}\n```\n\n{/* december-models:start */}\n\n### PixVerse V7\n\nPixVerse V7 提供 480p、720p、1080p、2K 四个固定分辨率模型，输出 4～60 秒整数时长。支持 OpenAI/Sora 和 Ark，两种格式均在提交路径后追加 /{task_id} 查询。未传 mode 时，有素材使用 reference_material，无素材使用 t2v。全能参考最多 30 图、5 视频、5 音频，合计 40 份；音频参考必须同时提供图片或视频。视频和音频累计时长各为 3～30 秒。显式 i2v 仅支持一张首帧，不支持首尾两图模式。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16、3:2、2:3。提示词最多 20,000 字符，可按顺序引用 Image 1、Video 1、Audio 1。input_video_seconds 仅用于预估；最终采用服务端核验的参考视频总时长。\n\n`pixverse-v7-480p`, `pixverse-v7`, `pixverse-v7-1080p`, `pixverse-v7-2k`\n\n`POST /v1/videos` · `POST /api/v3/contents/generations/tasks`\n\n`GET /v1/videos/{task_id}` · `GET /api/v3/contents/generations/tasks/{task_id}`\n\n`21:9` · `16:9` · `4:3` · `1:1` · `3:4` · `9:16` · `3:2` · `2:3`\n\n```json\n{\n  \"model\": \"pixverse-v7-480p\",\n  \"prompt\": \"彩色积木在柔和光线下缓慢旋转\",\n  \"aspect_ratio\": \"16:9\",\n  \"input_video_seconds\": 3,\n  \"seconds\": \"4\",\n  \"image_urls\": [\n    \"https://example.com/blocks.png\"\n  ],\n  \"video_urls\": [\n    \"https://example.com/motion.mp4\"\n  ],\n  \"audio_urls\": [\n    \"https://example.com/rhythm.wav\"\n  ]\n}\n```\n\n### Kling 4.5 Preview\n\nKling 4.5 Preview 提供 480p 样片和 1080p 两个模型，输出 4～45 秒整数时长。支持 OpenAI/Sora 和 Ark，并通过对应 GET 任务路径查询。未传 mode 时，零图为文生、一图为首帧、两图为首尾帧；超过两图、视频参考、音频参考均拒绝。明确要求全能参考 reference_material/reference_images 也会拒绝。可显式选择 t2v、i2v、i2v_first_last。Kling 4.0 仍保持默认全能参考的既有行为。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16；提示词最多 22,000 字符。\n\n`kling-pre-4.5-480p`, `kling-pre-4.5-1080p`\n\n`POST /v1/videos` · `POST /api/v3/contents/generations/tasks` · `POST /text-to-video/kling-pre-4.5` · `POST /image-to-video/kling-pre-4.5`\n\n`GET /v1/videos/{task_id}` · `GET /api/v3/contents/generations/tasks/{task_id}`\n\n`21:9` · `16:9` · `4:3` · `1:1` · `3:4` · `9:16`\n\n```json\n{\n  \"model\": \"kling-pre-4.5-480p\",\n  \"prompt\": \"彩色积木在柔和光线下缓慢旋转\",\n  \"aspect_ratio\": \"16:9\",\n  \"seconds\": \"4\",\n  \"image_urls\": [\n    \"https://example.com/blocks.png\"\n  ]\n}\n```\n\n{/* december-models:end */}\n",
       "tags": [
         "视频生成Sora兼容格式"
       ],
@@ -8829,7 +9180,13 @@
         "magi-2-1080p",
         "happywan-480p",
         "happywan",
-        "happywan-1080p"
+        "happywan-1080p",
+        "pixverse-v7-480p",
+        "pixverse-v7",
+        "pixverse-v7-1080p",
+        "pixverse-v7-2k",
+        "kling-pre-4.5-480p",
+        "kling-pre-4.5-1080p"
       ],
       "request_content_types": [
         "application/json"
@@ -10553,9 +10910,169 @@
                 }
               }
             ]
+          },
+          {
+            "key": "december_pixverse_v7_480p",
+            "label": "pixverse-v7-480p",
+            "description": "### PixVerse V7\n\nPixVerse V7 提供 480p、720p、1080p、2K 四个固定分辨率模型，输出 4～60 秒整数时长。支持 OpenAI/Sora 和 Ark，两种格式均在提交路径后追加 /{task_id} 查询。未传 mode 时，有素材使用 reference_material，无素材使用 t2v。全能参考最多 30 图、5 视频、5 音频，合计 40 份；音频参考必须同时提供图片或视频。视频和音频累计时长各为 3～30 秒。显式 i2v 仅支持一张首帧，不支持首尾两图模式。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16、3:2、2:3。提示词最多 20,000 字符，可按顺序引用 Image 1、Video 1、Audio 1。input_video_seconds 仅用于预估；最终采用服务端核验的参考视频总时长。\n\n### Kling 4.5 Preview\n\nKling 4.5 Preview 提供 480p 样片和 1080p 两个模型，输出 4～45 秒整数时长。支持 OpenAI/Sora 和 Ark，并通过对应 GET 任务路径查询。未传 mode 时，零图为文生、一图为首帧、两图为首尾帧；超过两图、视频参考、音频参考均拒绝。明确要求全能参考 reference_material/reference_images 也会拒绝。可显式选择 t2v、i2v、i2v_first_last。Kling 4.0 仍保持默认全能参考的既有行为。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16；提示词最多 22,000 字符。",
+            "models": [
+              "pixverse-v7-480p"
+            ],
+            "content_type": "application/json",
+            "cases": [
+              {
+                "__body": {
+                  "model": "pixverse-v7-480p",
+                  "prompt": "彩色积木在柔和光线下缓慢旋转",
+                  "aspect_ratio": "16:9",
+                  "input_video_seconds": 3,
+                  "seconds": "4",
+                  "image_urls": [
+                    "https://example.com/blocks.png"
+                  ],
+                  "video_urls": [
+                    "https://example.com/motion.mp4"
+                  ],
+                  "audio_urls": [
+                    "https://example.com/rhythm.wav"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "key": "december_pixverse_v7",
+            "label": "pixverse-v7",
+            "description": "### PixVerse V7\n\nPixVerse V7 提供 480p、720p、1080p、2K 四个固定分辨率模型，输出 4～60 秒整数时长。支持 OpenAI/Sora 和 Ark，两种格式均在提交路径后追加 /{task_id} 查询。未传 mode 时，有素材使用 reference_material，无素材使用 t2v。全能参考最多 30 图、5 视频、5 音频，合计 40 份；音频参考必须同时提供图片或视频。视频和音频累计时长各为 3～30 秒。显式 i2v 仅支持一张首帧，不支持首尾两图模式。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16、3:2、2:3。提示词最多 20,000 字符，可按顺序引用 Image 1、Video 1、Audio 1。input_video_seconds 仅用于预估；最终采用服务端核验的参考视频总时长。\n\n### Kling 4.5 Preview\n\nKling 4.5 Preview 提供 480p 样片和 1080p 两个模型，输出 4～45 秒整数时长。支持 OpenAI/Sora 和 Ark，并通过对应 GET 任务路径查询。未传 mode 时，零图为文生、一图为首帧、两图为首尾帧；超过两图、视频参考、音频参考均拒绝。明确要求全能参考 reference_material/reference_images 也会拒绝。可显式选择 t2v、i2v、i2v_first_last。Kling 4.0 仍保持默认全能参考的既有行为。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16；提示词最多 22,000 字符。",
+            "models": [
+              "pixverse-v7"
+            ],
+            "content_type": "application/json",
+            "cases": [
+              {
+                "__body": {
+                  "model": "pixverse-v7",
+                  "prompt": "彩色积木在柔和光线下缓慢旋转",
+                  "aspect_ratio": "16:9",
+                  "input_video_seconds": 3,
+                  "seconds": "4",
+                  "image_urls": [
+                    "https://example.com/blocks.png"
+                  ],
+                  "video_urls": [
+                    "https://example.com/motion.mp4"
+                  ],
+                  "audio_urls": [
+                    "https://example.com/rhythm.wav"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "key": "december_pixverse_v7_1080p",
+            "label": "pixverse-v7-1080p",
+            "description": "### PixVerse V7\n\nPixVerse V7 提供 480p、720p、1080p、2K 四个固定分辨率模型，输出 4～60 秒整数时长。支持 OpenAI/Sora 和 Ark，两种格式均在提交路径后追加 /{task_id} 查询。未传 mode 时，有素材使用 reference_material，无素材使用 t2v。全能参考最多 30 图、5 视频、5 音频，合计 40 份；音频参考必须同时提供图片或视频。视频和音频累计时长各为 3～30 秒。显式 i2v 仅支持一张首帧，不支持首尾两图模式。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16、3:2、2:3。提示词最多 20,000 字符，可按顺序引用 Image 1、Video 1、Audio 1。input_video_seconds 仅用于预估；最终采用服务端核验的参考视频总时长。\n\n### Kling 4.5 Preview\n\nKling 4.5 Preview 提供 480p 样片和 1080p 两个模型，输出 4～45 秒整数时长。支持 OpenAI/Sora 和 Ark，并通过对应 GET 任务路径查询。未传 mode 时，零图为文生、一图为首帧、两图为首尾帧；超过两图、视频参考、音频参考均拒绝。明确要求全能参考 reference_material/reference_images 也会拒绝。可显式选择 t2v、i2v、i2v_first_last。Kling 4.0 仍保持默认全能参考的既有行为。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16；提示词最多 22,000 字符。",
+            "models": [
+              "pixverse-v7-1080p"
+            ],
+            "content_type": "application/json",
+            "cases": [
+              {
+                "__body": {
+                  "model": "pixverse-v7-1080p",
+                  "prompt": "彩色积木在柔和光线下缓慢旋转",
+                  "aspect_ratio": "16:9",
+                  "input_video_seconds": 3,
+                  "seconds": "4",
+                  "image_urls": [
+                    "https://example.com/blocks.png"
+                  ],
+                  "video_urls": [
+                    "https://example.com/motion.mp4"
+                  ],
+                  "audio_urls": [
+                    "https://example.com/rhythm.wav"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "key": "december_pixverse_v7_2k",
+            "label": "pixverse-v7-2k",
+            "description": "### PixVerse V7\n\nPixVerse V7 提供 480p、720p、1080p、2K 四个固定分辨率模型，输出 4～60 秒整数时长。支持 OpenAI/Sora 和 Ark，两种格式均在提交路径后追加 /{task_id} 查询。未传 mode 时，有素材使用 reference_material，无素材使用 t2v。全能参考最多 30 图、5 视频、5 音频，合计 40 份；音频参考必须同时提供图片或视频。视频和音频累计时长各为 3～30 秒。显式 i2v 仅支持一张首帧，不支持首尾两图模式。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16、3:2、2:3。提示词最多 20,000 字符，可按顺序引用 Image 1、Video 1、Audio 1。input_video_seconds 仅用于预估；最终采用服务端核验的参考视频总时长。\n\n### Kling 4.5 Preview\n\nKling 4.5 Preview 提供 480p 样片和 1080p 两个模型，输出 4～45 秒整数时长。支持 OpenAI/Sora 和 Ark，并通过对应 GET 任务路径查询。未传 mode 时，零图为文生、一图为首帧、两图为首尾帧；超过两图、视频参考、音频参考均拒绝。明确要求全能参考 reference_material/reference_images 也会拒绝。可显式选择 t2v、i2v、i2v_first_last。Kling 4.0 仍保持默认全能参考的既有行为。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16；提示词最多 22,000 字符。",
+            "models": [
+              "pixverse-v7-2k"
+            ],
+            "content_type": "application/json",
+            "cases": [
+              {
+                "__body": {
+                  "model": "pixverse-v7-2k",
+                  "prompt": "彩色积木在柔和光线下缓慢旋转",
+                  "aspect_ratio": "16:9",
+                  "input_video_seconds": 3,
+                  "seconds": "4",
+                  "image_urls": [
+                    "https://example.com/blocks.png"
+                  ],
+                  "video_urls": [
+                    "https://example.com/motion.mp4"
+                  ],
+                  "audio_urls": [
+                    "https://example.com/rhythm.wav"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "key": "december_kling_pre_4_5_480p",
+            "label": "kling-pre-4.5-480p",
+            "description": "### PixVerse V7\n\nPixVerse V7 提供 480p、720p、1080p、2K 四个固定分辨率模型，输出 4～60 秒整数时长。支持 OpenAI/Sora 和 Ark，两种格式均在提交路径后追加 /{task_id} 查询。未传 mode 时，有素材使用 reference_material，无素材使用 t2v。全能参考最多 30 图、5 视频、5 音频，合计 40 份；音频参考必须同时提供图片或视频。视频和音频累计时长各为 3～30 秒。显式 i2v 仅支持一张首帧，不支持首尾两图模式。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16、3:2、2:3。提示词最多 20,000 字符，可按顺序引用 Image 1、Video 1、Audio 1。input_video_seconds 仅用于预估；最终采用服务端核验的参考视频总时长。\n\n### Kling 4.5 Preview\n\nKling 4.5 Preview 提供 480p 样片和 1080p 两个模型，输出 4～45 秒整数时长。支持 OpenAI/Sora 和 Ark，并通过对应 GET 任务路径查询。未传 mode 时，零图为文生、一图为首帧、两图为首尾帧；超过两图、视频参考、音频参考均拒绝。明确要求全能参考 reference_material/reference_images 也会拒绝。可显式选择 t2v、i2v、i2v_first_last。Kling 4.0 仍保持默认全能参考的既有行为。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16；提示词最多 22,000 字符。",
+            "models": [
+              "kling-pre-4.5-480p"
+            ],
+            "content_type": "application/json",
+            "cases": [
+              {
+                "__body": {
+                  "model": "kling-pre-4.5-480p",
+                  "prompt": "彩色积木在柔和光线下缓慢旋转",
+                  "aspect_ratio": "16:9",
+                  "seconds": "4",
+                  "image_urls": [
+                    "https://example.com/blocks.png"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "key": "december_kling_pre_4_5_1080p",
+            "label": "kling-pre-4.5-1080p",
+            "description": "### PixVerse V7\n\nPixVerse V7 提供 480p、720p、1080p、2K 四个固定分辨率模型，输出 4～60 秒整数时长。支持 OpenAI/Sora 和 Ark，两种格式均在提交路径后追加 /{task_id} 查询。未传 mode 时，有素材使用 reference_material，无素材使用 t2v。全能参考最多 30 图、5 视频、5 音频，合计 40 份；音频参考必须同时提供图片或视频。视频和音频累计时长各为 3～30 秒。显式 i2v 仅支持一张首帧，不支持首尾两图模式。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16、3:2、2:3。提示词最多 20,000 字符，可按顺序引用 Image 1、Video 1、Audio 1。input_video_seconds 仅用于预估；最终采用服务端核验的参考视频总时长。\n\n### Kling 4.5 Preview\n\nKling 4.5 Preview 提供 480p 样片和 1080p 两个模型，输出 4～45 秒整数时长。支持 OpenAI/Sora 和 Ark，并通过对应 GET 任务路径查询。未传 mode 时，零图为文生、一图为首帧、两图为首尾帧；超过两图、视频参考、音频参考均拒绝。明确要求全能参考 reference_material/reference_images 也会拒绝。可显式选择 t2v、i2v、i2v_first_last。Kling 4.0 仍保持默认全能参考的既有行为。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16；提示词最多 22,000 字符。",
+            "models": [
+              "kling-pre-4.5-1080p"
+            ],
+            "content_type": "application/json",
+            "cases": [
+              {
+                "__body": {
+                  "model": "kling-pre-4.5-1080p",
+                  "prompt": "彩色积木在柔和光线下缓慢旋转",
+                  "aspect_ratio": "16:9",
+                  "seconds": "4",
+                  "image_urls": [
+                    "https://example.com/blocks.png"
+                  ]
+                }
+              }
+            ]
           }
         ],
-        "public_description_md": "- `POST /v1/videos`：创建视频任务\n- `GET /v1/videos/{video_id}`：查询任务状态\n- `GET /v1/videos/{video_id}/content`：获取视频二进制内容\n\n当前对外不提供：\n- `GET /v1/videos`\n- `POST /v1/videos/{video_id}/remix`\n\n标准鉴权头：\n- `Content-Type: application/json`\n\n1. `POST /v1/videos` 创建任务，获取 `id`\n2. 轮询 `GET /v1/videos/{id}` 直到 `completed` 或 `failed`\n3. 完成后优先使用返回中的 `video_url`\n4. 如需统一下载，调用 `GET /v1/videos/{id}/content`\n\n核心参数：\n- `model: string`：必填，对外模型名\n- `prompt: string`：推荐，视频生成描述\n- `seconds: number|string`：可选，目标时长\n- `duration: number|string`：可选，时长别名\n- `size: string`：可选，输出尺寸\n- `mode: string`：可选，常见值 `t2v` `i2v` `i2v_first_last` `reference_material`\n\n常用兼容参数：\n- `aspect_ratio`\n- `ratio`\n- `quality`\n- `resolution`\n- `fps`\n- `image`\n- `image_url`\n- `image_urls`\n- `images`\n- `reference_images`\n- `input_reference`\n- `end_image_url`\n- `last_image_url`\n- `video_urls`\n- `audio_urls`\n- `function_mode`\n- `content`\n- `callback_url`\n- `external_task_id`\n\nKling 4.0 直接使用标准视频参数；具体请求格式见 4.6 节。\n\n### 4.1 Veo 系列\n\n说明：`stable`、`official` 等表示不同分组，不是对外 `model` 后缀；调用时请保持 `model` 为基础模型名，由账户或令牌分组决定实际走哪个分组。\n\n#### Veo 3.x 主模型\n\n- `veo3`\n- `veo3-fast`\n- `veo3-fast-frames`\n- `veo3-frames`\n- `veo3-pro`\n- `veo3-pro-frames`\n- `veo3.1`\n- `veo3.1-fast`\n- `veo3.1-pro`\n- `veo3.1-components`\n- `veo3.1-4k`\n- `veo3.1-pro-4k`\n\n建议：\n- 纯文生视频优先使用 `veo3*` / `veo3.1*` 主模型\n- 图生或参考生视频场景，建议显式传 `mode + image_url/reference_images`\n\n### 4.2 Sora 系列\n\n基础模型：\n- `sora-2`\n- `sora-2-pro`\n\n建议：\n- `sora-2*` 适合通用调用\n- 如需使用 `stable` / `official` 等分组，请保持 `model` 为基础模型名，不要在模型名后追加后缀。\n\n请求示例：\n\n```json\n{\n  \"size\": \"1280x720\",\n  \"images\": [\n    \"https://example.png\"\n  ],\n  \"model\": \"sora-2\",\n  \"prompt\": \"this is an example\",\n  \"duration\": 12,\n  \"fps\": \"24\",\n  \"seed\": \"20231024\",\n  \"mode\": \"i2v\"\n}\n```\n\n### 4.3 HappyHorse 系列\n\n对外模型：\n- `happyhorse-1.0`\n\n建议：\n- `happyhorse-1.0` 通过 `mode` 区分 `t2v`、`i2v`、`r2v`、`video_edit`。\n- Sora 兼容格式中参考图建议使用 `content` 数组传递媒体项。\n- 文本项使用 `type=text`，媒体项使用 `type=image_url` 并可配合 `role`、`name` 标识素材用途。\n\n请求示例：\n\n```json\n{\n  \"size\": \"720x1280\",\n  \"model\": \"happyhorse-1.0\",\n  \"mode\": \"r2v\",\n  \"prompt\": \"this is an example\",\n  \"duration\": 15,\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"this is an example\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://example.png\"\n      },\n      \"role\": \"reference_image\",\n      \"name\": \"image1\"\n    }\n  ],\n  \"parameters\": {\n    \"resolution\": \"720P\",\n    \"ratio\": \"9:16\",\n    \"duration\": 15,\n    \"seed\": 1\n  }\n}\n```\n\n### 4.4 Seedance 系列\n\n对外模型：\n- `doubao-seedance-1-0-lite-t2v-250428`\n- `doubao-seedance-1-0-lite-i2v-250428`\n- `doubao-seedance-1-0-pro-250528`\n- `doubao-seedance-1-0-pro-fast-251015`\n- `doubao-seedance-1-5-pro-251215`\n- `doubao-seedance-2-0-260128`\n- `doubao-seedance-2-0-fast-260128`\n\n建议：\n- 文生视频优先 `*-t2v-*` 或 `pro / fast`\n- 图生视频优先 `*-i2v-*`\n- 复杂参考素材场景优先使用 `content`\n\n请求示例：\n\n```json\n{\n  \"size\": \"1280x720\",\n  \"model\": \"doubao-seedance-2-0-fast-260128\",\n  \"prompt\": \"this is an example\",\n  \"duration\": 15,\n  \"fps\": \"24\",\n  \"seed\": \"20231024\",\n  \"mode\": \"reference_material\",\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"this is an example\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://example.png\"\n      },\n      \"role\": \"reference_image\",\n      \"name\": \"image1\"\n    },\n    {\n      \"type\": \"audio_url\",\n      \"audio_url\": {\n        \"url\": \"https://example.mp3\"\n      },\n      \"role\": \"reference_audio\",\n      \"name\": \"audio1\"\n    }\n  ]\n}\n```\n\n### 4.5 Grok 视频系列\n\n对外模型：\n- `grok-imagine-1.0-video`\n- `grok-imagine-video-1.5-preview`\n- `grok-video-3`\n\n常用参数：\n- `prompt`\n- `ratio` / `aspect_ratio`\n- `resolution` / `size`\n- `seconds` / `duration`\n- `image` / `image_url` / `input_reference`\n- `reference_images`\n\n示例：\n\n```json\n{\n  \"model\": \"grok-imagine-1.0-video\",\n  \"prompt\": \"雨夜霓虹街道上的电影感推镜，光影丰富，运动自然\",\n  \"reference_images\": [\n    \"https://example.com/ref-1.jpg\"\n  ],\n  \"seconds\": 10,\n  \"aspect_ratio\": \"16:9\",\n  \"resolution\": \"720P\"\n}\n```\n\n### 4.6 Kling 4.0 视频\n\n对外模型：`kling-4.0`（720p）、`kling-4.0-1080p`。原生格式可使用 `POST /text-to-video/kling-4.0`、`POST /image-to-video/kling-4.0`、`POST /omni-video/kling-4.0`，并通过 `GET /tasks?task_ids=任务ID` 查询。原生请求无需 `model`，由 `settings.resolution` 选择清晰度，默认1080p；原生参考图/视频类型为 `refer_image`、`feature_video`，创建返回 `data` 对象，查询返回 `data` 数组。可通过 `POST /api/v3/contents/generations/tasks` 或 `POST /v1/videos` 提交，分别通过对应路径的 `GET /{task_id}` 查询。OpenAI/Sora 直接使用 `prompt`、`seconds`、`size` 和 `input_reference`；Seedance 直接使用 `content` 与顶层 `duration/resolution/ratio/mode`，两者都无需额外 `contents/settings/options`。旧信封仍兼容：`contents` 中 `type=prompt` 为文本，`type=reference_image`、`reference_video` 为参考素材，`first_frame`、`last_frame` 为首尾帧。`kling-4.0` 对应 720p，`kling-4.0-1080p` 对应 1080p；请让 `settings.resolution` 与模型名一致。`settings` 中使用 `duration`（4–30 秒）、`resolution`（720p/1080p）、`aspect_ratio`（21:9、16:9、9:16、1:1）。当前接口最多支持 10 张参考图、5 段参考视频。Kling 4.0 默认音画同出。全能参考模式支持公网音频 URL：/v1/videos 使用 audio_urls，Seedance 使用 content 的 audio_url 项；需使用支持音频素材的路由。三个原生专用入口当前不接收参考音频字段。\n\n```json\n{\n  \"model\": \"kling-4.0\",\n  \"prompt\": \"A cinematic product shot\",\n  \"seconds\": \"4\",\n  \"size\": \"1280x720\",\n  \"input_reference\": \"https://example.com/product.jpg\"\n}\n```\n\n### 4.7 MiniMax / Hailuo 视频系列\n\n对外模型：\n- `minimax-h3`\n- `hailuo-2.3`\n\n建议：\n- `minimax-h3` 支持文生视频、图片参考和音频参考，推荐通过 `content` 混排文本与素材；也可使用 `image_urls`、`audio_urls` 等兼容字段。\n- `hailuo-2.3` 需要首帧图片，推荐在 `content` 中传 `role=first_frame` 的 `image_url` 项，或使用 `image_urls` 传首帧图片。\n- `minimax-h3` 常用 `duration=5~15`、`resolution=1440p`；`hailuo-2.3` 常用 `duration=6` 或 `10`、`resolution=768p`。\n\n`minimax-h3` 示例：\n\n```json\n{\n  \"model\": \"minimax-h3\",\n  \"prompt\": \"A cinematic product video with smooth camera motion\",\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"Use the product image as reference and match the rhythm of the audio.\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://example.com/product.jpg\"\n      },\n      \"role\": \"reference_image\",\n      \"name\": \"product\"\n    },\n    {\n      \"type\": \"audio_url\",\n      \"audio_url\": {\n        \"url\": \"https://example.com/music.mp3\"\n      },\n      \"role\": \"reference_audio\",\n      \"name\": \"music\"\n    }\n  ],\n  \"duration\": 8,\n  \"resolution\": \"1440p\",\n  \"aspect_ratio\": \"16:9\",\n  \"generate_audio\": true\n}\n```\n\n`hailuo-2.3` 示例：\n\n```json\n{\n  \"model\": \"hailuo-2.3\",\n  \"prompt\": \"The camera slowly pushes in, natural motion and cinematic lighting.\",\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"The camera slowly pushes in, natural motion and cinematic lighting.\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://example.com/first-frame.jpg\"\n      },\n      \"role\": \"first_frame\",\n      \"name\": \"first\"\n    }\n  ],\n  \"duration\": 10,\n  \"resolution\": \"768p\",\n  \"aspect_ratio\": \"16:9\"\n}\n```\n\n- `mode=t2v`\n- 最小入参：`model + prompt`\n\n- `mode=i2v`\n- 最小入参：`model + prompt + image_url`\n\n- `mode=i2v_first_last`\n- 最小入参：`model + prompt + image_url + end_image_url`\n\n- `mode=reference_images`\n- 最小入参：`model + prompt + reference_images`\n\n- `mode=reference_material`\n- 最小入参：`model + prompt + (image_urls/video_urls/audio_urls 至少一种)`\n\n### Gemini Omni 调用说明\n\n- `gemini-omni` 是 new-api 对外公开的视频模型名，可直接走 `POST /v1/videos`。\n- `mode=t2v`：文生视频，最小入参为 `model + prompt`。\n- `mode=r2v`：参考图/参考素材生成，图片可放在 `image`、`image_url`、`images`、`image_urls`、`reference_images`、`input_reference` 或 `content` 中。\n- `mode=edit`：视频编辑，视频可放在 `video`、`video_url`、`videos` 或 `content` 中，也可同时传参考图。\n- 时长字段可用 `seconds` 或 `duration`，会自动匹配到 4 / 6 / 8 / 10 秒档。\n\nKling 4.0 可直接使用 Seedance 格式 content/duration/resolution/ratio/mode，或 OpenAI 视频格式 prompt/seconds/size/input_reference；两者都无需额外的 contents/settings/options。旧 contents/settings/options 信封仅作兼容。mode 可选 t2v（纯文本）、i2v（单张首帧）、i2v_first_last（首尾两帧）、reference_images（普通参考图）、reference_material（全能素材参考，音频须使用支持该能力的路由）。省略 mode 且没有显式工具时，有参考素材默认 reference_material，无任何参考素材默认 t2v。参考模式使用普通参考图角色，不把明确的首尾帧静默改成参考图；首尾帧请显式选择 i2v 或 i2v_first_last，并省略画幅参数。Kling 4.0 默认音画同出。全能参考模式支持公网音频 URL：/v1/videos 使用 audio_urls，Seedance 使用 content 的 audio_url 项；需使用支持音频素材的路由。三个原生专用入口当前不接收参考音频字段。\n\nVidu Q4：`vidu-q4` 固定 720p，`vidu-q4-540p` 固定 540p，支持生成 3～16 秒视频。至少需要 1 张图片，最多支持 15 张参考图；参考生成可附带最多 3 段 MP3 音频，每段 3～12 秒、最大 50MB。不支持纯文生、指定首尾帧或参考视频。多张图片用于共同参考，不表示首尾位置。可通过 `POST /v1/videos`、`POST /api/v3/contents/generations/tasks`，或 Vidu 格式 `POST /ent/v2/img2video`、`POST /ent/v2/reference2video` 创建任务。统一入口推荐使用 `mode=reference_images`；带音频时使用 `mode=reference_material`。参考音频可用 `audio_urls`，Seedance 格式也可用标准 `content` 的 `audio_url` 项；`audio` 布尔字段表示生成音频开关，与参考音频 URL 列表分别使用。分辨率须与模型名一致。\n\n### Magi-2 1080p\n\n`magi-2-1080p` 支持 OpenAI `/v1/videos` 和 Ark `/api/v3/contents/generations/tasks` 两种格式，分别通过对应路径的 `GET /{task_id}` 查询。固定 1080p，生成时长 4～30 秒。支持 16:9、9:16、1:1、4:3、3:4、21:9；1:1 输出为 1440×1440。参考模式最多 10 张图片、5 段视频、5 段音频，共 20 份素材。每段视频和音频为 2～30 秒，所有视频累计不超过 30 秒，所有音频累计不超过 30 秒。图片上限 30 MB，视频 200 MB，音频 15 MB。首尾帧模式不能混入其他图片、视频或音频参考。提示词可用 `<<<image_1>>>`、`<<<video_1>>>`、`<<<audio_1>>>` 按各类素材输入顺序引用。当前不提供独立 sand.ai 官方格式入口。\n\n```json\n{\n  \"model\": \"magi-2-1080p\",\n  \"prompt\": \"以 <<<image_1>>> 的彩色积木为主体，参考 <<<video_1>>> 的缓慢转动及 <<<audio_1>>> 的轻柔节奏。\",\n  \"seconds\": \"4\",\n  \"size\": \"1440x1440\",\n  \"image_urls\": [\n    \"https://example.com/blocks.png\"\n  ],\n  \"video_urls\": [\n    \"https://example.com/rotation.mp4\"\n  ],\n  \"audio_urls\": [\n    \"https://example.com/rhythm.wav\"\n  ]\n}\n```\n\n### HappyWan\n\n`happywan-480p`、`happywan`、`happywan-1080p` 分别固定为 480p、720p、1080p，支持 4～45 秒整数时长。支持 OpenAI `/v1/videos`、Ark `/api/v3/contents/generations/tasks`，以及 HappyHorse / Wan 官方格式 `/api/v1/services/aigc/video-generation/video-synthesis`。官方格式创建后使用 `GET /api/v1/tasks/{task_id}` 查询，OpenAI / Ark 在各自创建路径追加 `/{task_id}` 查询。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16。参考模式最多 50 张图片、10 段视频、10 段音频，共 70 份素材；音频参考应同时提供图片或视频。单段参考视频和音频建议为 2～45 秒，视频累计与音频累计各不超过 45 秒。提示词上限 20,000 字符，可用 `Image 1`、`Video 1`、`Audio 1` 在提示词中引用各类素材的输入顺序。首尾帧模式与多模态参考模式分开使用，首尾帧不能混入其他参考图、视频或音频。\n\nHappyHorse / Wan 官方格式也支持以上三个 HappyWan 模型：使用 `POST /api/v1/services/aigc/video-generation/video-synthesis` 创建，通过 `GET /api/v1/tasks/{task_id}` 查询；提示词和参考素材放在 `input.prompt`、`input.media`，输出参数放在 `parameters`。顶层 `input_video_seconds` 只估算预扣，实扣按可信参考视频总时长结算。\n\n```json\n{\n  \"model\": \"happywan-480p\",\n  \"input_video_seconds\": 6,\n  \"prompt\": \"以 Image 1 的彩色积木为主体，参考 Video 1 的缓慢运动和 Audio 1 的柔和节奏。\",\n  \"seconds\": \"4\",\n  \"resolution\": \"480p\",\n  \"aspect_ratio\": \"16:9\",\n  \"image_urls\": [\n    \"https://example.com/blocks.png\"\n  ],\n  \"video_urls\": [\n    \"https://example.com/motion.mp4\"\n  ],\n  \"audio_urls\": [\n    \"https://example.com/rhythm.wav\"\n  ]\n}\n```\n\n### 参考视频时长参数\n\n`input_video_seconds`\n\n可选，非负数字，单位秒，支持小数；填写本次所有参考视频的预计总时长，不得超过模型支持的参考视频总时长上限。此值仅用于预扣额度估算，不能作为最终扣费依据。显式传入的值小于 2 秒（包括 0）时，参考视频部分自动按 2 秒预扣，但仍会正常传递视频素材，并在成功后按服务端核验或可信回执中的参考视频总时长结算，多退少补。有参考视频但未传此字段时，以本次输出时长作为参考视频总时长预扣，例如输出 6 秒时按 6 秒输出加 6 秒参考视频预扣。参考视频总时长先合计，再四舍五入为整数秒（小数部分小于 0.5 舍去，达到 0.5 进 1）；预扣和成功后的可信时长结算均采用此规则，不逐段取整。原始可信小数时长仍保留用于核对；无参考视频时不叠加参考时长。仅对当前模型及分组已开启“参考视频计时长”的请求生效；未开启时保持原有计价。\n\n字段位于请求体顶层，与 model 同级。示例：实际提供 6 秒参考视频、要求输出 4 秒，input_video_seconds 传 0 时，先按 2 秒参考视频估算；最终仍以可信的 6 秒参考视频时长结算。图片、音频时长不计入本字段。\n\n```json\n{\n  \"input_video_seconds\": 0\n}\n```\n\n",
+        "public_description_md": "- `POST /v1/videos`：创建视频任务\n- `GET /v1/videos/{video_id}`：查询任务状态\n- `GET /v1/videos/{video_id}/content`：获取视频二进制内容\n\n当前对外不提供：\n- `GET /v1/videos`\n- `POST /v1/videos/{video_id}/remix`\n\n标准鉴权头：\n- `Content-Type: application/json`\n\n1. `POST /v1/videos` 创建任务，获取 `id`\n2. 轮询 `GET /v1/videos/{id}` 直到 `completed` 或 `failed`\n3. 完成后优先使用返回中的 `video_url`\n4. 如需统一下载，调用 `GET /v1/videos/{id}/content`\n\n核心参数：\n- `model: string`：必填，对外模型名\n- `prompt: string`：推荐，视频生成描述\n- `seconds: number|string`：可选，目标时长\n- `duration: number|string`：可选，时长别名\n- `size: string`：可选，输出尺寸\n- `mode: string`：可选，常见值 `t2v` `i2v` `i2v_first_last` `reference_material`\n\n常用兼容参数：\n- `aspect_ratio`\n- `ratio`\n- `quality`\n- `resolution`\n- `fps`\n- `image`\n- `image_url`\n- `image_urls`\n- `images`\n- `reference_images`\n- `input_reference`\n- `end_image_url`\n- `last_image_url`\n- `video_urls`\n- `audio_urls`\n- `function_mode`\n- `content`\n- `callback_url`\n- `external_task_id`\n\nKling 4.0 直接使用标准视频参数；具体请求格式见 4.6 节。\n\n### 4.1 Veo 系列\n\n说明：`stable`、`official` 等表示不同分组，不是对外 `model` 后缀；调用时请保持 `model` 为基础模型名，由账户或令牌分组决定实际走哪个分组。\n\n#### Veo 3.x 主模型\n\n- `veo3`\n- `veo3-fast`\n- `veo3-fast-frames`\n- `veo3-frames`\n- `veo3-pro`\n- `veo3-pro-frames`\n- `veo3.1`\n- `veo3.1-fast`\n- `veo3.1-pro`\n- `veo3.1-components`\n- `veo3.1-4k`\n- `veo3.1-pro-4k`\n\n建议：\n- 纯文生视频优先使用 `veo3*` / `veo3.1*` 主模型\n- 图生或参考生视频场景，建议显式传 `mode + image_url/reference_images`\n\n### 4.2 Sora 系列\n\n基础模型：\n- `sora-2`\n- `sora-2-pro`\n\n建议：\n- `sora-2*` 适合通用调用\n- 如需使用 `stable` / `official` 等分组，请保持 `model` 为基础模型名，不要在模型名后追加后缀。\n\n请求示例：\n\n```json\n{\n  \"size\": \"1280x720\",\n  \"images\": [\n    \"https://example.png\"\n  ],\n  \"model\": \"sora-2\",\n  \"prompt\": \"this is an example\",\n  \"duration\": 12,\n  \"fps\": \"24\",\n  \"seed\": \"20231024\",\n  \"mode\": \"i2v\"\n}\n```\n\n### 4.3 HappyHorse 系列\n\n对外模型：\n- `happyhorse-1.0`\n\n建议：\n- `happyhorse-1.0` 通过 `mode` 区分 `t2v`、`i2v`、`r2v`、`video_edit`。\n- Sora 兼容格式中参考图建议使用 `content` 数组传递媒体项。\n- 文本项使用 `type=text`，媒体项使用 `type=image_url` 并可配合 `role`、`name` 标识素材用途。\n\n请求示例：\n\n```json\n{\n  \"size\": \"720x1280\",\n  \"model\": \"happyhorse-1.0\",\n  \"mode\": \"r2v\",\n  \"prompt\": \"this is an example\",\n  \"duration\": 15,\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"this is an example\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://example.png\"\n      },\n      \"role\": \"reference_image\",\n      \"name\": \"image1\"\n    }\n  ],\n  \"parameters\": {\n    \"resolution\": \"720P\",\n    \"ratio\": \"9:16\",\n    \"duration\": 15,\n    \"seed\": 1\n  }\n}\n```\n\n### 4.4 Seedance 系列\n\n对外模型：\n- `doubao-seedance-1-0-lite-t2v-250428`\n- `doubao-seedance-1-0-lite-i2v-250428`\n- `doubao-seedance-1-0-pro-250528`\n- `doubao-seedance-1-0-pro-fast-251015`\n- `doubao-seedance-1-5-pro-251215`\n- `doubao-seedance-2-0-260128`\n- `doubao-seedance-2-0-fast-260128`\n\n建议：\n- 文生视频优先 `*-t2v-*` 或 `pro / fast`\n- 图生视频优先 `*-i2v-*`\n- 复杂参考素材场景优先使用 `content`\n\n请求示例：\n\n```json\n{\n  \"size\": \"1280x720\",\n  \"model\": \"doubao-seedance-2-0-fast-260128\",\n  \"prompt\": \"this is an example\",\n  \"duration\": 15,\n  \"fps\": \"24\",\n  \"seed\": \"20231024\",\n  \"mode\": \"reference_material\",\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"this is an example\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://example.png\"\n      },\n      \"role\": \"reference_image\",\n      \"name\": \"image1\"\n    },\n    {\n      \"type\": \"audio_url\",\n      \"audio_url\": {\n        \"url\": \"https://example.mp3\"\n      },\n      \"role\": \"reference_audio\",\n      \"name\": \"audio1\"\n    }\n  ]\n}\n```\n\n### 4.5 Grok 视频系列\n\n对外模型：\n- `grok-imagine-1.0-video`\n- `grok-imagine-video-1.5-preview`\n- `grok-video-3`\n\n常用参数：\n- `prompt`\n- `ratio` / `aspect_ratio`\n- `resolution` / `size`\n- `seconds` / `duration`\n- `image` / `image_url` / `input_reference`\n- `reference_images`\n\n示例：\n\n```json\n{\n  \"model\": \"grok-imagine-1.0-video\",\n  \"prompt\": \"雨夜霓虹街道上的电影感推镜，光影丰富，运动自然\",\n  \"reference_images\": [\n    \"https://example.com/ref-1.jpg\"\n  ],\n  \"seconds\": 10,\n  \"aspect_ratio\": \"16:9\",\n  \"resolution\": \"720P\"\n}\n```\n\n### 4.6 Kling 4.0 视频\n\n对外模型：`kling-4.0`（720p）、`kling-4.0-1080p`。原生格式可使用 `POST /text-to-video/kling-4.0`、`POST /image-to-video/kling-4.0`、`POST /omni-video/kling-4.0`，并通过 `GET /tasks?task_ids=任务ID` 查询。原生请求无需 `model`，由 `settings.resolution` 选择清晰度，默认1080p；原生参考图/视频类型为 `refer_image`、`feature_video`，创建返回 `data` 对象，查询返回 `data` 数组。可通过 `POST /api/v3/contents/generations/tasks` 或 `POST /v1/videos` 提交，分别通过对应路径的 `GET /{task_id}` 查询。OpenAI/Sora 直接使用 `prompt`、`seconds`、`size` 和 `input_reference`；Seedance 直接使用 `content` 与顶层 `duration/resolution/ratio/mode`，两者都无需额外 `contents/settings/options`。旧信封仍兼容：`contents` 中 `type=prompt` 为文本，`type=reference_image`、`reference_video` 为参考素材，`first_frame`、`last_frame` 为首尾帧。`kling-4.0` 对应 720p，`kling-4.0-1080p` 对应 1080p；请让 `settings.resolution` 与模型名一致。`settings` 中使用 `duration`（4–30 秒）、`resolution`（720p/1080p）、`aspect_ratio`（21:9、16:9、9:16、1:1）。当前接口最多支持 10 张参考图、5 段参考视频。Kling 4.0 默认音画同出。全能参考模式支持公网音频 URL：/v1/videos 使用 audio_urls，Seedance 使用 content 的 audio_url 项；需使用支持音频素材的路由。三个原生专用入口当前不接收参考音频字段。\n\n```json\n{\n  \"model\": \"kling-4.0\",\n  \"prompt\": \"A cinematic product shot\",\n  \"seconds\": \"4\",\n  \"size\": \"1280x720\",\n  \"input_reference\": \"https://example.com/product.jpg\"\n}\n```\n\n### 4.7 MiniMax / Hailuo 视频系列\n\n对外模型：\n- `minimax-h3`\n- `hailuo-2.3`\n\n建议：\n- `minimax-h3` 支持文生视频、图片参考和音频参考，推荐通过 `content` 混排文本与素材；也可使用 `image_urls`、`audio_urls` 等兼容字段。\n- `hailuo-2.3` 需要首帧图片，推荐在 `content` 中传 `role=first_frame` 的 `image_url` 项，或使用 `image_urls` 传首帧图片。\n- `minimax-h3` 常用 `duration=5~15`、`resolution=1440p`；`hailuo-2.3` 常用 `duration=6` 或 `10`、`resolution=768p`。\n\n`minimax-h3` 示例：\n\n```json\n{\n  \"model\": \"minimax-h3\",\n  \"prompt\": \"A cinematic product video with smooth camera motion\",\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"Use the product image as reference and match the rhythm of the audio.\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://example.com/product.jpg\"\n      },\n      \"role\": \"reference_image\",\n      \"name\": \"product\"\n    },\n    {\n      \"type\": \"audio_url\",\n      \"audio_url\": {\n        \"url\": \"https://example.com/music.mp3\"\n      },\n      \"role\": \"reference_audio\",\n      \"name\": \"music\"\n    }\n  ],\n  \"duration\": 8,\n  \"resolution\": \"1440p\",\n  \"aspect_ratio\": \"16:9\",\n  \"generate_audio\": true\n}\n```\n\n`hailuo-2.3` 示例：\n\n```json\n{\n  \"model\": \"hailuo-2.3\",\n  \"prompt\": \"The camera slowly pushes in, natural motion and cinematic lighting.\",\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"The camera slowly pushes in, natural motion and cinematic lighting.\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"image_url\": {\n        \"url\": \"https://example.com/first-frame.jpg\"\n      },\n      \"role\": \"first_frame\",\n      \"name\": \"first\"\n    }\n  ],\n  \"duration\": 10,\n  \"resolution\": \"768p\",\n  \"aspect_ratio\": \"16:9\"\n}\n```\n\n- `mode=t2v`\n- 最小入参：`model + prompt`\n\n- `mode=i2v`\n- 最小入参：`model + prompt + image_url`\n\n- `mode=i2v_first_last`\n- 最小入参：`model + prompt + image_url + end_image_url`\n\n- `mode=reference_images`\n- 最小入参：`model + prompt + reference_images`\n\n- `mode=reference_material`\n- 最小入参：`model + prompt + (image_urls/video_urls/audio_urls 至少一种)`\n\n### Gemini Omni 调用说明\n\n- `gemini-omni` 是 new-api 对外公开的视频模型名，可直接走 `POST /v1/videos`。\n- `mode=t2v`：文生视频，最小入参为 `model + prompt`。\n- `mode=r2v`：参考图/参考素材生成，图片可放在 `image`、`image_url`、`images`、`image_urls`、`reference_images`、`input_reference` 或 `content` 中。\n- `mode=edit`：视频编辑，视频可放在 `video`、`video_url`、`videos` 或 `content` 中，也可同时传参考图。\n- 时长字段可用 `seconds` 或 `duration`，会自动匹配到 4 / 6 / 8 / 10 秒档。\n\nKling 4.0 可直接使用 Seedance 格式 content/duration/resolution/ratio/mode，或 OpenAI 视频格式 prompt/seconds/size/input_reference；两者都无需额外的 contents/settings/options。旧 contents/settings/options 信封仅作兼容。mode 可选 t2v（纯文本）、i2v（单张首帧）、i2v_first_last（首尾两帧）、reference_images（普通参考图）、reference_material（全能素材参考，音频须使用支持该能力的路由）。省略 mode 且没有显式工具时，有参考素材默认 reference_material，无任何参考素材默认 t2v。参考模式使用普通参考图角色，不把明确的首尾帧静默改成参考图；首尾帧请显式选择 i2v 或 i2v_first_last，并省略画幅参数。Kling 4.0 默认音画同出。全能参考模式支持公网音频 URL：/v1/videos 使用 audio_urls，Seedance 使用 content 的 audio_url 项；需使用支持音频素材的路由。三个原生专用入口当前不接收参考音频字段。\n\nVidu Q4：`vidu-q4` 固定 720p，`vidu-q4-540p` 固定 540p，支持生成 3～16 秒视频。至少需要 1 张图片，最多支持 15 张参考图；参考生成可附带最多 3 段 MP3 音频，每段 3～12 秒、最大 50MB。不支持纯文生、指定首尾帧或参考视频。多张图片用于共同参考，不表示首尾位置。可通过 `POST /v1/videos`、`POST /api/v3/contents/generations/tasks`，或 Vidu 格式 `POST /ent/v2/img2video`、`POST /ent/v2/reference2video` 创建任务。统一入口推荐使用 `mode=reference_images`；带音频时使用 `mode=reference_material`。参考音频可用 `audio_urls`，Seedance 格式也可用标准 `content` 的 `audio_url` 项；`audio` 布尔字段表示生成音频开关，与参考音频 URL 列表分别使用。分辨率须与模型名一致。\n\n### Magi-2 1080p\n\n`magi-2-1080p` 支持 OpenAI `/v1/videos` 和 Ark `/api/v3/contents/generations/tasks` 两种格式，分别通过对应路径的 `GET /{task_id}` 查询。固定 1080p，生成时长 4～30 秒。支持 16:9、9:16、1:1、4:3、3:4、21:9；1:1 输出为 1440×1440。参考模式最多 10 张图片、5 段视频、5 段音频，共 20 份素材。每段视频和音频为 2～30 秒，所有视频累计不超过 30 秒，所有音频累计不超过 30 秒。图片上限 30 MB，视频 200 MB，音频 15 MB。首尾帧模式不能混入其他图片、视频或音频参考。提示词可用 `<<<image_1>>>`、`<<<video_1>>>`、`<<<audio_1>>>` 按各类素材输入顺序引用。当前不提供独立 sand.ai 官方格式入口。\n\n```json\n{\n  \"model\": \"magi-2-1080p\",\n  \"prompt\": \"以 <<<image_1>>> 的彩色积木为主体，参考 <<<video_1>>> 的缓慢转动及 <<<audio_1>>> 的轻柔节奏。\",\n  \"seconds\": \"4\",\n  \"size\": \"1440x1440\",\n  \"image_urls\": [\n    \"https://example.com/blocks.png\"\n  ],\n  \"video_urls\": [\n    \"https://example.com/rotation.mp4\"\n  ],\n  \"audio_urls\": [\n    \"https://example.com/rhythm.wav\"\n  ]\n}\n```\n\n### HappyWan\n\n`happywan-480p`、`happywan`、`happywan-1080p` 分别固定为 480p、720p、1080p，支持 4～45 秒整数时长。支持 OpenAI `/v1/videos`、Ark `/api/v3/contents/generations/tasks`，以及 HappyHorse / Wan 官方格式 `/api/v1/services/aigc/video-generation/video-synthesis`。官方格式创建后使用 `GET /api/v1/tasks/{task_id}` 查询，OpenAI / Ark 在各自创建路径追加 `/{task_id}` 查询。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16。参考模式最多 50 张图片、10 段视频、10 段音频，共 70 份素材；音频参考应同时提供图片或视频。单段参考视频和音频建议为 2～45 秒，视频累计与音频累计各不超过 45 秒。提示词上限 20,000 字符，可用 `Image 1`、`Video 1`、`Audio 1` 在提示词中引用各类素材的输入顺序。首尾帧模式与多模态参考模式分开使用，首尾帧不能混入其他参考图、视频或音频。\n\nHappyHorse / Wan 官方格式也支持以上三个 HappyWan 模型：使用 `POST /api/v1/services/aigc/video-generation/video-synthesis` 创建，通过 `GET /api/v1/tasks/{task_id}` 查询；提示词和参考素材放在 `input.prompt`、`input.media`，输出参数放在 `parameters`。顶层 `input_video_seconds` 只估算预扣，实扣按可信参考视频总时长结算。\n\n```json\n{\n  \"model\": \"happywan-480p\",\n  \"input_video_seconds\": 6,\n  \"prompt\": \"以 Image 1 的彩色积木为主体，参考 Video 1 的缓慢运动和 Audio 1 的柔和节奏。\",\n  \"seconds\": \"4\",\n  \"resolution\": \"480p\",\n  \"aspect_ratio\": \"16:9\",\n  \"image_urls\": [\n    \"https://example.com/blocks.png\"\n  ],\n  \"video_urls\": [\n    \"https://example.com/motion.mp4\"\n  ],\n  \"audio_urls\": [\n    \"https://example.com/rhythm.wav\"\n  ]\n}\n```\n\n### 参考视频时长参数\n\n`input_video_seconds`\n\n可选，非负数字，单位秒，支持小数；填写本次所有参考视频的预计总时长，不得超过模型支持的参考视频总时长上限。此值仅用于预扣额度估算，不能作为最终扣费依据。显式传入的值小于 2 秒（包括 0）时，参考视频部分自动按 2 秒预扣，但仍会正常传递视频素材，并在成功后按服务端核验或可信回执中的参考视频总时长结算，多退少补。有参考视频但未传此字段时，以本次输出时长作为参考视频总时长预扣，例如输出 6 秒时按 6 秒输出加 6 秒参考视频预扣。参考视频总时长先合计，再四舍五入为整数秒（小数部分小于 0.5 舍去，达到 0.5 进 1）；预扣和成功后的可信时长结算均采用此规则，不逐段取整。原始可信小数时长仍保留用于核对；无参考视频时不叠加参考时长。仅对当前模型及分组已开启“参考视频计时长”的请求生效；未开启时保持原有计价。\n\n字段位于请求体顶层，与 model 同级。示例：实际提供 6 秒参考视频、要求输出 4 秒，input_video_seconds 传 0 时，先按 2 秒参考视频估算；最终仍以可信的 6 秒参考视频时长结算。图片、音频时长不计入本字段。\n\n```json\n{\n  \"input_video_seconds\": 0\n}\n```\n\n{/* december-models:start */}\n\n### PixVerse V7\n\nPixVerse V7 提供 480p、720p、1080p、2K 四个固定分辨率模型，输出 4～60 秒整数时长。支持 OpenAI/Sora 和 Ark，两种格式均在提交路径后追加 /{task_id} 查询。未传 mode 时，有素材使用 reference_material，无素材使用 t2v。全能参考最多 30 图、5 视频、5 音频，合计 40 份；音频参考必须同时提供图片或视频。视频和音频累计时长各为 3～30 秒。显式 i2v 仅支持一张首帧，不支持首尾两图模式。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16、3:2、2:3。提示词最多 20,000 字符，可按顺序引用 Image 1、Video 1、Audio 1。input_video_seconds 仅用于预估；最终采用服务端核验的参考视频总时长。\n\n`pixverse-v7-480p`, `pixverse-v7`, `pixverse-v7-1080p`, `pixverse-v7-2k`\n\n`POST /v1/videos` · `POST /api/v3/contents/generations/tasks`\n\n`GET /v1/videos/{task_id}` · `GET /api/v3/contents/generations/tasks/{task_id}`\n\n`21:9` · `16:9` · `4:3` · `1:1` · `3:4` · `9:16` · `3:2` · `2:3`\n\n```json\n{\n  \"model\": \"pixverse-v7-480p\",\n  \"prompt\": \"彩色积木在柔和光线下缓慢旋转\",\n  \"aspect_ratio\": \"16:9\",\n  \"input_video_seconds\": 3,\n  \"seconds\": \"4\",\n  \"image_urls\": [\n    \"https://example.com/blocks.png\"\n  ],\n  \"video_urls\": [\n    \"https://example.com/motion.mp4\"\n  ],\n  \"audio_urls\": [\n    \"https://example.com/rhythm.wav\"\n  ]\n}\n```\n\n### Kling 4.5 Preview\n\nKling 4.5 Preview 提供 480p 样片和 1080p 两个模型，输出 4～45 秒整数时长。支持 OpenAI/Sora 和 Ark，并通过对应 GET 任务路径查询。未传 mode 时，零图为文生、一图为首帧、两图为首尾帧；超过两图、视频参考、音频参考均拒绝。明确要求全能参考 reference_material/reference_images 也会拒绝。可显式选择 t2v、i2v、i2v_first_last。Kling 4.0 仍保持默认全能参考的既有行为。画幅支持 21:9、16:9、4:3、1:1、3:4、9:16；提示词最多 22,000 字符。\n\n`kling-pre-4.5-480p`, `kling-pre-4.5-1080p`\n\n`POST /v1/videos` · `POST /api/v3/contents/generations/tasks` · `POST /text-to-video/kling-pre-4.5` · `POST /image-to-video/kling-pre-4.5`\n\n`GET /v1/videos/{task_id}` · `GET /api/v3/contents/generations/tasks/{task_id}`\n\n`21:9` · `16:9` · `4:3` · `1:1` · `3:4` · `9:16`\n\n```json\n{\n  \"model\": \"kling-pre-4.5-480p\",\n  \"prompt\": \"彩色积木在柔和光线下缓慢旋转\",\n  \"aspect_ratio\": \"16:9\",\n  \"seconds\": \"4\",\n  \"image_urls\": [\n    \"https://example.com/blocks.png\"\n  ]\n}\n```\n\n{/* december-models:end */}\n",
         "request_field_docs": {
           "model: string": "必填，对外模型名",
           "prompt: string": "推荐，视频生成描述",
@@ -10908,6 +11425,312 @@
       "drift_types": [],
       "doc_source": "",
       "interface_extension": {}
+    },
+    {
+      "id": "POST /text-to-video/kling-pre-4.5",
+      "method": "POST",
+      "path": "/text-to-video/kling-pre-4.5",
+      "summary": "Kling 4.5 Preview 文生视频",
+      "description": "使用 Bearer API Key；无需 model。settings.resolution 支持 480p 样片或 1080p，默认 1080p；settings.duration 为 4–45 秒整数，默认 10。文生传顶层 prompt；图生传 contents 中的 prompt、first_frame，可加一张 last_frame，各帧最多一张。图生不接受 settings.aspect_ratio，画幅沿首帧。拒绝全能参考、额外图片、视频及音频。文生画幅可用 21:9、16:9、9:16、1:1。options 可省略或为空；不支持回调、自定义任务ID或开启水印。使用返回的 data.id 查询 GET /tasks?task_ids=任务ID，结果位于 data[].outputs[].url。查询支持同一用户的 Kling 4.0 和 4.5 Preview 任务。",
+      "tags": [
+        "视频生成Kling格式"
+      ],
+      "needs_auth": true,
+      "path_params": [],
+      "query_params": [],
+      "header_params": [],
+      "body_params": [
+        {
+          "name": "settings",
+          "required": false,
+          "type": "object",
+          "description": ""
+        },
+        {
+          "name": "options",
+          "required": false,
+          "type": "object",
+          "description": "可省略、传空对象或明确关闭水印。"
+        },
+        {
+          "name": "prompt",
+          "required": true,
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "supported_models": [
+        "kling-pre-4.5-480p",
+        "kling-pre-4.5-1080p"
+      ],
+      "request_content_types": [
+        "application/json"
+      ],
+      "default_content_type": "application/json",
+      "default_cases": [
+        {
+          "__body": {
+            "settings": {
+              "resolution": "480p",
+              "duration": 4,
+              "aspect_ratio": "16:9"
+            },
+            "options": {},
+            "prompt": "Colorful shapes in soft studio lighting"
+          }
+        }
+      ],
+      "drift_status": "ok",
+      "drift_count": 0,
+      "drift_types": [],
+      "doc_source": "relay-openapi+contract-transform",
+      "interface_extension": {
+        "title": "Kling 4.5 Preview 文生视频",
+        "description": "使用 Bearer API Key；无需 model。settings.resolution 支持 480p 样片或 1080p，默认 1080p；settings.duration 为 4–45 秒整数，默认 10。文生传顶层 prompt；图生传 contents 中的 prompt、first_frame，可加一张 last_frame，各帧最多一张。图生不接受 settings.aspect_ratio，画幅沿首帧。拒绝全能参考、额外图片、视频及音频。文生画幅可用 21:9、16:9、9:16、1:1。options 可省略或为空；不支持回调、自定义任务ID或开启水印。使用返回的 data.id 查询 GET /tasks?task_ids=任务ID，结果位于 data[].outputs[].url。查询支持同一用户的 Kling 4.0 和 4.5 Preview 任务。",
+        "public_description_md": "使用 Bearer API Key；无需 model。settings.resolution 支持 480p 样片或 1080p，默认 1080p；settings.duration 为 4–45 秒整数，默认 10。文生传顶层 prompt；图生传 contents 中的 prompt、first_frame，可加一张 last_frame，各帧最多一张。图生不接受 settings.aspect_ratio，画幅沿首帧。拒绝全能参考、额外图片、视频及音频。文生画幅可用 21:9、16:9、9:16、1:1。options 可省略或为空；不支持回调、自定义任务ID或开启水印。使用返回的 data.id 查询 GET /tasks?task_ids=任务ID，结果位于 data[].outputs[].url。查询支持同一用户的 Kling 4.0 和 4.5 Preview 任务。",
+        "supported_models": [
+          "kling-pre-4.5-480p",
+          "kling-pre-4.5-1080p"
+        ],
+        "response_examples": [
+          {
+            "key": "success",
+            "summary": "成功",
+            "value": {
+              "code": 0,
+              "message": "SUCCEED",
+              "request_id": "request_example",
+              "data": {
+                "id": "task_example",
+                "status": "submitted",
+                "create_time": 1792710000000,
+                "update_time": 1792710000000,
+                "external_id": ""
+              }
+            }
+          }
+        ],
+        "request_content_types": [
+          "application/json"
+        ],
+        "presets": [
+          {
+            "key": "kling45_native_480p",
+            "label": "Kling 4.5 Preview 480p",
+            "description": "使用 Bearer API Key；无需 model。settings.resolution 支持 480p 样片或 1080p，默认 1080p；settings.duration 为 4–45 秒整数，默认 10。文生传顶层 prompt；图生传 contents 中的 prompt、first_frame，可加一张 last_frame，各帧最多一张。图生不接受 settings.aspect_ratio，画幅沿首帧。拒绝全能参考、额外图片、视频及音频。文生画幅可用 21:9、16:9、9:16、1:1。options 可省略或为空；不支持回调、自定义任务ID或开启水印。使用返回的 data.id 查询 GET /tasks?task_ids=任务ID，结果位于 data[].outputs[].url。查询支持同一用户的 Kling 4.0 和 4.5 Preview 任务。",
+            "models": [
+              "kling-pre-4.5-480p"
+            ],
+            "content_type": "application/json",
+            "cases": [
+              {
+                "__body": {
+                  "settings": {
+                    "resolution": "480p",
+                    "duration": 4,
+                    "aspect_ratio": "16:9"
+                  },
+                  "options": {},
+                  "prompt": "Colorful shapes in soft studio lighting"
+                }
+              }
+            ]
+          },
+          {
+            "key": "kling45_native_1080p",
+            "label": "Kling 4.5 Preview 1080p",
+            "description": "使用 Bearer API Key；无需 model。settings.resolution 支持 480p 样片或 1080p，默认 1080p；settings.duration 为 4–45 秒整数，默认 10。文生传顶层 prompt；图生传 contents 中的 prompt、first_frame，可加一张 last_frame，各帧最多一张。图生不接受 settings.aspect_ratio，画幅沿首帧。拒绝全能参考、额外图片、视频及音频。文生画幅可用 21:9、16:9、9:16、1:1。options 可省略或为空；不支持回调、自定义任务ID或开启水印。使用返回的 data.id 查询 GET /tasks?task_ids=任务ID，结果位于 data[].outputs[].url。查询支持同一用户的 Kling 4.0 和 4.5 Preview 任务。",
+            "models": [
+              "kling-pre-4.5-1080p"
+            ],
+            "content_type": "application/json",
+            "cases": [
+              {
+                "__body": {
+                  "settings": {
+                    "resolution": "1080p",
+                    "duration": 4,
+                    "aspect_ratio": "16:9"
+                  },
+                  "options": {},
+                  "prompt": "Colorful shapes in soft studio lighting"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "POST /image-to-video/kling-pre-4.5",
+      "method": "POST",
+      "path": "/image-to-video/kling-pre-4.5",
+      "summary": "Kling 4.5 Preview 首尾帧视频",
+      "description": "使用 Bearer API Key；无需 model。settings.resolution 支持 480p 样片或 1080p，默认 1080p；settings.duration 为 4–45 秒整数，默认 10。文生传顶层 prompt；图生传 contents 中的 prompt、first_frame，可加一张 last_frame，各帧最多一张。图生不接受 settings.aspect_ratio，画幅沿首帧。拒绝全能参考、额外图片、视频及音频。文生画幅可用 21:9、16:9、9:16、1:1。options 可省略或为空；不支持回调、自定义任务ID或开启水印。使用返回的 data.id 查询 GET /tasks?task_ids=任务ID，结果位于 data[].outputs[].url。查询支持同一用户的 Kling 4.0 和 4.5 Preview 任务。",
+      "tags": [
+        "视频生成Kling格式"
+      ],
+      "needs_auth": true,
+      "path_params": [],
+      "query_params": [],
+      "header_params": [],
+      "body_params": [
+        {
+          "name": "settings",
+          "required": false,
+          "type": "object",
+          "description": ""
+        },
+        {
+          "name": "options",
+          "required": false,
+          "type": "object",
+          "description": "可省略、传空对象或明确关闭水印。"
+        },
+        {
+          "name": "contents",
+          "required": true,
+          "type": "array",
+          "description": "必须同时包含非空prompt和支持的媒体；图生视频必须包含first_frame。first_frame/last_frame不能与refer_image/feature_video混用，否则返回400。各媒体数量限制见接口说明。"
+        }
+      ],
+      "supported_models": [
+        "kling-pre-4.5-480p",
+        "kling-pre-4.5-1080p"
+      ],
+      "request_content_types": [
+        "application/json"
+      ],
+      "default_content_type": "application/json",
+      "default_cases": [
+        {
+          "__body": {
+            "settings": {
+              "resolution": "480p",
+              "duration": 4
+            },
+            "options": {},
+            "contents": [
+              {
+                "type": "prompt",
+                "text": "Gentle motion between the two frames"
+              },
+              {
+                "type": "first_frame",
+                "url": "https://example.com/first.png"
+              },
+              {
+                "type": "last_frame",
+                "url": "https://example.com/last.png"
+              }
+            ]
+          }
+        }
+      ],
+      "drift_status": "ok",
+      "drift_count": 0,
+      "drift_types": [],
+      "doc_source": "relay-openapi+contract-transform",
+      "interface_extension": {
+        "title": "Kling 4.5 Preview 首尾帧视频",
+        "description": "使用 Bearer API Key；无需 model。settings.resolution 支持 480p 样片或 1080p，默认 1080p；settings.duration 为 4–45 秒整数，默认 10。文生传顶层 prompt；图生传 contents 中的 prompt、first_frame，可加一张 last_frame，各帧最多一张。图生不接受 settings.aspect_ratio，画幅沿首帧。拒绝全能参考、额外图片、视频及音频。文生画幅可用 21:9、16:9、9:16、1:1。options 可省略或为空；不支持回调、自定义任务ID或开启水印。使用返回的 data.id 查询 GET /tasks?task_ids=任务ID，结果位于 data[].outputs[].url。查询支持同一用户的 Kling 4.0 和 4.5 Preview 任务。",
+        "public_description_md": "使用 Bearer API Key；无需 model。settings.resolution 支持 480p 样片或 1080p，默认 1080p；settings.duration 为 4–45 秒整数，默认 10。文生传顶层 prompt；图生传 contents 中的 prompt、first_frame，可加一张 last_frame，各帧最多一张。图生不接受 settings.aspect_ratio，画幅沿首帧。拒绝全能参考、额外图片、视频及音频。文生画幅可用 21:9、16:9、9:16、1:1。options 可省略或为空；不支持回调、自定义任务ID或开启水印。使用返回的 data.id 查询 GET /tasks?task_ids=任务ID，结果位于 data[].outputs[].url。查询支持同一用户的 Kling 4.0 和 4.5 Preview 任务。",
+        "supported_models": [
+          "kling-pre-4.5-480p",
+          "kling-pre-4.5-1080p"
+        ],
+        "response_examples": [
+          {
+            "key": "success",
+            "summary": "成功",
+            "value": {
+              "code": 0,
+              "message": "SUCCEED",
+              "request_id": "request_example",
+              "data": {
+                "id": "task_example",
+                "status": "submitted",
+                "create_time": 1792710000000,
+                "update_time": 1792710000000,
+                "external_id": ""
+              }
+            }
+          }
+        ],
+        "request_content_types": [
+          "application/json"
+        ],
+        "presets": [
+          {
+            "key": "kling45_native_480p",
+            "label": "Kling 4.5 Preview 480p",
+            "description": "使用 Bearer API Key；无需 model。settings.resolution 支持 480p 样片或 1080p，默认 1080p；settings.duration 为 4–45 秒整数，默认 10。文生传顶层 prompt；图生传 contents 中的 prompt、first_frame，可加一张 last_frame，各帧最多一张。图生不接受 settings.aspect_ratio，画幅沿首帧。拒绝全能参考、额外图片、视频及音频。文生画幅可用 21:9、16:9、9:16、1:1。options 可省略或为空；不支持回调、自定义任务ID或开启水印。使用返回的 data.id 查询 GET /tasks?task_ids=任务ID，结果位于 data[].outputs[].url。查询支持同一用户的 Kling 4.0 和 4.5 Preview 任务。",
+            "models": [
+              "kling-pre-4.5-480p"
+            ],
+            "content_type": "application/json",
+            "cases": [
+              {
+                "__body": {
+                  "settings": {
+                    "resolution": "480p",
+                    "duration": 4
+                  },
+                  "options": {},
+                  "contents": [
+                    {
+                      "type": "prompt",
+                      "text": "Gentle motion between the two frames"
+                    },
+                    {
+                      "type": "first_frame",
+                      "url": "https://example.com/first.png"
+                    },
+                    {
+                      "type": "last_frame",
+                      "url": "https://example.com/last.png"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "key": "kling45_native_1080p",
+            "label": "Kling 4.5 Preview 1080p",
+            "description": "使用 Bearer API Key；无需 model。settings.resolution 支持 480p 样片或 1080p，默认 1080p；settings.duration 为 4–45 秒整数，默认 10。文生传顶层 prompt；图生传 contents 中的 prompt、first_frame，可加一张 last_frame，各帧最多一张。图生不接受 settings.aspect_ratio，画幅沿首帧。拒绝全能参考、额外图片、视频及音频。文生画幅可用 21:9、16:9、9:16、1:1。options 可省略或为空；不支持回调、自定义任务ID或开启水印。使用返回的 data.id 查询 GET /tasks?task_ids=任务ID，结果位于 data[].outputs[].url。查询支持同一用户的 Kling 4.0 和 4.5 Preview 任务。",
+            "models": [
+              "kling-pre-4.5-1080p"
+            ],
+            "content_type": "application/json",
+            "cases": [
+              {
+                "__body": {
+                  "settings": {
+                    "resolution": "1080p",
+                    "duration": 4
+                  },
+                  "options": {},
+                  "contents": [
+                    {
+                      "type": "prompt",
+                      "text": "Gentle motion between the two frames"
+                    },
+                    {
+                      "type": "first_frame",
+                      "url": "https://example.com/first.png"
+                    },
+                    {
+                      "type": "last_frame",
+                      "url": "https://example.com/last.png"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "DEFAULT_BASE_URL": "https://api.aiid.edu.kg",
