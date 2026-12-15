@@ -28,7 +28,10 @@ def test_final_prices_reference_usage_and_scoped_routes(scoped_database,monkeypa
         else:
             assert 'reference_video' not in rule
         endpoints=json.loads(importer._endpoints_json_for_model(model,importer._infer_model_tag(model)))
-        assert {v['path'] for v in endpoints.values()}==({'/v1/videos','/api/v3/contents/generations/tasks'} if model in VIDEO_PRICES else {'/v1/images/generations','/v1/images/edits','/v1/responses'})
+        expected=({'/v1/videos','/api/v3/contents/generations/tasks'} if model in VIDEO_PRICES else {'/v1/images/generations','/v1/images/edits','/v1/responses'})
+        if model.startswith('kling-pre-4.5'):
+            expected.update({'/text-to-video/kling-pre-4.5','/image-to-video/kling-pre-4.5'})
+        assert {v['path'] for v in endpoints.values()}==expected
     for key,values in original.items():
         if key in {'ModelPrice','ModelPriceByGroup','ModelRatio'}:
             for name,value in values.items():
@@ -42,3 +45,15 @@ def test_preview_allowlist_does_not_restore_retired_kling(scoped_database):
     importer,*_=scoped_database
     assert not importer._is_unsupported_kling_public_model('kling-pre-4.5-480p')
     assert importer._is_unsupported_kling_public_model('kling-v3')
+
+
+def test_brand_icons_and_explicit_kling_consolidation(scoped_database):
+    importer,*_=scoped_database
+    assert importer._infer_model_icon('pixverse-v7','PixVerse')=='PixVerse.Color'
+    assert importer._infer_model_icon('mj-v8.2','Midjourney')=='Midjourney'
+    vendors=[{'id':6,'name':'Kling','status':1},{'id':12,'name':'KlingAI','status':1}]
+    names=['kling-4.0','kling-4.0-1080p','kling-pre-4.5-480p','kling-pre-4.5-1080p','kling-3.0']
+    existing=[{'model_name':name,'vendor_id':12} for name in names]
+    bindings=importer._model_vendor_names(names,importer.DEFAULT_VENDOR_RULES,vendors,existing)
+    assert all(bindings[name]=='Kling' for name in names[:4])
+    assert bindings['kling-3.0']=='KlingAI'

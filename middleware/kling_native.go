@@ -14,7 +14,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// KlingNativeRequestConvert validates the supported Kling 4.0 subset before
+// KlingNativeRequestConvert validates the supported Kling native subset before
 // channel selection or billing, then uses the existing video relay pipeline.
 func KlingNativeRequestConvert() gin.HandlerFunc {
 	return func(c *gin.Context) {
@@ -72,8 +72,9 @@ func klingNativeObject(request map[string]any, key string) (map[string]any, erro
 }
 
 func normalizeKlingNativeRequest(path string, request map[string]any) (map[string]any, error) {
-	textOnly := path == "/text-to-video/kling-4.0"
-	imageOnly := path == "/image-to-video/kling-4.0"
+	preview := path == "/text-to-video/kling-pre-4.5" || path == "/image-to-video/kling-pre-4.5"
+	textOnly := path == "/text-to-video/kling-4.0" || path == "/text-to-video/kling-pre-4.5"
+	imageOnly := path == "/image-to-video/kling-4.0" || path == "/image-to-video/kling-pre-4.5"
 	if !textOnly && !imageOnly && path != "/omni-video/kling-4.0" {
 		return nil, fmt.Errorf("unsupported Kling endpoint")
 	}
@@ -98,16 +99,23 @@ func normalizeKlingNativeRequest(path string, request map[string]any) (map[strin
 	resolution := "1080p"
 	if value, exists := settings["resolution"]; exists {
 		resolution, _ = value.(string)
-		if resolution != "720p" && resolution != "1080p" {
+		if preview && resolution != "480p" && resolution != "1080p" {
+			return nil, fmt.Errorf("settings.resolution must be 480p or 1080p for Kling 4.5 preview")
+		}
+		if !preview && resolution != "720p" && resolution != "1080p" {
 			return nil, fmt.Errorf("settings.resolution must be 720p or 1080p")
 		}
 	}
 	duration := 10
+	maxDuration := 30
+	if preview {
+		maxDuration = 45
+	}
 	if value, exists := settings["duration"]; exists {
 		switch typed := value.(type) {
 		case float64:
-			if math.Trunc(typed) != typed || typed < 4 || typed > 30 {
-				return nil, fmt.Errorf("settings.duration supports integer seconds from 4 to 30")
+			if math.Trunc(typed) != typed || typed < 4 || typed > float64(maxDuration) {
+				return nil, fmt.Errorf("settings.duration supports integer seconds from 4 to %d", maxDuration)
 			}
 			duration = int(typed)
 		case string:
@@ -115,8 +123,8 @@ func normalizeKlingNativeRequest(path string, request map[string]any) (map[strin
 		default:
 			err = fmt.Errorf("invalid duration")
 		}
-		if err != nil || duration < 4 || duration > 30 {
-			return nil, fmt.Errorf("settings.duration supports integer seconds from 4 to 30")
+		if err != nil || duration < 4 || duration > maxDuration {
+			return nil, fmt.Errorf("settings.duration supports integer seconds from 4 to %d", maxDuration)
 		}
 	}
 	ratio := "16:9"
@@ -246,6 +254,9 @@ func normalizeKlingNativeRequest(path string, request map[string]any) (map[strin
 	model := "kling-4.0-1080p"
 	if resolution == "720p" {
 		model = "kling-4.0"
+	}
+	if preview {
+		model = "kling-pre-4.5-" + resolution
 	}
 	parameters := map[string]any{"duration": duration, "resolution": resolution}
 	tool := "omni_ref_video"

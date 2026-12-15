@@ -78,6 +78,9 @@ DEFAULT_VENDOR_DESCRIPTIONS = {
     "Kling(可灵)": "Managed by LiteLLM fallback importer",
     "MiniMax": "Managed by LiteLLM fallback importer",
     "Meta": "Meta Muse image and video generation models",
+    "PixVerse": "PixVerse video generation models",
+    "Midjourney": "Midjourney image generation models",
+    "Kling": "Kling video generation models",
 }
 VENDOR_ICON_MAP = {
     "Sand AI": "SandAI",
@@ -92,6 +95,9 @@ VENDOR_ICON_MAP = {
     "Kling(可灵)": "Kling.Color",
     "MiniMax": "Minimax.Color",
     "Meta": "Meta.Color",
+    "PixVerse": "PixVerse.Color",
+    "Midjourney": "Midjourney",
+    "Kling": "Kling.Color",
 }
 ALLOWED_MODEL_TAGS = ("对话", "绘画", "音频", "视频", "音乐")
 CHANNEL_NAME_BY_GROUP = {
@@ -1028,6 +1034,8 @@ def parse_litellm_fallbacks(
 
 def resolve_vendor(model_name: str, vendor_rules: Sequence[Dict[str, str]]) -> Optional[str]:
     lower_name = model_name.lower()
+    if lower_name in {'kling-4.0', 'kling-4.0-1080p', 'kling-pre-4.5-480p', 'kling-pre-4.5-1080p'}:
+        return 'Kling'
     if lower_name.startswith('pixverse-v7'):
         return 'PixVerse'
     if lower_name == 'mj-v8.2':
@@ -1443,6 +1451,10 @@ def _model_vendor_names(
     names: Dict[str, Optional[str]] = {}
     for model_name in standard_models:
         desired = resolve_vendor(model_name, vendor_rules)
+        # Explicitly approved consolidation; keep all unrelated brand bindings.
+        if model_name.lower() in {'kling-4.0', 'kling-4.0-1080p', 'kling-pre-4.5-480p', 'kling-pre-4.5-1080p'}:
+            names[model_name] = 'Kling'
+            continue
         if not desired:
             names[model_name] = desired
             continue
@@ -1871,6 +1883,11 @@ def _endpoints_json_for_model(model_name: str, tag: str) -> str:
                 endpoints[f"kling-{operation}"] = {
                     "path": f"/{operation}/kling-4.0",
                     "method": "POST",
+                }
+        if name in {'kling-pre-4.5-480p', 'kling-pre-4.5-1080p'}:
+            for operation in ('image-to-video', 'text-to-video'):
+                endpoints[f'kling-{operation}'] = {
+                    'path': f'/{operation}/kling-pre-4.5', 'method': 'POST',
                 }
         if name.startswith("happyhorse") or name.startswith("wan-3.0") or name in {"happywan", "happywan-480p", "happywan-1080p"}:
             endpoints["happyhorse-aliyun"] = {

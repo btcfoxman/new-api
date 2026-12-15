@@ -174,7 +174,7 @@ func KlingNativeTaskFetch(c *gin.Context) {
 			klingNativeEnvelope(c, http.StatusInternalServerError, "failed to read task", nil)
 			return
 		}
-		if !exists || (task.Properties.OriginModelName != "kling-4.0" && task.Properties.OriginModelName != "kling-4.0-1080p") {
+		if !exists || !klingNativeSupportedModel(task.Properties.OriginModelName) {
 			klingNativeEnvelope(c, http.StatusNotFound, "task not found", nil)
 			return
 		}
@@ -191,6 +191,15 @@ func KlingNativeTaskFetch(c *gin.Context) {
 	}
 	c.Set("kling_native_query_response", true)
 	klingNativeEnvelope(c, http.StatusOK, "success", tasks)
+}
+
+func klingNativeSupportedModel(name string) bool {
+	switch name {
+	case "kling-4.0", "kling-4.0-1080p", "kling-pre-4.5-480p", "kling-pre-4.5-1080p":
+		return true
+	default:
+		return false
+	}
 }
 
 func klingNativeTaskDuration(task *model.Task) string {
