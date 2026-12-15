@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: '22'
       - name: Install validators on the hosted runner
-        run: python -m pip install pytest==8.3.5 jsonschema==4.23.0
+        run: python -m pip install pytest==8.3.5 jsonschema==4.23.0 requests==2.32.5 PyYAML==6.0.3
       - name: Verify model endpoint contracts
         run: python -m pytest -q tools/newapi_docs_build/test_december_model_docs.py
       - name: Build and validate seven language artifacts
