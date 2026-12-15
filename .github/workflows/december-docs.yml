@@ -34,7 +34,7 @@ jobs:
           python - <<'PY'
           import hashlib,json,os,pathlib,subprocess
           root=pathlib.Path('generated-docs')
-          changed=subprocess.check_output(['git','-C',str(root),'diff','--name-only'],text=True).splitlines()
+          changed=subprocess.check_output(['git','-C',str(root),'diff','--name-only','-z']).decode().split('\0')[:-1]
           assert len(changed)==56, changed
           manifest={'revision':os.environ['GITHUB_SHA'],'run_id':os.environ['GITHUB_RUN_ID'],'files':{p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in changed}}
           pathlib.Path('docs-release-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
