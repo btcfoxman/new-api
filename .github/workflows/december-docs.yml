@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: btcfoxman/new-api-docs
-          ref: 0ffdc82
+          ref: 0ffdc827df9aa3491e8d269620f124cb38c97f9f
           path: generated-docs
       - uses: actions/setup-python@v5
         with:
