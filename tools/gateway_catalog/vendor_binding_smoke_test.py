@@ -19,7 +19,7 @@ def seed_brand_aliases(importer, config, path, *, exact_alias=False):
         [(number, name, "preserve vendor", "Kling.Color" if name != "Vidu" else "Vidu", 1, 1, 2, None)
          for number, name in vendors],
     )
-    for model, vendor_id in (("kling-4.0", 12), ("kling-4.0-1080p", 12), ("kling-3.0", 6)):
+    for model, vendor_id in (("kling-4.0", 12), ("kling-4.0-1080p", 12)):
         connection.execute(
             "INSERT INTO models (model_name,description,icon,tags,vendor_id,endpoints,status,sync_official,created_time,updated_time,name_rule) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
             [model, "Existing public description", "Kling.Color", "视频", vendor_id,
@@ -31,9 +31,9 @@ def seed_brand_aliases(importer, config, path, *, exact_alias=False):
     litellm = Path(cfg["litellm_config_path"])
     source = yaml.safe_load(litellm.read_text(encoding="utf-8"))
     source["model_list"].extend({"model_name": name} for name in (
-        "kling-3.0", "kling-image", "kling-omni-image", "vidu-q4", "vidu-q4-540p"))
+        "kling-pre-4.5-480p", "kling-pre-4.5-1080p", "vidu-q4", "vidu-q4-540p"))
     source["router_settings"]["fallbacks"].extend({name: []} for name in (
-        "kling-3.0", "kling-image", "kling-omni-image"))
+        "kling-pre-4.5-480p", "kling-pre-4.5-1080p", "vidu-q4", "vidu-q4-540p"))
     litellm.write_text(yaml.safe_dump(source), encoding="utf-8")
 
 
@@ -55,11 +55,11 @@ def test_full_reimport_consolidates_approved_kling_models_and_preserves_others(s
     assert brand_state(path) == before  # Planning must remain read-only.
     assert not plan["vendors"]["creates"]
     actions = {row["model_name"]: row for row in plan["models"]["actions"]}
-    for model, vendor_id in (("kling-4.0", 6), ("kling-4.0-1080p", 6), ("kling-3.0", 6)):
+    for model, vendor_id in (("kling-4.0", 6), ("kling-4.0-1080p", 6)):
         vendor_name = actions[model]["after"]["vendor_name"]
         assert plan["vendors"]["resolved_ids"][vendor_name] == vendor_id
-    expected_new_kling_vendor = 16 if exact_alias else 12
-    for model in ("kling-image", "kling-omni-image"):
+    expected_new_kling_vendor = 6
+    for model in ("kling-pre-4.5-480p", "kling-pre-4.5-1080p"):
         name = actions[model]["after"]["vendor_name"]
         assert plan["vendors"]["resolved_ids"][name] == expected_new_kling_vendor
     for model in ("vidu-q4", "vidu-q4-540p"):
@@ -71,9 +71,11 @@ def test_full_reimport_consolidates_approved_kling_models_and_preserves_others(s
     assert after["vendors"] == before["vendors"]
     for model, fields in before["models"].items():
         expected=list(fields)
-        if model in {'kling-4.0','kling-4.0-1080p'}:expected[4]=6
+        if model in {'kling-4.0','kling-4.0-1080p'}:
+            expected[4]=6
+            expected[1]=actions[model]['after']['description']
         assert after["models"][model] == tuple(expected)
-    for model in ("kling-image", "kling-omni-image"):
+    for model in ("kling-pre-4.5-480p", "kling-pre-4.5-1080p"):
         assert after["models"][model][4] == expected_new_kling_vendor
     for model in ("vidu-q4", "vidu-q4-540p"):
         assert after["models"][model][4] == 9
@@ -94,7 +96,7 @@ def test_unknown_vendor_name_is_not_guessed_as_kling(standard_database):
     assert plan["resolved_ids"] == {"KlingCloud": None}
 
 
-def test_inactive_existing_binding_is_kept_without_routing_new_models_to_it(standard_database):
+def test_inactive_klingai_binding_moves_only_approved_models_to_kling(standard_database):
     importer, config, path = standard_database
     seed_brand_aliases(importer, config, path)
     with sqlite3.connect(path) as connection:
@@ -104,6 +106,6 @@ def test_inactive_existing_binding_is_kept_without_routing_new_models_to_it(stan
     assert brand_state(path) == before
     actions = {row["model_name"]: row for row in plan["models"]["actions"]}
     assert actions["kling-4.0"]["after"]["vendor_name"] == "Kling"
-    assert actions["kling-image"]["after"]["vendor_name"] == "Kling"
+    assert actions["kling-pre-4.5-480p"]["after"]["vendor_name"] == "Kling"
     importer.apply_plan(plan, config, dry_run=False)
     assert brand_state(path)["vendors"] == before["vendors"]
