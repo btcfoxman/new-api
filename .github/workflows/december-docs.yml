@@ -1,5 +1,8 @@
 name: Build December model documentation
 on:
+  push:
+    branches: [feature/pixverse-kling-mj-20261215]
+    paths: [tools/newapi_docs_build/**, .github/workflows/december-docs.yml]
   workflow_dispatch:
 permissions:
   contents: read
