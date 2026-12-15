@@ -47,6 +47,19 @@ def test_preview_allowlist_does_not_restore_retired_kling(scoped_database):
     assert importer._is_unsupported_kling_public_model('kling-v3')
 
 
+def test_standard_import_discovers_all_december_litellm_aliases(scoped_database):
+    from pathlib import Path
+    importer,config,*_=scoped_database
+    routes=[{'model_name':name,'litellm_params':{'model':('sdlapi/' if name in VIDEO_PRICES else 'imgapi/')+name}}
+            for name in PRICES]
+    path=config.parent/'december-routes.yaml'
+    path.write_text(yaml.safe_dump({'model_list':routes,'router_settings':{'fallbacks':[]}}),encoding='utf-8')
+    source=yaml.safe_load((Path(__file__).parent/'config.yaml').read_text(encoding='utf-8-sig'))
+    assert set(PRICES)<=set(source['include_models'])
+    info=importer.parse_litellm_fallbacks(path,exclude_prefixes=[],exclude_models=[],include_models=list(PRICES))
+    assert set(PRICES)<=set(info['standard_models'])
+
+
 def test_native_endpoint_catalog_keys_cannot_overwrite_another_family(scoped_database):
     importer,*_=scoped_database
     mapping={}

@@ -25,6 +25,13 @@ include_models:
 - kling-4.0-1080p
 - vidu-q4
 - vidu-q4-540p
+- pixverse-v7-480p
+- pixverse-v7
+- pixverse-v7-1080p
+- pixverse-v7-2k
+- kling-pre-4.5-480p
+- kling-pre-4.5-1080p
+- mj-v8.2
 groups:
   default:
     billing_mode: per_call
