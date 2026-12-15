@@ -26,7 +26,7 @@ TARGET_PRICES = {
 # billing until an actual video-reference route and supported limit are available.
 # MiniMax was explicitly withdrawn from this price revision and stays untouched.
 # Omni accepts reference videos, but their input duration is not billed.
-OUTPUT_ONLY_MODELS = {"magi-2-1080p", "vidu-q4", "vidu-q4-540p", "omni-flash-1.2"}
+OUTPUT_ONLY_MODELS = {"vidu-q4", "vidu-q4-540p", "omni-flash-1.2"}
 
 
 def reverse_price(value):
@@ -41,7 +41,7 @@ def reference_enabled(name, vendor=""):
     if legacy_doubao(name):
         return False
     name = str(name).lower()
-    return name.startswith("sd-2-") or name.startswith("kling-4.0") or (
+    return name in {'pixverse-v7','pixverse-v7-480p','pixverse-v7-1080p','pixverse-v7-2k'} or name == "magi-2-1080p" or name.startswith("sd-2-") or name.startswith("kling-4.0") or (
         name.startswith("happywan") and str(vendor).lower() == "alibaba")
 
 
@@ -49,11 +49,13 @@ def reference_enabled(name, vendor=""):
 # Seedance/Wan/HappyWan follow the maintained provider reference_limits catalog.
 # Per-model configuration can override these when a routed provider expands limits.
 REFERENCE_TOTAL_SECONDS = (
+    ("pixverse-v7", 30),
     ("sd-2-0", 15), ("sd-2-5", 30), ("happywan", 45),
     ("wan-3.0", 15), ("happyhorse-1.0", 15), ("happyhorse-1.1", 15),
     # https://kling.ai/document-api/api/usage-guide/kling-4-0
     # Five video references share a combined 30-second limit.
     ("kling-4.0", 30),
+    ("magi-2-1080p", 30),
 )
 
 
@@ -160,3 +162,13 @@ def preserve_legacy_prices(after, before):
                 after[name] = deepcopy(before[name])
             else:
                 after.pop(name, None)
+
+
+def enable_reference_option(rules, model, group="default"):
+    """Enable only one reference rule; retain every existing price and group."""
+    updated = deepcopy(rules)
+    selected = (updated.get(model) or {}).get(group)
+    if not isinstance(selected, dict) or selected.get("billing_mode") != "per_second":
+        raise ValueError("An existing per-second model/group rule is required")
+    selected["reference_video"] = reference_rule(model)
+    return updated

@@ -24,6 +24,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 from urllib.parse import unquote, urlparse
+from december_models import PRICES as DECEMBER_PRICES, VIDEO_PRICES as DECEMBER_VIDEO_PRICES, DESCRIPTIONS as DECEMBER_DESCRIPTIONS, group_trace as december_group_trace
 
 try:
     import yaml  # type: ignore
@@ -889,7 +890,7 @@ def _enforce_group_price_floor(
 
 def _is_unsupported_kling_public_model(model_name: str) -> bool:
     name = re.sub(r"-(?:stable|official)$", "", str(model_name or "").strip().lower())
-    return name.startswith("kling") and name not in _KLING_4_PRICE_PER_SECOND_CNY
+    return name.startswith("kling") and name not in _KLING_4_PRICE_PER_SECOND_CNY and name not in DECEMBER_VIDEO_PRICES
 
 
 def _is_retired_kling_model(model_name: str) -> bool:
@@ -974,6 +975,9 @@ def parse_litellm_fallbacks(
         if not requested:
             continue
         actual = model_list_names.get(sd_public_model_name(requested).lower())
+        if not actual and requested in DECEMBER_PRICES:
+            # Direct video/image gateway channels do not require a LiteLLM route.
+            actual = requested
         if not actual:
             continue
         if _is_unsupported_kling_public_model(actual) or actual.lower() in exclude_model_set:
@@ -1024,6 +1028,10 @@ def parse_litellm_fallbacks(
 
 def resolve_vendor(model_name: str, vendor_rules: Sequence[Dict[str, str]]) -> Optional[str]:
     lower_name = model_name.lower()
+    if lower_name.startswith('pixverse-v7'):
+        return 'PixVerse'
+    if lower_name == 'mj-v8.2':
+        return 'Midjourney'
     for rule in vendor_rules:
         prefix = (rule.get("prefix") or "").strip().lower()
         if prefix and lower_name.startswith(prefix):
@@ -1733,6 +1741,8 @@ def _infer_billing_mode_from_match(match: Dict[str, Any]) -> str:
 
 def _infer_model_tag(model_name: str) -> str:
     name = model_name.lower()
+    if name in DECEMBER_PRICES:
+        return '视频' if name in DECEMBER_VIDEO_PRICES else '绘画'
     if name == "magi-2-1080p":
         return "视频"
     if name.startswith("minimax-h3") or name == "hailuo-2.3":
@@ -1764,6 +1774,8 @@ def _infer_model_tag(model_name: str) -> str:
 
 def _infer_model_description(model_name: str, tag: str) -> str:
     name = model_name.lower()
+    if name in DECEMBER_DESCRIPTIONS:
+        return DECEMBER_DESCRIPTIONS[name]
     if tag == "视频":
         return "视频生成模型；参数要点：prompt、image_url/input_reference、seconds(duration)、size(aspect_ratio)、model。"
     if tag == "绘画":
@@ -1835,6 +1847,7 @@ def _endpoints_json_for_model(model_name: str, tag: str) -> str:
         endpoints["openai-video"] = {"path": "/v1/videos", "method": "POST"}
         if (
             "seedance" in name
+            or name in DECEMBER_VIDEO_PRICES
             or name.startswith(("sd-2-0", "sd-2-5"))
             or name.startswith("wan-3.0")
             or name in {"gemini-omni", "omni-flash-1.2"}
@@ -2216,6 +2229,7 @@ _HAPPYWAN_PRICES_CNY = {"happywan-480p": 0.23, "happywan": 0.47, "happywan-1080p
 _CANVAS_PUBLIC_MODELS = {'sd-2-5-4k', 'sd-2-5-flash', 'sd-2-5-flash-480p', 'happyhorse-1.1', 'happyhorse-1.1-1080p', 'wan-3.0-prime', 'wan-3.0-prime-1080p', 'seedream-5.0-flash', 'seedream-5.0-pro', 'seedream-5.5', 'sd-music-1.0-preview'}
 _CANVAS_PUBLIC_MODELS |= set(_HAPPYWAN_PRICES_CNY) | {"sd-2-0-mini-480p"}
 _SCOPED_PUBLIC_MODELS = {"omni-flash-1.2", "nano-banana-2.1", "nano-banana-2-lite", "nano-banana-3", "muse-spark"} | _CANVAS_PUBLIC_MODELS | set(_KLING_4_PRICE_PER_SECOND_CNY) | set(_MAGI_2_PRICES_CNY) | set(TARGET_PRICES)
+_SCOPED_PUBLIC_MODELS |= set(DECEMBER_PRICES)
 _MAGI_2_DESCRIPTION = "Magi-2 1080P 视频生成模型，支持文生、图生、首尾帧及多模态参考，生成 4～30 秒视频；支持 16:9、9:16、1:1、4:3、3:4、21:9，最多 10 图、5 视频、5 音频，共 20 份参考素材。视频和音频各自累计不超过 30 秒，单段 2～30 秒。支持 OpenAI 视频与 Ark 任务格式。"
 
 
@@ -2268,6 +2282,7 @@ _BANANA_IMAGE_PUBLIC_PRICES = {
     "nano-banana-3": 0.08,
 }
 _GATEWAY_MODEL_DESCRIPTIONS = {
+    **DECEMBER_DESCRIPTIONS,
     "nano-banana-2.1": "Nano Banana 2.1 图像生成与编辑，支持文本生图和最多 10 张参考图；支持 1K、2K，两档同价 0.06 钻石/次。兼容 OpenAI 图片生成、编辑及 Responses 接口。",
     "nano-banana-2-lite": "Nano Banana 2 Lite 轻量图像生成与编辑，支持文本生图和最多 10 张参考图；支持 1K、2K，两档同价 0.05 钻石/次。兼容 OpenAI 图片生成、编辑及 Responses 接口。",
     "nano-banana-3": "Nano Banana 3 图像生成与编辑，支持文本生图和最多 14 张参考图、多种宽高比及 low/medium/high Thinking level；支持 1K、2K，两档同价 0.08 钻石/次。兼容 OpenAI 图片生成、编辑及 Responses 接口。",
@@ -2277,6 +2292,8 @@ _GATEWAY_MODEL_DESCRIPTIONS = {
 
 def _build_gateway_model_group_trace(model_name: str) -> Dict[str, Dict[str, Any]]:
     name = str(model_name).strip().lower()
+    if name in DECEMBER_PRICES:
+        return december_group_trace(name)
     if name == "muse-spark":
         return {"default": {
             "billing_mode": "per_token", "base_price": 0.6, "final_price": 0.6,

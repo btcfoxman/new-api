@@ -54,7 +54,7 @@ jobs:
           python -m pip install pytest==8.3.5 PyYAML==6.0.3
           python -m pytest -q tools/reference_billing_importer/reference_video_policy_test.py tools/reference_billing_importer/sd_short_alias_smoke_test.py tools/reference_billing_importer/reviewed_video_prices_test.py
       - name: Validate scoped image and chat catalog updates
-        run: python -m pytest -q tools/gateway_catalog/banana_muse_catalog_test.py tools/gateway_catalog/nano_banana_pricing_smoke_test.py tools/gateway_catalog/muse_pricing_smoke_test.py
+        run: python -m pytest -q tools/gateway_catalog/banana_muse_catalog_test.py tools/gateway_catalog/nano_banana_pricing_smoke_test.py tools/gateway_catalog/muse_pricing_smoke_test.py tools/gateway_catalog/december_models_test.py
       - name: Validate concurrent billing access
         run: go test -race -timeout 5m ./service ./model -run 'TestReference'
       - uses: oven-sh/setup-bun@v2
@@ -106,7 +106,7 @@ jobs:
       - name: Verify scoped metadata transactions and preserved billing rules
         run: python -m pytest -q tools/reference_billing_importer/metadata_only_test.py tools/reference_billing_importer/reference_video_policy_test.py tools/reference_billing_importer/sd_short_alias_smoke_test.py tools/reference_billing_importer/reviewed_video_prices_test.py
       - name: Verify public catalog wrapper and descriptions
-        run: python -m pytest -q tools/gateway_catalog/banana_muse_catalog_test.py tools/gateway_catalog/nano_banana_pricing_smoke_test.py tools/gateway_catalog/muse_pricing_smoke_test.py
+        run: python -m pytest -q tools/gateway_catalog/banana_muse_catalog_test.py tools/gateway_catalog/nano_banana_pricing_smoke_test.py tools/gateway_catalog/muse_pricing_smoke_test.py tools/gateway_catalog/december_models_test.py
   image_artifact:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.image_artifact_sha != '' }}
     runs-on: ubuntu-latest

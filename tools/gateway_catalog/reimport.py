@@ -71,6 +71,8 @@ def parse_args():
     parser.add_argument("--public-descriptions", action="store_true", help="Refresh display names and video duration/reference descriptions only.")
     parser.add_argument("--gateway-models", action="store_true",
                         help="Sync only Nano Banana 2.1 / 2 Lite / 3 and Muse Spark metadata, channel bindings and approved prices.")
+    parser.add_argument("--gateway-model", action="append", default=[], metavar="MODEL",
+                        help="Import only selected approved gateway models; repeat to bind video and image models to separate channels.")
     parser.add_argument("--reviewed-video-prices", action="store_true",
                         help="Apply only the reviewed video tariff list, reference policies and missing catalog bindings.")
     parser.add_argument("--only-metadata-model", action="append", default=[], metavar="MODEL",
@@ -105,7 +107,7 @@ def main():
     runtime = resolve_runtime_config(args.env)
 
     if args.public_descriptions:
-        if args.with_admin_seed or args.only_price_model or args.reviewed_video_prices or args.only_metadata_model or args.gateway_models or args.channel_id:
+        if args.with_admin_seed or args.only_price_model or args.reviewed_video_prices or args.only_metadata_model or args.gateway_models or args.gateway_model or args.channel_id:
             raise SystemExit("Description-only refresh cannot be combined with other import modes")
         import json
         importer_dir = tools_dir / "litellm_newapi_importer"
@@ -115,7 +117,7 @@ def main():
             importer_dir / "out" / "public-descriptions", dry_run=args.dry_run),ensure_ascii=False))
         return
 
-    if args.gateway_models:
+    if args.gateway_models or args.gateway_model:
         if args.with_admin_seed or args.only_price_model or args.reviewed_video_prices or args.only_metadata_model:
             raise SystemExit("Gateway catalog import cannot be combined with other import modes")
         if not args.channel_id:
@@ -130,6 +132,10 @@ def main():
         config["database_url"] = runtime["database_url"]
         config["litellm_config_path"] = str((root_dir / runtime["litellm_config"]).resolve())
         config["announcements_apply"] = False
+        models = sorted(set(args.gateway_model) or importer._GATEWAY_MODEL_DESCRIPTIONS)
+        if set(models) - set(importer._GATEWAY_MODEL_DESCRIPTIONS):
+            raise SystemExit('Selected gateway model has no approved public tariff')
+        config.setdefault('model_description_overrides', {}).update({name:importer._GATEWAY_MODEL_DESCRIPTIONS[name] for name in models})
         connection = importer.Database(runtime["database_url"])
         try:
             marks = ",".join([connection.placeholder] * len(args.channel_id))
@@ -145,7 +151,6 @@ def main():
             yaml.safe_dump(config, handle, allow_unicode=True, sort_keys=False)
             temporary = Path(handle.name)
         try:
-            models = sorted(importer._GATEWAY_MODEL_DESCRIPTIONS)
             plan = importer.build_plan(temporary, only_models=models, only_channel_ids=args.channel_id)
             if plan["billing"]["blockers"]:
                 raise ValueError("Scoped pricing blockers remain")
