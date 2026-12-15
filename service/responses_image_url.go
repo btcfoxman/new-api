@@ -15,7 +15,7 @@ func IsLikelyImageResponsesTask(modelName string, responseBody []byte) bool {
 		return true
 	}
 	modelName = strings.ToLower(modelName)
-	return strings.Contains(modelName, "image") || strings.Contains(modelName, "seedream") ||
+	return modelName == "mj-v8.2" || strings.Contains(modelName, "image") || strings.Contains(modelName, "seedream") ||
 		strings.Contains(modelName, "flux") || strings.Contains(modelName, "banana")
 }
 
