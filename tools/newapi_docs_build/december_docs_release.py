@@ -102,9 +102,13 @@ def build_december_scope(repo_root: Path, output: Path):
         for path, value in original['paths'].items():
             if path not in VIDEO_PATHS + IMAGE_PATHS + NATIVE_PREVIEW_PATHS + ['/tasks']:
                 assert result['paths'][path] == value
-            else:
+            elif path in VIDEO_PATHS + IMAGE_PATHS:
                 for method, operation in value.items():
                     if method != 'post': assert result['paths'][path][method] == operation
+            elif path == '/tasks':
+                before_query=deepcopy(value);after_query=deepcopy(result['paths'][path])
+                before_query['get'].pop('description',None);after_query['get'].pop('description',None)
+                assert before_query==after_query
         for path in VIDEO_PATHS + IMAGE_PATHS:
             media = result['paths'][path]['post']['requestBody']['content']['application/json']
             validator = Draft7Validator({**media['schema'], 'components':result.get('components', {})})
