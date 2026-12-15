@@ -1,0 +1,45 @@
+name: Build December model documentation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: btcfoxman/new-api-docs
+          ref: e2163f6
+          path: generated-docs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install validators on the hosted runner
+        run: python -m pip install pytest==8.3.5 jsonschema==4.23.0
+      - name: Verify model endpoint contracts
+        run: python -m pytest -q tools/newapi_docs_build/test_december_model_docs.py
+      - name: Build and validate seven language artifacts
+        run: |
+          python tools/newapi_docs_build/build_docs.py --only-model-family december --output generated-docs --validate-mintlify
+          git -C generated-docs diff --check
+          python - <<'PY'
+          import hashlib,json,os,pathlib,subprocess
+          root=pathlib.Path('generated-docs')
+          changed=subprocess.check_output(['git','-C',str(root),'diff','--name-only'],text=True).splitlines()
+          assert len(changed)==56, changed
+          manifest={'revision':os.environ['GITHUB_SHA'],'run_id':os.environ['GITHUB_RUN_ID'],'files':{p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in changed}}
+          pathlib.Path('docs-release-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+          PY
+      - name: Archive verified generated artifacts
+        run: tar --exclude=.git --exclude=node_modules --exclude=.mintlify -czf docs-release.tar.gz generated-docs tools/newapi_docs_build/test_docs.data.js docs-release-manifest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: december-docs-release
+          path: docs-release.tar.gz
+          retention-days: 14

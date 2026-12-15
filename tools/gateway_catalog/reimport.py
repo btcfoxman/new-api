@@ -132,7 +132,7 @@ def main():
         config["database_url"] = runtime["database_url"]
         config["litellm_config_path"] = str((root_dir / runtime["litellm_config"]).resolve())
         config["announcements_apply"] = False
-        models = sorted(set(args.gateway_model) or importer._GATEWAY_MODEL_DESCRIPTIONS)
+        models = sorted(set(args.gateway_model) or {'nano-banana-2.1', 'nano-banana-2-lite', 'nano-banana-3', 'muse-spark'})
         if set(models) - set(importer._GATEWAY_MODEL_DESCRIPTIONS):
             raise SystemExit('Selected gateway model has no approved public tariff')
         config.setdefault('model_description_overrides', {}).update({name:importer._GATEWAY_MODEL_DESCRIPTIONS[name] for name in models})
