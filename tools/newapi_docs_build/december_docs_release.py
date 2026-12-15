@@ -37,7 +37,7 @@ TEXT = {
   'Mỗi yêu cầu trả đúng bốn ảnh độc lập. Không truyền n thì mặc định 4; giá trị tường minh khác 4 bị từ chối. Các mô hình ảnh khác vẫn cố định n=1. Tối đa 20 ảnh tham chiếu, 1.024 ký tự; 1K/2K, tỷ lệ mặc định 1:1. quality: low, medium, high, xhigh; mặc định xhigh. Chỉ trả thành công khi đủ cả bốn ảnh.'],
 }
 HEADINGS = ['PixVerse V7', 'Kling 4.5 Preview', 'MJ V8.2']
-START, END = '<!-- december-models:start -->', '<!-- december-models:end -->'
+START, END = '{/* december-models:start */}', '{/* december-models:end */}'
 
 
 def section(language, path=None):
