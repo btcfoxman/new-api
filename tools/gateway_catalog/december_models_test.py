@@ -47,6 +47,19 @@ def test_preview_allowlist_does_not_restore_retired_kling(scoped_database):
     assert importer._is_unsupported_kling_public_model('kling-v3')
 
 
+def test_native_endpoint_catalog_keys_cannot_overwrite_another_family(scoped_database):
+    importer,*_=scoped_database
+    mapping={}
+    for model in ['kling-4.0','kling-4.0-1080p','kling-pre-4.5-480p','kling-pre-4.5-1080p']:
+        endpoints=json.loads(importer._endpoints_json_for_model(model,'视频'))
+        for key,value in endpoints.items():
+            assert key not in mapping or mapping[key]==value
+            mapping[key]=value
+    for operation in ['text-to-video','image-to-video']:
+        assert mapping['kling-'+operation]['path']=='/'+operation+'/kling-4.0'
+        assert mapping['kling-pre-4.5-'+operation]['path']=='/'+operation+'/kling-pre-4.5'
+
+
 def test_brand_icons_and_explicit_kling_consolidation(scoped_database):
     importer,*_=scoped_database
     assert importer._infer_model_icon('pixverse-v7','PixVerse')=='PixVerse.Color'

@@ -1886,7 +1886,9 @@ def _endpoints_json_for_model(model_name: str, tag: str) -> str:
                 }
         if name in {'kling-pre-4.5-480p', 'kling-pre-4.5-1080p'}:
             for operation in ('image-to-video', 'text-to-video'):
-                endpoints[f'kling-{operation}'] = {
+                # Pricing exposes one global type-to-path map. A distinct type
+                # prevents preview routes from overwriting Kling 4.0 links.
+                endpoints[f'kling-pre-4.5-{operation}'] = {
                     'path': f'/{operation}/kling-pre-4.5', 'method': 'POST',
                 }
         if name.startswith("happyhorse") or name.startswith("wan-3.0") or name in {"happywan", "happywan-480p", "happywan-1080p"}:
