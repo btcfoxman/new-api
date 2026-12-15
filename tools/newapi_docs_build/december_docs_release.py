@@ -105,7 +105,7 @@ def build_december_scope(repo_root: Path, output: Path):
                     if method != 'post': assert result['paths'][path][method] == operation
         for path in VIDEO_PATHS + IMAGE_PATHS:
             media = result['paths'][path]['post']['requestBody']['content']['application/json']
-            validator = Draft7Validator(media['schema'])
+            validator = Draft7Validator({**media['schema'], 'components':result.get('components', {})})
             for key, example in media['examples'].items():
                 if key.startswith('december_'): validator.validate(example['value'])
             if path in IMAGE_PATHS:

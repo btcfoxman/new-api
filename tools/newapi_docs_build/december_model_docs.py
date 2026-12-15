@@ -84,6 +84,8 @@ def augment_openapi(spec):
         if original.get('x-december-models'):
             original = original['anyOf'][0]
         else:
+            if '$ref' in original:
+                original = {'allOf':[original]}
             original.setdefault('allOf',[]).append({'not':{'properties':{'model':{'enum':models}},'required':['model']}})
         branches = [original]
         for model in models:
