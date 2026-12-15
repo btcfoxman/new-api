@@ -38,3 +38,30 @@ def test_mj_branch_cannot_escape_count_validation_through_a_legacy_ref():
     assert validator.is_valid({'model':'mj-v8.2','n':4})
     assert not validator.is_valid({'model':'mj-v8.2','n':1})
     assert validator.is_valid({'model':'other-model','n':1})
+
+
+def test_kling_preview_native_schemas_and_presets_preserve_kling4():
+    from kling_native_docs import native_paths, native_extensions
+    from kling_preview_docs import PATHS, MODELS, extend_native_paths, preview_body
+    paths=native_paths()
+    assert paths==extend_native_paths(paths)
+    for path in PATHS:
+        media=paths[path]['post']['requestBody']['content']['application/json']
+        validator=Draft7Validator(media['schema'])
+        assert set(media['examples'])=={'480p','1080p'}
+        for resolution in ['480p','1080p']:
+            body=preview_body(path,resolution);validator.validate(body)
+            body['settings']['duration']=45;validator.validate(body)
+            body['settings']['duration']=46;assert not validator.is_valid(body)
+            body['settings'].update(duration=4,resolution='720p');assert not validator.is_valid(body)
+        assert native_extensions()[path]['post']['supported_models']==MODELS
+    assert '/omni-video/kling-pre-4.5' not in paths
+    old=paths['/text-to-video/kling-4.0']['post']['requestBody']['content']['application/json']['schema']
+    assert old['properties']['settings']['properties']['duration']['maximum']==30
+    assert old['properties']['settings']['properties']['resolution']['enum']==['720p','1080p']
+    schema=paths[PATHS[1]]['post']['requestBody']['content']['application/json']['schema']
+    bad=preview_body(PATHS[1]);bad['contents'].append({'type':'first_frame','url':'https://example.com/extra.png'})
+    assert not Draft7Validator(schema).is_valid(bad)
+    for kind in ['refer_image','feature_video','refer_audio']:
+        bad=preview_body(PATHS[1]);bad['contents'][1]['type']=kind
+        assert not Draft7Validator(schema).is_valid(bad)

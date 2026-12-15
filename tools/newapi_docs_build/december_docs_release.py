@@ -7,6 +7,7 @@ import re
 from december_model_docs import (PIXVERSE, KLING_PREVIEW, VIDEOS, VIDEO_PATHS, IMAGE_PATHS,
     PIXVERSE_DESCRIPTION, KLING_PREVIEW_DESCRIPTION, MJ_DESCRIPTION,
     augment_openapi, extend_extensions, video_body, image_body)
+from kling_preview_docs import PATHS as NATIVE_PREVIEW_PATHS, extend_native_paths, publish_preview_pages
 
 # Reviewed translations: no online translation or changes to unrelated pages.
 TEXT = {
@@ -45,7 +46,7 @@ def section(language, path=None):
     parts = []
     for i in indexes:
         models = PIXVERSE if i == 0 else KLING_PREVIEW if i == 1 else ['mj-v8.2']
-        paths = VIDEO_PATHS if i < 2 else IMAGE_PATHS
+        paths = VIDEO_PATHS + NATIVE_PREVIEW_PATHS if i == 1 else VIDEO_PATHS if i == 0 else IMAGE_PATHS
         text = '### ' + HEADINGS[i] + '\n\n' + TEXT[language][i]
         text += '\n\n' + ', '.join('`' + m + '`' for m in models)
         text += '\n\n' + ' · '.join('`POST ' + p + '`' for p in paths)
@@ -86,19 +87,20 @@ def merge_spec(published, language):
                 if 'prompt' in body: body['prompt'] = 'Colorful shapes in soft studio lighting'
                 elif body.get('content'): body['content'][0]['text'] = 'Colorful shapes in soft studio lighting'
                 elif body.get('input'): body['input'][0]['content'][0]['text'] = 'Four geometric poster compositions'
-    return result
+    return {**result, 'paths':extend_native_paths(result['paths'],language)}
 
 
 def build_december_scope(repo_root: Path, output: Path):
     from jsonschema import Draft7Validator
     changed = []
+    specs = {}
     for language in TEXT:
         target = output / 'api-reference' / language / 'openapi.json'
         original = json.loads(target.read_text(encoding='utf-8-sig'))
         result = merge_spec(original, language)
         assert merge_spec(result, language) == result
         for path, value in original['paths'].items():
-            if path not in VIDEO_PATHS + IMAGE_PATHS:
+            if path not in VIDEO_PATHS + IMAGE_PATHS + NATIVE_PREVIEW_PATHS + ['/tasks']:
                 assert result['paths'][path] == value
             else:
                 for method, operation in value.items():
@@ -112,6 +114,7 @@ def build_december_scope(repo_root: Path, output: Path):
                 invalid = image_body(path); invalid['n'] = 1
                 assert not validator.is_valid(invalid)
         target.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        specs[language] = result
         changed.append(str(target.relative_to(output)))
         for page in ['models.mdx', 'overview.mdx']:
             target = output / language / page
@@ -125,6 +128,7 @@ def build_december_scope(repo_root: Path, output: Path):
             if endpoint:
                 target.write_text(replace_section(original_text, section(language, endpoint)), encoding='utf-8')
                 changed.append(str(target.relative_to(output)))
+    changed.extend(publish_preview_pages(output,specs))
     bundle = repo_root / 'tools/newapi_docs_build/test_docs.data.js'
     if bundle.exists():
         raw = bundle.read_text(encoding='utf-8-sig')
@@ -139,5 +143,19 @@ def build_december_scope(repo_root: Path, output: Path):
             ext = op.setdefault('interface_extension', {})
             ext['public_description_md'] = replace_section(ext.get('public_description_md', ''), section('cn', path))
             ext['presets'] = [p for p in ext.get('presets', []) if not p.get('key', '').startswith('december_')] + generated['presets']
+        from kling_native_docs import native_extensions
+        native = native_extensions()
+        payload['OPS'] = [op for op in payload['OPS'] if op.get('path') not in NATIVE_PREVIEW_PATHS]
+        for path in NATIVE_PREVIEW_PATHS:
+            op = deepcopy(next(op for op in payload['OPS'] if op['path']==path.replace('kling-pre-4.5','kling-4.0')))
+            extension=native[path]['post']
+            op.update(id='POST '+path,path=path,summary=extension['title'],description=extension['description'],
+                supported_models=extension['supported_models'],interface_extension=extension,
+                default_cases=extension['presets'][0]['cases'])
+            payload['OPS'].append(op)
+        for op in payload['OPS']:
+            if op.get('path')=='/tasks':
+                op.update(description=native['/tasks']['get']['description'],supported_models=native['/tasks']['get']['supported_models'])
+                op['interface_extension'].update(native['/tasks']['get'])
         bundle.write_text('window.TEST_DOCS_DATA = ' + json.dumps(payload, ensure_ascii=False, indent=2) + ';\n', encoding='utf-8-sig')
     return {'scope':'december','languages':list(TEXT),'files':changed,'unrelated_operations_preserved':True}

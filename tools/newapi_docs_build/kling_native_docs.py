@@ -4,6 +4,8 @@ from copy import deepcopy
 from typing import Any, Dict
 
 KLING_NATIVE_OPERATIONS = {
+    "/text-to-video/kling-pre-4.5": "post",
+    "/image-to-video/kling-pre-4.5": "post",
     "/text-to-video/kling-4.0": "post",
     "/image-to-video/kling-4.0": "post",
     "/omni-video/kling-4.0": "post",
@@ -21,6 +23,9 @@ KLING_NATIVE_TAG = "视频生成Kling格式"
 
 
 def native_body(path: str, resolution: str = "1080p") -> Dict[str, Any]:
+    if path.endswith('kling-pre-4.5'):
+        from kling_preview_docs import preview_body
+        return preview_body(path, resolution)
     body = {"settings": {"resolution": resolution, "duration": 10}, "options": {}}
     if path == "/text-to-video/kling-4.0":
         body["prompt"] = "A cinematic landscape with natural motion"
@@ -141,7 +146,8 @@ def native_paths() -> Dict[str, Any]:
             ]
         result[path] = {"post": {"summary": title, "operationId": "create_kling4_native_" + path.split('/')[1].replace('-', '_'), "tags": [KLING_NATIVE_TAG], "description": native_description(path), "requestBody": {"required": True, "content": {"application/json": {"schema": request_schema, "examples": {resolution: {"summary": resolution, "value": native_body(path, resolution)} for resolution in ("720p", "1080p")}}}}, "responses": {"200": _response(), "400": {"description": "请求参数无效或包含未支持字段。"}}}}
     result["/tasks"] = {"get": {"summary": "批量查询 Kling 任务", "operationId": "query_kling4_native_tasks", "tags": [KLING_NATIVE_TAG], "description": "使用创建接口返回的本站任务ID。task_ids为逗号分隔的1至100个唯一ID；只查询当前令牌所属用户的Kling 4.0任务。任意ID不存在、不属于当前用户或不是Kling 4.0任务时整体返回404。data始终为数组，完成后的outputs包含视频URL。不支持external_task_ids或POST /tasks列表查询。", "parameters": [{"name": "task_ids", "in": "query", "required": True, "schema": {"type": "string", "example": "task_example_1,task_example_2"}}], "responses": {"200": _response(query=True), "400": {"description": "task_ids缺失或参数无效。"}, "404": {"description": "任务不存在或不可访问。"}}}}
-    return result
+    from kling_preview_docs import extend_native_paths
+    return extend_native_paths(result)
 
 
 def _native_demo_presets(path: str) -> list[Dict[str, Any]]:
@@ -203,6 +209,15 @@ def native_extensions() -> Dict[str, Any]:
         if method == "post":
             extension["request_content_types"] = ["application/json"]
             extension["presets"] = [{"key": "kling4_native_" + resolution, "label": "Kling " + resolution, "description": "通过settings.resolution选择清晰度，无需model字段。", "models": ["kling-4.0" if resolution == "720p" else "kling-4.0-1080p"], "content_type": "application/json", "cases": [{"__body": native_body(path, resolution)}]} for resolution in ("720p", "1080p")]
+        if path.endswith('kling-pre-4.5'):
+            from kling_preview_docs import MODELS, preview_body
+            extension['supported_models'] = MODELS
+            extension['presets'] = [{'key':'kling45_native_'+resolution,'label':'Kling 4.5 Preview '+resolution,
+                'description':operation['description'],'models':[model],'content_type':'application/json',
+                'cases':[{'__body':preview_body(path,resolution)}]} for resolution,model in zip(['480p','1080p'],MODELS)]
+        elif path == '/tasks':
+            from kling_preview_docs import MODELS
+            extension['supported_models'] += MODELS
         demo_presets = _native_demo_presets(path)
         if demo_presets:
             extension["test_docs_presets"] = demo_presets

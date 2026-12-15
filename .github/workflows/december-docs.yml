@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: btcfoxman/new-api-docs
-          ref: e2163f62c5510589b95d49a48739c077251ad75e
+          ref: 0ffdc82
           path: generated-docs
       - uses: actions/setup-python@v5
         with:
@@ -35,7 +35,16 @@ jobs:
           import hashlib,json,os,pathlib,subprocess
           root=pathlib.Path('generated-docs')
           changed=subprocess.check_output(['git','-C',str(root),'diff','--name-only','-z']).decode().split('\0')[:-1]
-          assert len(changed)==56, changed
+          changed+=subprocess.check_output(['git','-C',str(root),'ls-files','--others','--exclude-standard','-z']).decode().split('\0')[:-1]
+          languages=['cn','zh-tw','en','fr','ja','ru','vi']
+          allowed={'docs.json',*[f'api-reference/{lang}/openapi.json' for lang in languages],*[f'{lang}/{page}.mdx' for lang in languages for page in ['models','overview']]}
+          endpoints=['/v1/videos','/api/v3/contents/generations/tasks','/v1/images/generations','/v1/images/edits','/v1/responses','/text-to-video/kling-pre-4.5','/image-to-video/kling-pre-4.5']
+          for name in changed:
+            if name not in allowed:
+              assert name.startswith('api-reference/') and name.endswith('.mdx'),name
+              header=(root/name).read_text().split('---',2)[1]
+              assert any(' POST '+endpoint+'"' in header for endpoint in endpoints),name
+          assert 14<=len(changed)<=71, changed
           manifest={'revision':os.environ['GITHUB_SHA'],'run_id':os.environ['GITHUB_RUN_ID'],'files':{p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in changed}}
           pathlib.Path('docs-release-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
           PY
