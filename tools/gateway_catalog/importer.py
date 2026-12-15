@@ -2302,9 +2302,9 @@ _BANANA_IMAGE_PUBLIC_PRICES = {
 }
 _GATEWAY_MODEL_DESCRIPTIONS = {
     **DECEMBER_DESCRIPTIONS,
-    "nano-banana-2.1": "Nano Banana 2.1 图像生成与编辑，支持文本生图和最多 10 张参考图；支持 1K、2K，两档同价 0.06 钻石/次。兼容 OpenAI 图片生成、编辑及 Responses 接口。",
-    "nano-banana-2-lite": "Nano Banana 2 Lite 轻量图像生成与编辑，支持文本生图和最多 10 张参考图；支持 1K、2K，两档同价 0.05 钻石/次。兼容 OpenAI 图片生成、编辑及 Responses 接口。",
-    "nano-banana-3": "Nano Banana 3 图像生成与编辑，支持文本生图和最多 14 张参考图、多种宽高比及 low/medium/high Thinking level；支持 1K、2K，两档同价 0.08 钻石/次。兼容 OpenAI 图片生成、编辑及 Responses 接口。",
+    "nano-banana-2.1": "Nano Banana 2.1 图像生成与编辑，支持文本生图和最多 10 张参考图；支持 1K、2K。兼容 OpenAI 图片生成、编辑及 Responses 接口。",
+    "nano-banana-2-lite": "Nano Banana 2 Lite 轻量图像生成与编辑，支持文本生图和最多 10 张参考图；支持 1K、2K。兼容 OpenAI 图片生成、编辑及 Responses 接口。",
+    "nano-banana-3": "Nano Banana 3 图像生成与编辑，支持文本生图和最多 14 张参考图、多种宽高比及 low/medium/high Thinking level；支持 1K、2K。兼容 OpenAI 图片生成、编辑及 Responses 接口。",
     "muse-spark": "Muse Spark 是 Meta 的对话模型，支持文本对话、代码辅助、OpenAI Chat Completions 与 Responses 接口及流式输出；按 Token 计费。",
 }
 
