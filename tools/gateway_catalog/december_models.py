@@ -11,7 +11,7 @@ DESCRIPTIONS = {
        for name,tier in [('pixverse-v7-480p','480p'),('pixverse-v7','720p'),('pixverse-v7-1080p','1080p'),('pixverse-v7-2k','2K')]},
     **{name: f'Kling 4.5 Preview {tier} 视频生成，支持 4～45 秒。未传 mode 时零图文生、一图首帧、两图首尾帧；最多两图，不支持全能参考、视频或音频参考。兼容 OpenAI/Sora、Ark 和 Kling 原生文生/图生端点。'
        for name,tier in [('kling-pre-4.5-480p','480p 样片'),('kling-pre-4.5-1080p','1080p')]},
-    'mj-v8.2': 'MJ V8.2 图像生成与参考图编辑，固定输出四张，未传 n 默认 4，显式非 4 拒绝；其他图片模型仍为单张。支持最多 20 张参考图及 1K/2K。支持同步 Images 生成、编辑和异步 Responses，每次完整四图请求共 0.36 钻石。',
+    'mj-v8.2': 'MJ V8.2 图像生成与参考图编辑，固定输出四张。支持最多 20 张参考图及 1K/2K。支持同步 Images 生成、编辑和异步 Responses，每次完整四图请求共 0.36 钻石。',
 }
 
 
