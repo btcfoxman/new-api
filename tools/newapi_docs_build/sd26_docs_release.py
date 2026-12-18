@@ -15,6 +15,15 @@ TEXT={
  'vi':'Seedance 2.6: 720p, 1080p, 4K; Flash: 720p, 1080p. Tên cơ bản là 720p; không thể đổi độ phân giải cố định của mẫu. Đầu ra nguyên 4–30 giây. Khi bỏ mode, tư liệu là tham chiếu đa năng; một hoặc hai ảnh không tự chuyển thành khung đầu/cuối. i2v nhận một khung đầu; i2v_first_last nhận hai khung, không kèm tư liệu khác. Bản thường: 30 ảnh, 10 video, 10 âm thanh; Flash: 10 ảnh, 5 video, 5 âm thanh. Hỗ trợ tham chiếu chỉ có âm thanh. Mỗi video/âm thanh 2–30 giây, tổng từng loại tối đa 30 giây. Khuyến nghị tối đa 15.000 ký tự. input_video_seconds chỉ là ước tính; tính phí theo thời lượng đầu vào và đầu ra do máy chủ xác minh với cùng đơn giá mỗi giây. Hỗ trợ OpenAI/Sora và Ark.',
 }
 START,END='{/* sd26:start */}','{/* sd26:end */}'
+ESTIMATE={
+ 'cn':'仅用于预估，结算采用服务端核验值。',
+ 'zh-tw':'僅用於估計，結算採用伺服器核驗值。',
+ 'en':'Estimate only; settlement uses the server-verified duration.',
+ 'fr':'Estimation uniquement ; la facturation utilise la durée vérifiée par le serveur.',
+ 'ja':'見積もり専用です。精算にはサーバーが検証した時間を使用します。',
+ 'ru':'Только оценка; расчёт использует длительность, проверенную сервером.',
+ 'vi':'Chỉ dùng để ước tính; thanh toán theo thời lượng do máy chủ xác minh.',
+}
 
 
 def section(language,path=None):
@@ -40,7 +49,9 @@ def merge_spec(original,language):
  for path in PATHS:
   op=result['paths'][path]['post'];op['description']=replace(op.get('description',''),section(language,path))
   media=op['requestBody']['content']['application/json']
-  for branch in media['schema']['anyOf'][1:]:branch['description']=TEXT[language]
+  for branch in media['schema']['anyOf'][1:]:
+   branch['description']=TEXT[language]
+   branch['properties']['input_video_seconds']['description']=ESTIMATE[language]
   for key,value in media['examples'].items():
    if not key.startswith('sd26_') or language in {'cn','zh-tw'}:continue
    body=value['value']
