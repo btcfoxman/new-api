@@ -55,6 +55,7 @@ DEFAULT_VENDOR_RULES = [
     {"prefix": "doubao-seedance", "vendor": "ByteDance"},
     {"prefix": "sd-2-0", "vendor": "ByteDance"},
     {"prefix": "sd-2-5", "vendor": "ByteDance"},
+    {"prefix": "sd-2-6", "vendor": "ByteDance"},
     {"prefix": "seedream-", "vendor": "ByteDance"},
     {"prefix": "doubao-seedream", "vendor": "ByteDance"},
     {"prefix": "wan-3.0", "vendor": "Alibaba"},
@@ -2239,7 +2240,7 @@ def _find_provider_match_for_aliases(
 
 _KLING_4_PRICE_PER_SECOND_CNY = {
     "kling-4.0": 0.4,
-    "kling-4.0-1080p": 0.58,
+    "kling-4.0-1080p": 0.65,
 }
 _KLING_4_DEFAULT_CHANNEL_NAME = "LLM-default"
 

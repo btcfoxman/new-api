@@ -8,7 +8,7 @@ from pathlib import Path
 import yaml
 
 import importer
-from reference_video_policy import TARGET_PRICES, reference_enabled, reference_rule, reverse_price
+from reference_video_policy import TARGET_PRICES, FINAL_PUBLIC_PRICES, reference_enabled, reference_rule, public_price
 
 
 def prepare_config(source, database_url, litellm_config, channel_ids, output):
@@ -54,7 +54,7 @@ def enforce_reviewed_scope(plan):
     for model, target in TARGET_PRICES.items():
         groups = plan["billing"]["model_price_by_group_after"][model]
         rule = groups["default"]
-        price = reverse_price(target)
+        price = public_price(model)
         expected = importer._normalize_price_for_group_ratio(price, ratio)
         if rule.get("billing_mode") != "per_second" or rule.get("base_price") != expected or rule.get("dimensions") != {"mode": "per_second", "price": expected}:
             raise ValueError("A reviewed price was overridden by another price source")
@@ -65,7 +65,7 @@ def enforce_reviewed_scope(plan):
             rule["reference_video"] = reference_rule(model)
         else:
             rule.pop("reference_video", None)
-        rows.append({"model": model, "discount_target": target,
+        rows.append({"model": model, "discount_target": None if model in FINAL_PUBLIC_PRICES else target,
                      "price_per_second": format(price, ".2f"),
                      "reference_video": enabled,
                      "max_reference_seconds": rule.get("reference_video", {}).get("max_seconds")})

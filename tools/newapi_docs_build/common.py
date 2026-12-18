@@ -123,6 +123,7 @@ PUBLIC_DOC_MODEL_GROUPS = [
     (
         "Seedance",
         [
+            "sd-2-6", "sd-2-6-1080p", "sd-2-6-4k", "sd-2-6-flash", "sd-2-6-flash-1080p",
             "sd-2-5-4k",
             "sd-2-5-flash",
             "sd-2-5-flash-480p",
@@ -213,6 +214,7 @@ SUPPORTED_WAN_MODELS = [
 ]
 
 SUPPORTED_SEEDANCE_MODELS = [
+    "sd-2-6", "sd-2-6-1080p", "sd-2-6-4k", "sd-2-6-flash", "sd-2-6-flash-1080p",
     "doubao-seedance-1-0-lite-i2v-250428",
     "doubao-seedance-1-0-lite-t2v-250428",
     "doubao-seedance-1-0-pro-250528",
@@ -227,6 +229,7 @@ SUPPORTED_SEEDANCE_MODELS = [
 ]
 
 SUPPORTED_V1_VIDEO_EXAMPLE_MODELS = {
+    'sd26': ['sd-2-6','sd-2-6-1080p','sd-2-6-4k','sd-2-6-flash','sd-2-6-flash-1080p'],
     'pixverse': ['pixverse-v7-480p','pixverse-v7','pixverse-v7-1080p','pixverse-v7-2k'],
     'kling_preview': ['kling-pre-4.5-480p','kling-pre-4.5-1080p'],
     "happywan": ["happywan-480p", "happywan", "happywan-1080p"],

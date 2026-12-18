@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from decimal import Decimal, ROUND_CEILING
+from sd26_models import UPDATED_PRICES
 
 DESCRIPTION = "参考视频输出同价"
 TARGET_PRICES = {
@@ -22,6 +23,9 @@ TARGET_PRICES = {
     "magi-2-1080p": "0.30",
 }
 
+# Later explicit final tariffs supersede the historical discount-derived prices.
+FINAL_PUBLIC_PRICES = {"kling-4.0-1080p": 0.65, **UPDATED_PRICES}
+
 # Vidu Q4 currently accepts images/audio only. The user deferred reference-video
 # billing until an actual video-reference route and supported limit are available.
 # MiniMax was explicitly withdrawn from this price revision and stays untouched.
@@ -31,6 +35,10 @@ OUTPUT_ONLY_MODELS = {"vidu-q4", "vidu-q4-540p", "omni-flash-1.2"}
 
 def reverse_price(value):
     return float((Decimal(str(value)) / Decimal("0.85")).quantize(Decimal("0.01"), rounding=ROUND_CEILING))
+
+
+def public_price(model):
+    return FINAL_PUBLIC_PRICES.get(model, reverse_price(TARGET_PRICES[model]))
 
 
 def legacy_doubao(name):
@@ -50,7 +58,7 @@ def reference_enabled(name, vendor=""):
 # Per-model configuration can override these when a routed provider expands limits.
 REFERENCE_TOTAL_SECONDS = (
     ("pixverse-v7", 30),
-    ("sd-2-0", 15), ("sd-2-5", 30), ("happywan", 45),
+    ("sd-2-0", 15), ("sd-2-5", 30), ("sd-2-6", 30), ("happywan", 45),
     ("wan-3.0", 15), ("happyhorse-1.0", 15), ("happyhorse-1.1", 15),
     # https://kling.ai/document-api/api/usage-guide/kling-4-0
     # Five video references share a combined 30-second limit.
@@ -79,7 +87,7 @@ def apply_config(config, vendor_for):
     overrides = pricing.setdefault("model_price_by_group_overrides", {})
     descriptions = config.setdefault("model_description_overrides", {})
     for model, target in TARGET_PRICES.items():
-        price = reverse_price(target)
+        price = public_price(model)
         current = overrides.setdefault(model, {}).get("default") or {}
         reference = current.get("reference_video")
         overrides[model]["default"] = {
