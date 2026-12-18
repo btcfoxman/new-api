@@ -2,6 +2,7 @@
 from sd26_models import PRICES as SD26_PRICES, DESCRIPTIONS as SD26_DESCRIPTIONS
 
 VIDEO_PRICES = {
+    "muse-video-2": 0.15,
     **SD26_PRICES,
     'pixverse-v7-480p': 0.18, 'pixverse-v7': 0.33,
     'pixverse-v7-1080p': 0.66, 'pixverse-v7-2k': 1.13,
@@ -9,6 +10,7 @@ VIDEO_PRICES = {
 }
 PRICES = {**VIDEO_PRICES, 'mj-v8.2': 0.36}
 DESCRIPTIONS = {
+    "muse-video-2": 'Muse Video 2 视频生成，固定 720p，支持 4～30 秒整数输出。支持文本与全能素材参考，最多 20 图、5 视频、5 音频，合计 30 份素材；参考视频每段至少 4 秒，合计不超过 30 秒。支持 16:9、9:16、4:3、3:4、1:1、21:9。未传 mode 时素材保持全能参考；不支持首尾帧、视频编辑或续写模式。兼容 OpenAI/Sora 与 Ark；参考视频输出同价。',
     **SD26_DESCRIPTIONS,
     **{name: f'PixVerse V7 视频生成，固定 {tier}，支持 4～60 秒；最多 30 图、5 视频、5 音频，共 40 份参考素材；每段参考音视频 3～30 秒，同类合计不超过 30 秒，音频参考需同时提供图片或视频。未传 mode 时使用全能参考；显式首帧模式仅支持一图。兼容 OpenAI/Sora 和 Ark；参考视频输出同价。'
        for name,tier in [('pixverse-v7-480p','480p'),('pixverse-v7','720p'),('pixverse-v7-1080p','1080p'),('pixverse-v7-2k','2K')]},

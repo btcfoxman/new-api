@@ -11,6 +11,7 @@ from kling_video_docs import kling_contents_body, kling_request_properties, klin
 from reference_video_usage_docs import augment_openapi as augment_reference_video_usage
 from happywan_video_docs import HAPPYWAN_MODELS, HAPPYWAN_DESCRIPTION
 from december_model_docs import augment_openapi as augment_december_models
+from muse2_docs import augment_openapi as augment_muse2_models
 from sd26_docs import augment_openapi as augment_sd26_models
 from kling_native_docs import KLING_LEGACY_DOC_OPERATIONS, KLING_NATIVE_OPERATIONS, native_paths
 from vidu_video_docs import VIDU_Q4_DESCRIPTION, VIDU_Q4_MODELS, enhance_vidu_q4_shared_parameters
@@ -2262,7 +2263,7 @@ def export_public_openapi(
     out = _replace_model_aliases(out, alias_to_canonical)
     out = retire_legacy_kling_models(out)
     out = augment_december_models(out)
-    out = augment_sd26_models(out)
+    out = augment_muse2_models(augment_sd26_models(out))
     out = _scrub_public_upstream_mentions(out)
     out = augment_reference_video_usage(out)
     out = scrub_public_billing_data(out)

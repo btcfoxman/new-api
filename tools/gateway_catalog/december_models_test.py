@@ -23,7 +23,7 @@ def test_final_prices_reference_usage_and_scoped_routes(scoped_database,monkeypa
         rule=after['options']['ModelPriceByGroup'][model]['default']
         assert rule['base_price']==pytest.approx(price/2)
         assert rule['billing_mode']==('per_second' if model in VIDEO_PRICES else 'per_call')
-        if model.startswith(('pixverse-v7', 'sd-2-6')):
+        if model == 'muse-video-2' or model.startswith(('pixverse-v7', 'sd-2-6')):
             assert rule['reference_video']=={'mode':'same_output','max_seconds':30.0,'default_seconds':30.0}
         else:
             assert 'reference_video' not in rule

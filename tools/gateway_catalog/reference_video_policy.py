@@ -49,7 +49,7 @@ def reference_enabled(name, vendor=""):
     if legacy_doubao(name):
         return False
     name = str(name).lower()
-    return name in {'pixverse-v7','pixverse-v7-480p','pixverse-v7-1080p','pixverse-v7-2k'} or name == "magi-2-1080p" or name.startswith("sd-2-") or name.startswith("kling-4.0") or (
+    return name == "muse-video-2" or name in {'pixverse-v7','pixverse-v7-480p','pixverse-v7-1080p','pixverse-v7-2k'} or name == "magi-2-1080p" or name.startswith("sd-2-") or name.startswith("kling-4.0") or (
         name.startswith("happywan") and str(vendor).lower() == "alibaba")
 
 
@@ -57,6 +57,7 @@ def reference_enabled(name, vendor=""):
 # Seedance/Wan/HappyWan follow the maintained provider reference_limits catalog.
 # Per-model configuration can override these when a routed provider expands limits.
 REFERENCE_TOTAL_SECONDS = (
+    ("muse-video-2", 30),
     ("pixverse-v7", 30),
     ("sd-2-0", 15), ("sd-2-5", 30), ("sd-2-6", 30), ("happywan", 45),
     ("wan-3.0", 15), ("happyhorse-1.0", 15), ("happyhorse-1.1", 15),
