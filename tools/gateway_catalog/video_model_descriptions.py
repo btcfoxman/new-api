@@ -29,6 +29,9 @@ def video_capability(model):
         return "当前接入固定 6 秒","文本或参考图片；当前链路不提供参考视频和参考音频"
     if name=="agnes-video-v2.0":
         return "按帧数和帧率控制；24 fps 时最高约 18 秒（帧数≤441，须满足 8n+1）","文本、单张或多张参考图片；当前链路不提供参考视频和参考音频"
+    if name.startswith(("sd-2-6", "doubao-seedance-2-6", "seedance-2.6")):
+        limits = "10 图、5 视频、5 音频，合计不超过 20 份" if "flash" in name else "30 图、10 视频、10 音频，合计不超过 50 份"
+        return "4～30 秒（整数秒）", "文本、首帧、首尾帧及全能参考；最多 " + limits + "；参考视频和音频每段 2～30 秒，同类累计不超过 30 秒；支持纯音频输入"
     if name.startswith(("sd-2-5", "doubao-seedance-2-5", "seedance-2.5")):
         return "4～30 秒", "文本、首尾帧及多模态参考；最多 30 图、10 视频、10 音频，合计不超过 50 份；参考视频和音频时长为 2～30 秒，支持纯音频输入"
     if name.startswith(("sd-2-", "doubao-seedance-2-0", "seedance-2.0")):
