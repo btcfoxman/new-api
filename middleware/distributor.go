@@ -218,6 +218,14 @@ func getModelRequest(c *gin.Context) (*ModelRequest, bool, error) {
 			modelRequest.Model = midjourneyModel
 		}
 		c.Set("relay_mode", relayMode)
+	} else if strings.HasPrefix(c.Request.URL.Path, "/v3/generation/") {
+		req, e := getModelFromRequest(c)
+		if e != nil {
+			return nil, false, e
+		}
+		modelRequest.Model = req.Model
+		c.Set("platform", string(constant.TaskPlatformTripo))
+		c.Set("relay_mode", relayconstant.RelayModeTripoSubmit)
 	} else if strings.Contains(c.Request.URL.Path, "/suno/") {
 		relayMode := relayconstant.Path2RelaySuno(c.Request.Method, c.Request.URL.Path)
 		if relayMode == relayconstant.RelayModeSunoFetch ||

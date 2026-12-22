@@ -818,6 +818,9 @@ func updateVideoSingleTask(ctx context.Context, adaptor TaskPollingAdaptor, ch *
 		return fmt.Errorf("parseTaskResult failed for task %s: %w", taskId, err)
 	}
 
+	if task.Platform == constant.TaskPlatformTripo && taskResult.TaskID != task.GetUpstreamTaskID() {
+		return fmt.Errorf("Tripo task identity mismatch")
+	}
 	logger.LogDebug(ctx, fmt.Sprintf("updateVideoSingleTask taskResult: %+v", taskResult))
 
 	now := time.Now().Unix()

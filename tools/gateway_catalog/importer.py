@@ -24,6 +24,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 from urllib.parse import unquote, urlparse
+from tripo_models import MODELS as TRIPO_MODELS, endpoints as tripo_endpoints
 from december_models import PRICES as DECEMBER_PRICES, VIDEO_PRICES as DECEMBER_VIDEO_PRICES, DESCRIPTIONS as DECEMBER_DESCRIPTIONS, group_trace as december_group_trace
 
 try:
@@ -1039,6 +1040,8 @@ def resolve_vendor(model_name: str, vendor_rules: Sequence[Dict[str, str]]) -> O
         return 'Kling'
     if lower_name.startswith('pixverse-v7'):
         return 'PixVerse'
+    if lower_name in TRIPO_MODELS:
+        return TRIPO_MODELS[lower_name][0]
     if lower_name == 'mj-v8.2':
         return 'Midjourney'
     for rule in vendor_rules:
@@ -1754,6 +1757,8 @@ def _infer_billing_mode_from_match(match: Dict[str, Any]) -> str:
 
 def _infer_model_tag(model_name: str) -> str:
     name = model_name.lower()
+    if name in TRIPO_MODELS:
+        return '3D'
     if name in DECEMBER_PRICES:
         return '视频' if name in DECEMBER_VIDEO_PRICES else '绘画'
     if name == "magi-2-1080p":
@@ -1854,6 +1859,8 @@ def _sanitize_tags(raw_tags: str, inferred_tag: str) -> str:
 
 def _endpoints_json_for_model(model_name: str, tag: str) -> str:
     name = model_name.lower()
+    if name in TRIPO_MODELS:
+        return json.dumps(tripo_endpoints(name), ensure_ascii=False)
     endpoints: Dict[str, Dict[str, str]] = {}
 
     if tag == "视频":
