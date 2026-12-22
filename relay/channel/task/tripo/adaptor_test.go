@@ -28,3 +28,30 @@ func TestTripo(t *testing.T) {
 		t.Fatal(e, r)
 	}
 }
+
+
+func TestSeed3DViews(t *testing.T) {
+	const url = "https://example.org/side.png"
+	for _, input := range []map[string]any{
+		{"front": url}, {"left": url, "front": url},
+		{"front": url, "back": url, "left": url, "right": url, "top": url, "bottom": url},
+	} {
+		body := map[string]any{"model": "sd3d-3.0", "input": input}
+		if err := validate("image-to-model", body); err != nil || len(body["input"].(map[string]any)) != len(input) {
+			t.Fatal(err)
+		}
+		body["model"] = "tripo-v3.1"
+		if validate("image-to-model", body) == nil {
+			t.Fatal("another model accepted views")
+		}
+	}
+	for _, bad := range []any{
+		map[string]any{"left": url}, map[string]any{"front": url, "url": url},
+		map[string]any{"front": url, "top": "file:///bad"}, map[string]any{"front": url, "bad": url},
+		map[string]any{"front": nil}, []string{url},
+	} {
+		if validate("image-to-model", map[string]any{"model": "sd3d-3.0", "input": bad}) == nil {
+			t.Fatal("invalid views accepted")
+		}
+	}
+}

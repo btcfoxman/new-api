@@ -55,8 +55,26 @@ func validate(action string, body map[string]any) error {
 		body["prompt"] = prompt
 	case "image-to-model":
 		input := body["input"]
-		if obj, ok := input.(map[string]any); ok && len(obj) == 1 {
-			input = obj["url"]
+		if obj, ok := input.(map[string]any); ok {
+			if raw, single := obj["url"]; single && len(obj) == 1 {
+				input = raw
+			} else {
+				if model != "sd3d-3.0" || obj["front"] == nil {
+					return invalid
+				}
+				for key, v := range obj {
+					switch key {
+					case "front", "back", "left", "right", "top", "bottom":
+						raw, _ := v.(string)
+						if !validURL(raw) {
+							return invalid
+						}
+					default:
+						return invalid
+					}
+				}
+				return nil
+			}
 		}
 		raw, _ := input.(string)
 		if !validURL(raw) {
