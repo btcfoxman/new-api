@@ -21,3 +21,20 @@ def test_tripo_models_and_statuses():
         media = spec["paths"][PATHS[2]]["get"]["responses"]["200"]["content"]["application/json"]
         Draft7Validator(media["schema"]).validate(media["example"])
         assert media["example"]["data"]["output"]["model_url"].endswith(".glb")
+
+
+def test_seed3d_named_views():
+    url = "https://example.org/p.png"
+    for lang in TITLES:
+        spec = {"paths": {}}
+        extend(spec, lang)
+        op = spec["paths"][PATHS[1]]["post"]
+        validator = Draft7Validator(op["requestBody"]["content"]["application/json"]["schema"])
+        for model in MODELS:
+            def accepts(value):
+                return validator.is_valid({"model": model, "input": value})
+            assert accepts(url) and accepts({"url": url})
+            assert accepts({"front": url, "left": url}) == (model == MODELS[0])
+            assert accepts(dict.fromkeys(("front", "back", "left", "right", "top", "bottom"), url)) == (model == MODELS[0])
+            assert not any(accepts(x) for x in ({"left": url}, {"front": url, "foo": url}, [], {"front": None}))
+        assert all(view in op["description"] for view in ("front", "back", "left", "right", "top", "bottom"))
