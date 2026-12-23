@@ -105,7 +105,7 @@ func TestTripoBodyPassthrough(t *testing.T) {
 		c, _ := gin.CreateTestContext(httptest.NewRecorder())
 		c.Request = httptest.NewRequest("POST", "/v3/generation/"+action, strings.NewReader(raw))
 		c.Request.Header.Set("Content-Type", "application/json")
-		info := &relaycommon.RelayInfo{}
+		info := &relaycommon.RelayInfo{TaskRelayInfo: &relaycommon.TaskRelayInfo{}}
 		if err := adapter.ValidateRequestAndSetAction(c, info); err != nil || info.Action != action {
 			t.Fatal(action, err)
 		}
