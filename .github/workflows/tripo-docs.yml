@@ -37,14 +37,19 @@ jobs:
           changed=subprocess.check_output(['git','-C',str(root),'diff','--name-only','-z']).decode().split('\0')[:-1]
           changed+=subprocess.check_output(['git','-C',str(root),'ls-files','--others','--exclude-standard','-z']).decode().split('\0')[:-1]
           languages=['cn','zh-tw','en','fr','ja','ru','vi']
-          allowed={'docs.json',*[f'api-reference/{lang}/openapi.json' for lang in languages],*[f'{lang}/{page}.mdx' for lang in languages for page in ['models','overview']]}
-          endpoints=['/v3/generation/text-to-model','/v3/generation/image-to-model','/v3/tasks/{task_id}']
-          for name in changed:
-            if name not in allowed:
-              assert name.startswith('api-reference/') and name.endswith('.mdx'),name
-              header=(root/name).read_text().split('---',2)[1]
-              assert any(' '+endpoint+'"' in header for endpoint in endpoints),name
-          assert set(changed)=={*[f'api-reference/{lang}/openapi.json' for lang in languages],*[f'{lang}/models.mdx' for lang in languages]},changed
+          allowed={'docs.json',*[f'api-reference/{lang}/openapi.json' for lang in languages],
+                   *[f'{lang}/models.mdx' for lang in languages],
+                   *[f'api-reference/{lang}/tripo/multiview-to-model.mdx' for lang in languages]}
+          assert set(changed) <= allowed,changed
+          navigation=json.loads((root/'docs.json').read_text())['navigation']['languages']
+          for lang in languages:
+            page=f'api-reference/{lang}/tripo/multiview-to-model'
+            endpoint='/v3/generation/multiview-to-model'
+            assert 'POST '+endpoint+'"' in (root/(page+'.mdx')).read_text()
+            section=next(item for item in navigation if item['language']==('zh-Hant' if lang=='zh-tw' else lang))
+            assert any(page in group.get('pages',[]) for group in section['tabs'][0]['groups'])
+            spec=json.loads((root/f'api-reference/{lang}/openapi.json').read_text())
+            assert 'post' in spec['paths'][endpoint]
           manifest={'revision':os.environ['GITHUB_SHA'],'run_id':os.environ['GITHUB_RUN_ID'],'files':{p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in changed}}
           pathlib.Path('docs-release-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
           PY

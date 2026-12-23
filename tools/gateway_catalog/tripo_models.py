@@ -13,5 +13,7 @@ def endpoints(model, prefix=""):
     if model != "sd3d-3.0":
         paths["tripo-text"] = {"path": prefix + "/v3/generation/text-to-model", "method": "POST"}
     paths["tripo-image"] = {"path": prefix + "/v3/generation/image-to-model", "method": "POST"}
+    if model == "sd3d-3.0":
+        paths["tripo-multiview"] = {"path": prefix + "/v3/generation/multiview-to-model", "method": "POST"}
     paths["tripo-query"] = {"path": prefix + "/v3/tasks/{task_id}", "method": "GET"}
     return paths

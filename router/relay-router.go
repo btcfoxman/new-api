@@ -181,6 +181,7 @@ func SetRelayRouter(router *gin.Engine) {
 	tripo := router.Group("/v3", middleware.RouteTag("relay"), middleware.SystemPerformanceCheck(), middleware.TokenAuth())
 	tripo.POST("/generation/text-to-model", middleware.Distribute(), controller.RelayTask)
 	tripo.POST("/generation/image-to-model", middleware.Distribute(), controller.RelayTask)
+	tripo.POST("/generation/multiview-to-model", middleware.Distribute(), controller.RelayTask)
 	tripo.GET("/tasks/:task_id", controller.FetchTripo)
 
 	relaySunoRouter := router.Group("/suno")

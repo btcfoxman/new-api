@@ -33,6 +33,8 @@ def test_final_prices_reference_usage_and_scoped_routes(scoped_database,monkeypa
             expected = {'/v3/generation/image-to-model', '/v3/tasks/{task_id}'}
             if model != 'sd3d-3.0':
                 expected.add('/v3/generation/text-to-model')
+            else:
+                expected.add('/v3/generation/multiview-to-model')
             assert importer.resolve_vendor(model, []) in {'ByteDance', 'Tripo', 'Hyper3D'}
         if model.startswith('kling-pre-4.5'):
             expected.update({'/text-to-video/kling-pre-4.5','/image-to-video/kling-pre-4.5'})

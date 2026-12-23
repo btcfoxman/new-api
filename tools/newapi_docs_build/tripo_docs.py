@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 
 MODELS = ("sd3d-3.0", "tripo-p2", "tripo-v3.1", "hyper-rodin-2.5")
-PATHS = ("/v3/generation/text-to-model", "/v3/generation/image-to-model", "/v3/tasks/{task_id}")
+PATHS = ("/v3/generation/text-to-model", "/v3/generation/image-to-model", "/v3/tasks/{task_id}", "/v3/generation/multiview-to-model")
 TITLES = {
     "cn": ("3D 模型生成", "文生 3D 模型", "图生 3D 模型", "查询 3D 任务",
            "使用 1 至 1024 个字符描述主体、外形、材质和颜色。", "单图可直接传一张公开的 JPEG 或 PNG 图片链接，不能同时传提示词。仅 `sd3d-3.0` 支持多视角，可在 `input` 对象中传入同一物体的 1 至 6 张图片链接。必填 `front`（正面），可选 `back`（背面）、`left`（左侧）、`right`（右侧）、`top`（顶部）、`bottom`（底部）。缺少的视角请省略。所有视角合成一个 GLB，按一次生成计费。",
@@ -27,41 +27,107 @@ TITLES = {
            "Mô tả chủ thể bằng 1–1024 ký tự.", "Gửi URL JPEG hoặc PNG công khai, không kèm mô tả. Chỉ `sd3d-3.0` nhận đối tượng `input` gồm 1–6 góc nhìn của cùng một vật thể. Bắt buộc có `front`. Các góc `back`, `left`, `right`, `top`, `bottom` là tùy chọn. Tất cả ảnh tạo một GLB và tính phí một lần.",
            "Tra cứu data.task_id bằng cùng tài khoản. Tải GLB tại data.output.model_url hoặc xem lỗi tại data.error_message."),
 }
-SLUGS = ("text-to-model", "image-to-model", "task-status")
+SLUGS = ("text-to-model", "image-to-model", "task-status", "multiview-to-model")
+
+
+DETAILS = {
+    "cn": ("多视图生成 3D", "同一物体的 2–6 张图片。每项只写一个视角，必须包含正面，视角不能重复。也可按以下顺序传四个地址，缺图填空字符串或 `null`。",
+           "几何精度", "纹理", "纹理精度", "平滑度", "可选参数", "默认值",
+           "关闭纹理时忽略纹理精度。模型不支持的档位回到默认值。只有 Seed3D 使用平滑度。"),
+    "zh-tw": ("多視角生成 3D", "同一物件的 2–6 張圖片。每項只填一個視角，須包含正面且不得重複。也可依下列順序傳四個網址，缺圖填空字串或 `null`。",
+              "幾何精度", "紋理", "紋理精度", "平滑度", "選用參數", "預設值",
+              "關閉紋理時忽略紋理精度。不支援的等級使用預設值。只有 Seed3D 使用平滑度。"),
+    "en": ("Multi-view to 3D", "Send 2–6 views of one object, one distinct view per entry, including the front. Alternatively send four URL slots in the order below. Use an empty string or `null` for missing views.",
+           "Geometry quality", "Texture", "Texture quality", "Smoothness", "Optional parameters", "Default",
+           "Disabling texture overrides texture quality. Unsupported levels use the default. Only Seed3D uses smoothness."),
+    "fr": ("Vues multiples vers 3D", "Envoyez 2 à 6 vues distinctes du même objet, dont la face avant. Indiquez une vue par entrée ou quatre URL dans l’ordre ci-dessous. Utilisez une chaîne vide ou `null` pour les vues absentes.",
+           "Qualité géométrique", "Texture", "Qualité de texture", "Lissage", "Paramètres facultatifs", "Par défaut",
+           "Désactiver la texture annule le réglage de sa qualité. Les niveaux non pris en charge utilisent la valeur par défaut. Seul Seed3D utilise le lissage."),
+    "ja": ("複数視点から 3D を生成", "同じ物体の正面を含む 2～6 枚を指定します。各要素に異なる視点を 1 つずつ指定するか、以下の順に 4 つの URL を指定します。画像がない位置には空文字列または `null` を指定します。",
+           "形状の精度", "テクスチャ", "テクスチャの品質", "滑らかさ", "任意のパラメータ", "既定値",
+           "テクスチャが無効の場合、品質設定は無視されます。未対応のレベルには既定値を使います。滑らかさは Seed3D のみに適用されます。"),
+    "ru": ("3D по нескольким ракурсам", "Отправьте 2–6 разных ракурсов одного объекта, включая вид спереди. Укажите один ракурс в каждом элементе или четыре URL в указанном ниже порядке. Пропуски обозначайте пустой строкой или `null`.",
+           "Качество геометрии", "Текстура", "Качество текстуры", "Сглаживание", "Необязательные параметры", "По умолчанию",
+           "При отключении текстуры её качество игнорируется. Для недоступных уровней используется значение по умолчанию. Сглаживание применяется только в Seed3D."),
+    "vi": ("Tạo 3D từ nhiều góc nhìn", "Gửi 2–6 góc nhìn khác nhau của cùng một vật thể, gồm mặt trước. Mỗi mục có một góc nhìn hoặc dùng bốn URL theo thứ tự bên dưới. Dùng chuỗi rỗng hoặc `null` cho ảnh thiếu.",
+           "Độ chi tiết hình học", "Kết cấu", "Chất lượng kết cấu", "Độ mịn", "Tham số tùy chọn", "Mặc định",
+           "Khi tắt kết cấu, chất lượng kết cấu bị bỏ qua. Mức không được hỗ trợ sẽ dùng giá trị mặc định. Chỉ Seed3D dùng độ mịn."),
+}
+VIEWS = ("front", "back", "left", "right", "top", "bottom")
+
+
+def controls(language):
+    _, _, geometry, texture, quality, smoothness, *_ = DETAILS[language]
+    return {
+        "geometry_quality": {"type": "string", "enum": ["low", "standard", "detailed"],
+                             "default": "standard", "description": geometry + " · `detailed` → sd3d-3.0, tripo-v3.1"},
+        "texture": {"type": "boolean", "default": True, "description": texture},
+        "texture_quality": {"type": "string", "enum": ["standard", "detailed"], "default": "standard",
+                            "description": quality + " · `detailed` → sd3d-3.0, tripo-p2, tripo-v3.1"},
+        "smoothness": {"type": "string", "enum": ["smooth", "micro"], "default": "smooth",
+                       "description": smoothness + " · sd3d-3.0"},
+    }
+
+
+def guide_options(language):
+    heading, default, note = DETAILS[language][-3:]
+    rows = ["### " + heading, "", note, ""]
+    for key, item in controls(language).items():
+        choices = ", ".join("`" + v + "`" for v in item.get("enum", ["true", "false"]))
+        initial = str(item["default"]).lower()
+        rows.append(f"- `{key}` · {item['description']} · {choices} · {default} `{initial}`")
+    return "\n".join(rows)
 
 
 def extend(spec, language):
     title, text, image, query, prompt, url, poll = TITLES[language]
+    multi, instructions = DETAILS[language][:2]
+    instructions += " " + "`[front, left, back, right]`" + "\n\n" + ", ".join(VIEWS)
+    options = controls(language)
     if title not in {tag["name"] for tag in spec.setdefault("tags", [])}:
         spec["tags"].append({"name": title})
     uri = {"type": "string", "format": "uri", "pattern": "^https?://", "maxLength": 8192}
     for i, path in enumerate(PATHS):
         method = "get" if i == 2 else "post"
-        models = list(MODELS[1:] if i == 0 else MODELS)
-        op = {"tags": [title], "summary": (text, image, query)[i], "operationId": "tripo_" + SLUGS[i].replace("-", "_"),
-              "description": (prompt, url, "")[i] + " " + poll}
+        models = list(MODELS[1:] if i == 0 else MODELS[:1] if i == 3 else MODELS)
+        op = {"tags": [title], "summary": (text, image, query, multi)[i], "operationId": "tripo_" + SLUGS[i].replace("-", "_"),
+              "description": (prompt, url, "", instructions)[i] + " " + poll}
         task = {"task_id": "task_example"}
         fields = {"task_id": {"type": "string"}}
-        if i < 2:
-            key = ("prompt", "input")[i]
+        if i != 2:
+            key = ("prompt", "input", None, "inputs")[i]
             op["description"] += "\n\n" + ", ".join("`" + n + "`" for n in models)
             setting = ({"type": "string", "minLength": 1, "maxLength": 1024} if i == 0 else
                        {"oneOf": [uri, {"type": "object", "required": ["url"], "additionalProperties": False, "properties": {"url": uri}}]})
             schema = {"type": "object", "required": ["model", key], "additionalProperties": False,
-                      "properties": {"model": {"type": "string", "enum": models}, key: setting}}
+                      "properties": {"model": {"type": "string", "enum": models}, key: setting, **options}}
             value = "A matte ceramic fox with a curled tail" if i == 0 else "https://example.org/fox.png"
             if i == 1:
-                views = ("front", "back", "left", "right", "top", "bottom")
+                views = VIEWS
                 mapping = {"type": "object", "required": ["front"], "additionalProperties": False,
                            "properties": {v: uri for v in views}}
                 schema = {"oneOf": [schema, {"type": "object", "required": ["model", "input"],
                           "additionalProperties": False, "properties": {
-                              "model": {"type": "string", "enum": ["sd3d-3.0"]}, "input": mapping}}]}
+                              "model": {"type": "string", "enum": ["sd3d-3.0"]}, "input": mapping, **options}}]}
                 example = {"model": "sd3d-3.0", "input": {
                     v: f"https://example.org/{v}.png" for v in ("front", "left")}}
                 op["description"] += "\n\n```json\n" + json.dumps(example, indent=2) + "\n```"
+            if i == 3:
+                named = {"type": "object", "minProperties": 1, "maxProperties": 1,
+                         "additionalProperties": False, "properties": {v: uri for v in VIEWS}}
+                slot = {**uri, "nullable": True, "pattern": "^https?://|^$"}
+                slot.pop("format")
+                schema["properties"][key] = {"oneOf": [
+                    {"type": "array", "items": named, "minItems": 2, "maxItems": 6, "uniqueItems": True},
+                    {"type": "array", "items": slot, "minItems": 4, "maxItems": 4},
+                ], "description": instructions}
+                value = [{v: f"https://example.org/{v}.png"} for v in ("front", "left")]
+            op["description"] += "\n\n" + guide_options(language)
+            settings = {"geometry_quality": "standard", "texture": True, "texture_quality": "standard"}
+            if i == 3:
+                settings.update(geometry_quality="detailed", smoothness="micro")
             op["requestBody"] = {"required": True, "content": {"application/json": {
-                "schema": schema, "example": {"model": models[0], key: value}}}}
+                "schema": schema, "example": {"model": models[0], key: value, **settings}}}}
         else:
             op["parameters"] = [{"name": "task_id", "in": "path", "required": True, "schema": {"type": "string"}}]
             fields.update(status={"type": "string", "enum": ["queued", "running", "success", "failed", "cancelled"]},
@@ -87,11 +153,12 @@ def publish(output):
         extend(spec, key)
         path.write_text(json.dumps(spec, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
         pages = []
+        labels = (*TITLES[key][1:4], DETAILS[key][0])
         for i, slug in enumerate(SLUGS):
             name = f"{prefix}/tripo/{slug}"
             page = root / (name + ".mdx")
             page.parent.mkdir(exist_ok=True)
-            label = TITLES[key][i + 1]
+            label = labels[i]
             method = "GET" if i == 2 else "POST"
             page.write_text(f'---\ntitle: "{label}"\nopenapi: "/{prefix}/openapi.json {method} {PATHS[i]}"\ngenerated: true\n---\n', encoding="utf8")
             pages.append(name)
@@ -101,10 +168,11 @@ def publish(output):
             section = ["{/* tripo:start */}", "## " + TITLES[key][0], TITLES[key][-1]]
             section.append(TITLES[key][5])
             for i, page in enumerate(pages):
-                section.append(f"[{TITLES[key][i+1]}](/{page}) · `{PATHS[i]}`")
+                section.append(f"[{labels[i]}](/{page}) · `{PATHS[i]}`")
             for model, brand in zip(MODELS, ["ByteDance Seed3D 3.0", "Tripo P2", "Tripo v3.1", "Hyper3D Rodin 2.5"]):
-                methods = TITLES[key][2] if model == MODELS[0] else " / ".join(TITLES[key][1:3])
+                methods = " / ".join((labels[1], labels[3])) if model == MODELS[0] else " / ".join(TITLES[key][1:3])
                 section.append(f"- `{model}` · {brand} · {methods} → GLB")
+            section.append(guide_options(key))
             guide.write_text(intro + "\n\n" + "\n\n".join(section) + "\n", encoding="utf8")
         groups = lang["tabs"][0]["groups"]
         groups[:] = [g for g in groups if g.get("group") != TITLES[key][0]]

@@ -34,10 +34,81 @@ func validURL(raw string) bool {
 	return e == nil && len(raw) <= 8192 && !strings.ContainsAny(raw, " \t\r\n") && u.User == nil && u.Hostname() != "" && (u.Scheme == "http" || u.Scheme == "https")
 }
 
+// Options are typed once at the API boundary. Model-specific capabilities
+// are resolved only by the Canvas adapters.
+func valid3DFields(body map[string]any, input string) bool {
+	if input == "" {
+		return false
+	}
+	if _, ok := body[input]; !ok {
+		return false
+	}
+	for key, v := range body {
+		switch key {
+		case "model", input:
+		case "geometry_quality":
+			if v != "low" && v != "standard" && v != "detailed" {
+				return false
+			}
+		case "texture_quality":
+			if v != "standard" && v != "detailed" {
+				return false
+			}
+		case "texture":
+			if _, ok := v.(bool); !ok {
+				return false
+			}
+		case "smoothness":
+			if v != "smooth" && v != "micro" {
+				return false
+			}
+		default:
+			return false
+		}
+	}
+	return true
+}
+
+// Tripo accepts either named entries or four positional slots.
+func seed3DInputs(raw any) map[string]any {
+	items, ok := raw.([]any)
+	if !ok || len(items) < 2 || len(items) > 6 {
+		return nil
+	}
+	slots := [...]string{"front", "left", "back", "right"}
+	views := map[string]any{}
+	_, named := items[0].(map[string]any)
+	for i, entry := range items {
+		if !named {
+			if len(items) != len(slots) {
+				return nil
+			}
+			if entry != nil && entry != "" {
+				views[slots[i]] = entry
+			}
+			continue
+		}
+		pair, ok := entry.(map[string]any)
+		if !ok || len(pair) != 1 {
+			return nil
+		}
+		for key, value := range pair {
+			if _, duplicate := views[key]; duplicate {
+				return nil
+			}
+			views[key] = value
+		}
+	}
+	if len(views) < 2 || views["front"] == nil {
+		return nil
+	}
+	return views
+}
+
 func validate(action string, body map[string]any) error {
 	invalid := fmt.Errorf("invalid Tripo generation parameters")
 	model, ok := body["model"].(string)
-	if !ok || len(body) != 2 {
+	if !ok || !valid3DFields(body, map[string]string{"text-to-model": "prompt", "image-to-model": "input", "multiview-to-model": "inputs"}[action]) {
 		return invalid
 	}
 	switch model {
@@ -53,8 +124,15 @@ func validate(action string, body map[string]any) error {
 			return invalid
 		}
 		body["prompt"] = prompt
-	case "image-to-model":
+	case "image-to-model", "multiview-to-model":
 		input := body["input"]
+		if action == "multiview-to-model" {
+			views := seed3DInputs(body["inputs"])
+			if model != "sd3d-3.0" || views == nil {
+				return invalid
+			}
+			input = views
+		}
 		if obj, ok := input.(map[string]any); ok {
 			if raw, single := obj["url"]; single && len(obj) == 1 {
 				input = raw

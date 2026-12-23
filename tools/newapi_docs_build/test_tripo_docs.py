@@ -38,3 +38,21 @@ def test_seed3d_named_views():
             assert accepts(dict.fromkeys(("front", "back", "left", "right", "top", "bottom"), url)) == (model == MODELS[0])
             assert not any(accepts(x) for x in ({"left": url}, {"front": url, "foo": url}, [], {"front": None}))
         assert all(view in op["description"] for view in ("front", "back", "left", "right", "top", "bottom"))
+
+
+def test_shared_controls_and_multiview():
+    for language in TITLES:
+        spec = {"paths": {}}
+        extend(spec, language)
+        for path in (PATHS[0], PATHS[1], PATHS[3]):
+            media = spec["paths"][path]["post"]["requestBody"]["content"]["application/json"]
+            validator = Draft7Validator(media["schema"])
+            body = dict(media["example"], texture=False, texture_quality="detailed", smoothness="micro")
+            validator.validate(body)
+            for invalid in ({"geometry_quality": "high"}, {"texture": 0}, {"smoothness": "high"}, {"pbr": True}):
+                assert not validator.is_valid({**body, **invalid})
+            if path == PATHS[3]:
+                assert not validator.is_valid(dict(body, model=MODELS[1]))
+                assert not validator.is_valid(dict(body, inputs=[body["inputs"][0]]))
+                assert not validator.is_valid(dict(body, inputs=[{"front": "https://example.org/a"}, {"bad": "x"}]))
+                validator.validate(dict(body, inputs=["https://example.org/a", "", "", "https://example.org/b"]))
