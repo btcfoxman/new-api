@@ -30,6 +30,7 @@ def test_final_prices_reference_usage_and_scoped_routes(scoped_database,monkeypa
         endpoints=json.loads(importer._endpoints_json_for_model(model,importer._infer_model_tag(model)))
         expected=({'/v1/videos','/api/v3/contents/generations/tasks'} if model in VIDEO_PRICES else {'/v1/images/generations','/v1/images/edits','/v1/responses'})
         if importer._infer_model_tag(model) == '3D':
+            assert importer._sanitize_tags('3D', importer._infer_model_tag(model)) == '3D'
             expected = {'/v3/generation/image-to-model', '/v3/tasks/{task_id}'}
             if model != 'sd3d-3.0':
                 expected.add('/v3/generation/text-to-model')

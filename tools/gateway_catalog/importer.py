@@ -101,7 +101,7 @@ VENDOR_ICON_MAP = {
     "Midjourney": "Midjourney",
     "Kling": "Kling.Color",
 }
-ALLOWED_MODEL_TAGS = ("对话", "绘画", "音频", "视频", "音乐")
+ALLOWED_MODEL_TAGS = ("对话", "绘画", "音频", "视频", "音乐", "3D")
 CHANNEL_NAME_BY_GROUP = {
     "default": "出海营LLM-default",
     "stable": "出海营LLM-stable",
