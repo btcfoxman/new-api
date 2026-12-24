@@ -40,6 +40,7 @@ include_models:
 - sd-2-6
 - sd-2-6-1080p
 - sd-2-6-4k
+- sd-2-6-flash-480p
 - sd-2-6-flash
 - sd-2-6-flash-1080p
 groups:
@@ -235,6 +236,9 @@ model_description_overrides:
   sd-2-6-4k: Seedance 2.6 视频生成，固定 4K，支持 4～30 秒整数时长。支持文生、首尾帧及全能参考，最多 30 图、10 视频、10
     音频，合计 50 份素材。支持纯音频参考，参考视频和音频各为 2～30 秒、同类累计不超过 30 秒。未传 mode 时使用全能参考，支持 OpenAI/Sora
     和 Ark；参考视频输出同价。
+  sd-2-6-flash-480p: Seedance 2.6 Flash 视频生成，固定 480P，支持 4～30 秒整数时长。支持文生、首尾帧及全能参考，最多 10
+    图、5 视频、5 音频，合计 20 份素材。支持纯音频参考，参考视频和音频各为 2～30 秒、同类累计不超过 30 秒。未传 mode 时使用全能参考，支持
+    OpenAI/Sora 和 Ark；参考视频输出同价。
   sd-2-6-flash: Seedance 2.6 Flash 视频生成，固定 720P，支持 4～30 秒整数时长。支持文生、首尾帧及全能参考，最多 10
     图、5 视频、5 音频，合计 20 份素材。支持纯音频参考，参考视频和音频各为 2～30 秒、同类累计不超过 30 秒。未传 mode 时使用全能参考，支持
     OpenAI/Sora 和 Ark；参考视频输出同价。
@@ -1000,14 +1004,26 @@ pricing:
           mode: same_output
           default_seconds: 30
           max_seconds: 30
-    sd-2-6-flash:
+    sd-2-6-flash-480p:
       default:
         billing_mode: per_second
-        base_price: 0.12
+        base_price: 0.10
         ignore_other_ratios: true
         dimensions:
           mode: per_second
-          price: 0.12
+          price: 0.10
+        reference_video:
+          mode: same_output
+          default_seconds: 30
+          max_seconds: 30
+    sd-2-6-flash:
+      default:
+        billing_mode: per_second
+        base_price: 0.15
+        ignore_other_ratios: true
+        dimensions:
+          mode: per_second
+          price: 0.15
         reference_video:
           mode: same_output
           default_seconds: 30

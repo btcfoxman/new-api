@@ -1,12 +1,12 @@
-"""Approved final SD tariffs (2026-12-18); no additional public markup."""
+"""Approved final SD tariffs; no additional public markup."""
 
 RESOLUTIONS = {
     'sd-2-6': '720p', 'sd-2-6-1080p': '1080p', 'sd-2-6-4k': '4k',
-    'sd-2-6-flash': '720p', 'sd-2-6-flash-1080p': '1080p',
+    'sd-2-6-flash-480p': '480p', 'sd-2-6-flash': '720p', 'sd-2-6-flash-1080p': '1080p',
 }
 PRICES = {
     'sd-2-6': 0.68, 'sd-2-6-1080p': 1.65, 'sd-2-6-4k': 2.58,
-    'sd-2-6-flash': 0.12, 'sd-2-6-flash-1080p': 0.5,
+    'sd-2-6-flash-480p': 0.10, 'sd-2-6-flash': 0.15, 'sd-2-6-flash-1080p': 0.5,
 }
 UPDATED_PRICES = {
     'sd-2-5': 0.65, 'sd-2-5-1080p': 1.6, 'sd-2-5-4k': 2.52,
