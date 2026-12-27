@@ -52,6 +52,7 @@ const (
 	RelayModeGemini
 
 	RelayModeResponsesCompact
+	RelayModeTripoSubmit
 )
 
 func Path2RelayMode(path string) int {

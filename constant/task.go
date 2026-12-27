@@ -3,6 +3,7 @@ package constant
 type TaskPlatform string
 
 const (
+	TaskPlatformTripo      TaskPlatform = "tripo"
 	TaskPlatformSuno       TaskPlatform = "suno"
 	TaskPlatformMidjourney              = "mj"
 	TaskPlatformResponses               = "responses"
