@@ -67,3 +67,40 @@ test('empty, unauthorized and interrupted downloads never create a file', async 
     );
   }
 });
+
+test('self exports open the HTTPS archive without an authenticated storage request', async () => {
+  const url = 'https://files.example.com/history.xlsx?a=b&v=2';
+  const response = (payload) => ({
+    get: async () => ({
+      status: 200,
+      data: new Blob([JSON.stringify(payload)], { type: 'application/json' }),
+    }),
+  });
+  const archive = (link) => response({ success: true, data: { archive_url: link } });
+  const previous = globalThis.document;
+  const clicks = [];
+  globalThis.document = {
+    createElement: () => ({
+      click() {
+        clicks.push([this.href, this.referrerPolicy]);
+      },
+    }),
+  };
+  try {
+    expect(await downloadRequestLogs(archive(url), false, {})).toBe('archive');
+    expect(
+      await downloadRequestLogs(response({ code: 'log_archive_split' }), false, {}),
+    ).toBe('split');
+    for (const [link, admin] of [
+      [url, true],
+      ['javascript:alert(1)', false],
+      ['https://user@example.com/file', false],
+    ]) {
+      await expect(downloadRequestLogs(archive(link), admin, {})).rejects.toThrow();
+    }
+    expect(clicks).toEqual([[url, 'no-referrer']]);
+  } finally {
+    if (previous === undefined) delete globalThis.document;
+    else globalThis.document = previous;
+  }
+});

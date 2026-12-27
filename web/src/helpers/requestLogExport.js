@@ -34,6 +34,26 @@ export async function downloadRequestLogs(api, admin, params) {
   });
   if (status === 204) return false;
 
+  // A configured historical export points to the complete, static workbook.
+  // Navigate directly so API headers and cookies are not sent to storage.
+  if (!admin && data.type.startsWith('application/json')) {
+    const result = JSON.parse(await data.text());
+    if (result.code === 'log_archive_split') return 'split';
+    const url = result.data?.archive_url;
+    if (result.success === true && typeof url === 'string') {
+      const target = new URL(url);
+      if (target.protocol === 'https:' && !target.username && !target.password) {
+        const link = document.createElement('a');
+        link.href = url;
+        link.rel = 'noreferrer noopener';
+        link.referrerPolicy = 'no-referrer';
+        link.download = '';
+        link.click();
+        return 'archive';
+      }
+    }
+  }
+
   // Auth errors can have HTTP 200. Interrupted CSV streams lack the final LF.
   if (!data.type.startsWith('text/csv') || (await data.slice(-1).text()) !== '\n') {
     throw new Error('Invalid request log export');

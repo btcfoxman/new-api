@@ -61,21 +61,50 @@ func TestRequestLogExportInvalidFilters(t *testing.T) {
 	}
 }
 
-func TestRequestLogExportScopeAndPagination(t *testing.T) {
+func setupLogExportDB(t *testing.T) *gorm.DB {
+	t.Helper()
 	db, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
 	require.NoError(t, err)
 	sqlDB, err := db.DB()
 	require.NoError(t, err)
-	defer sqlDB.Close()
+	t.Cleanup(func() { _ = sqlDB.Close() })
 	sqlDB.SetMaxOpenConns(1)
-	require.NoError(t, db.AutoMigrate(&model.Log{}))
+	require.NoError(t, db.AutoMigrate(&model.Log{}, &model.Option{}))
 	require.NoError(t, db.Exec("CREATE TABLE channels (id INTEGER PRIMARY KEY, name TEXT)").Error)
 	require.NoError(t, db.Exec("INSERT INTO channels VALUES (10, 'private-channel')").Error)
 	oldDB, oldLogs, oldCache := model.DB, model.LOG_DB, common.MemoryCacheEnabled
 	model.DB, model.LOG_DB, common.MemoryCacheEnabled = db, db, false
-	defer func() {
+	t.Cleanup(func() {
 		model.DB, model.LOG_DB, common.MemoryCacheEnabled = oldDB, oldLogs, oldCache
-	}()
+	})
+	return db
+}
+
+func TestRequestLogArchive(t *testing.T) {
+	db := setupLogExportDB(t)
+	const past = "start_timestamp=1796054398&end_timestamp=1796054399&user_id=8"
+	const mixed = "start_timestamp=1796054399&end_timestamp=1796054400"
+	const live = "start_timestamp=1796054400&end_timestamp=1796054401"
+	require.NoError(t, db.Create(&model.Option{Key: "User_Req_Log_8", Value: "https://example.com/other.csv"}).Error)
+	require.Equal(t, http.StatusNoContent, runLogExport(ExportUserRequestLogs, past).Code)
+	option := model.Option{Key: "User_Req_Log_7", Value: "https://example.com/archive.csv?v=1&n=2"}
+	require.NoError(t, db.Create(&option).Error)
+	w := runLogExport(ExportUserRequestLogs, past)
+	require.JSONEq(t, `{"success":true,"data":{"archive_url":"https://example.com/archive.csv?v=1&n=2"},"message":""}`, w.Body.String())
+	require.Contains(t, w.Header().Get("Cache-Control"), "no-store")
+	require.Equal(t, http.StatusNoContent, runLogExport(ExportAllRequestLogs, past).Code)
+	require.Equal(t, http.StatusNoContent, runLogExport(ExportUserRequestLogs, live).Code)
+	require.Contains(t, runLogExport(ExportUserRequestLogs, mixed).Body.String(), "log_archive_split")
+	for _, link := range []string{"javascript:alert(1)", "https://user@example.org/x", "invalid"} {
+		require.NoError(t, db.Model(&option).Update("value", link).Error)
+		require.NotContains(t, runLogExport(ExportUserRequestLogs, past).Body.String(), "archive_url")
+	}
+	require.NoError(t, db.Delete(&option).Error)
+	require.Equal(t, http.StatusNoContent, runLogExport(ExportUserRequestLogs, past).Code)
+}
+
+func TestRequestLogExportScopeAndPagination(t *testing.T) {
+	db := setupLogExportDB(t)
 
 	logs := []model.Log{
 		{UserId: 7, CreatedAt: 100, Type: model.LogTypeTopup, Content: "topup"},

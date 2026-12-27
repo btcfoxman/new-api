@@ -1206,6 +1206,8 @@
     "导入配置": "Importer la configuration",
     "导入配置失败: ": "Échec de l'importation de la configuration : ",
     "导出": "Exporter",
+    "请以 2026 年 12 月 1 日 00:00（UTC+8）为界分两次导出": "Exportez séparément les données avant et à partir du 1er décembre 2026 à 00:00 (UTC+8).",
+    "正在下载完整历史归档，筛选条件不适用于归档文件": "Téléchargement de l’archive complète. Les filtres ne s’appliquent pas aux archives.",
     "导出请求日志": "Exporter les requêtes",
     "请选择有效的起止时间，单次导出最多 1 个月": "Sélectionnez une période valide d’un mois maximum par export.",
     "仅可导出消费、错误和退款日志": "Seuls les journaux de consommation, d’erreur et de remboursement sont exportables.",

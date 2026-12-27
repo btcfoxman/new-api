@@ -4,6 +4,7 @@ import (
 	"encoding/csv"
 	"fmt"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -15,6 +16,38 @@ import (
 )
 
 var logExportZone = time.FixedZone("UTC+8", 8*60*60)
+
+// The December retention run archived everything strictly before this instant.
+var logArchiveCutoff = time.Date(2026, time.December, 1, 0, 0, 0, 0, logExportZone).Unix()
+
+func serveLogArchive(c *gin.Context, filter model.LogFilter) bool {
+	if filter.Admin || filter.UserID <= 0 || filter.Start >= logArchiveCutoff {
+		return false
+	}
+	link, err := model.RequestLogArchive(c.Request.Context(), filter.UserID)
+	if err != nil {
+		common.ApiErrorMsg(c, "导出日志失败")
+		return true
+	}
+	if link == "" {
+		return false
+	}
+	if filter.End >= logArchiveCutoff {
+		c.JSON(http.StatusOK, gin.H{
+			"success": false, "code": "log_archive_split",
+			"message": "请以 2026 年 12 月 1 日 00:00（UTC+8）为界分两次导出",
+		})
+		return true
+	}
+	u, err := url.Parse(link)
+	if err != nil || u.Scheme != "https" || u.Hostname() == "" || u.User != nil || strings.Contains(link, "\\") {
+		common.ApiErrorMsg(c, "导出日志失败")
+		return true
+	}
+	// Let the browser navigate directly without forwarding API headers to storage.
+	common.ApiSuccess(c, gin.H{"archive_url": link})
+	return true
+}
 
 func validLogExportRange(start, end int64) bool {
 	if start <= 0 || end < start || end > 253402300799 { // last second of year 9999 UTC
@@ -50,6 +83,10 @@ func exportRequestLogs(c *gin.Context, filter model.LogFilter) {
 	}
 	if _, ok := requestLogTypes[filter.Type]; !ok && filter.Type != model.LogTypeUnknown {
 		common.ApiErrorMsg(c, "仅可导出消费、错误和退款日志")
+		return
+	}
+
+	if serveLogArchive(c, filter) {
 		return
 	}
 

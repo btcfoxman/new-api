@@ -1,6 +1,7 @@
 package model
 
 import (
+	"context"
 	"strconv"
 	"strings"
 	"time"
@@ -17,6 +18,16 @@ import (
 type Option struct {
 	Key   string `json:"key" gorm:"primaryKey"`
 	Value string `json:"value"`
+}
+
+const RequestLogArchivePrefix = "User_Req_Log_"
+
+// Read on demand so manual updates and removals take effect immediately.
+func RequestLogArchive(ctx context.Context, userID int) (string, error) {
+	var option Option
+	key := RequestLogArchivePrefix + strconv.Itoa(userID)
+	err := DB.WithContext(ctx).Where(&Option{Key: key}).Limit(1).Find(&option).Error
+	return strings.TrimSpace(option.Value), err
 }
 
 func AllOption() ([]*Option, error) {

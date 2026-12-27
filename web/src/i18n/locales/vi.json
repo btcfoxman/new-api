@@ -1198,6 +1198,8 @@
     "导入配置": "Nhập cấu hình",
     "导入配置失败: ": "Nhập cấu hình thất bại: ",
     "导出": "Xuất",
+    "请以 2026 年 12 月 1 日 00:00（UTC+8）为界分两次导出": "Hãy xuất riêng hai khoảng thời gian trước và từ 00:00 ngày 1/12/2026 (UTC+8).",
+    "正在下载完整历史归档，筛选条件不适用于归档文件": "Đang tải toàn bộ tệp lưu trữ. Bộ lọc không áp dụng cho tệp này.",
     "导出请求日志": "Xuất nhật ký yêu cầu",
     "请选择有效的起止时间，单次导出最多 1 个月": "Chọn khoảng thời gian hợp lệ tối đa 1 tháng cho mỗi lần xuất.",
     "仅可导出消费、错误和退款日志": "Chỉ có thể xuất nhật ký sử dụng, lỗi và hoàn tiền.",

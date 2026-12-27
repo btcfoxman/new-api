@@ -1213,6 +1213,8 @@
     "导入配置": "Import configuration",
     "导入配置失败: ": "Failed to import configuration: ",
     "导出": "Export",
+    "请以 2026 年 12 月 1 日 00:00（UTC+8）为界分两次导出": "Export records before and after December 1, 2026 at 00:00 (UTC+8) separately.",
+    "正在下载完整历史归档，筛选条件不适用于归档文件": "Downloading the complete archive. Filters do not apply to archived files.",
     "导出请求日志": "Export request logs",
     "请选择有效的起止时间，单次导出最多 1 个月": "Select a valid time range of up to one month per export.",
     "仅可导出消费、错误和退款日志": "Only usage, error and refund logs can be exported.",

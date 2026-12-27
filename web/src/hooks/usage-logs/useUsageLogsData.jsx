@@ -765,7 +765,11 @@ export const useLogsData = () => {
     setExporting(true);
     try {
       const downloaded = await downloadRequestLogs(API, isAdminUser, params);
-      if (downloaded) {
+      if (downloaded === 'split') {
+        showError(t('请以 2026 年 12 月 1 日 00:00（UTC+8）为界分两次导出'));
+      } else if (downloaded === 'archive') {
+        showSuccess(t('正在下载完整历史归档，筛选条件不适用于归档文件'));
+      } else if (downloaded) {
         showSuccess(t('日志导出成功'));
       } else {
         showError(t('暂无日志可下载'));
