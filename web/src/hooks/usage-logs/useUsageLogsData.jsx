@@ -38,6 +38,11 @@ import {
   renderModelPrice,
   renderTaskBillingProcess,
 } from '../../helpers';
+import {
+  downloadRequestLogs,
+  logQueryParams,
+  validLogExportRange,
+} from '../../helpers/requestLogExport';
 import { ITEMS_PER_PAGE } from '../../constants';
 import { useTableCompactMode } from '../common/useTableCompactMode';
 import ParamOverrideEntry from '../../components/table/usage-logs/components/ParamOverrideEntry';
@@ -69,6 +74,7 @@ export const useLogsData = () => {
   const [expandData, setExpandData] = useState({});
   const [showStat, setShowStat] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [loadingStat, setLoadingStat] = useState(false);
   const [activePage, setActivePage] = useState(1);
   const [logCount, setLogCount] = useState(0);
@@ -737,39 +743,53 @@ export const useLogsData = () => {
     setLogs(logs);
   };
 
+  const exportLogs = async () => {
+    if (exporting) return;
+    const range = formApi?.getValues().dateRange;
+    const params = logQueryParams(getFormValues(), isAdminUser);
+    if (
+      !Array.isArray(range) ||
+      range.length !== 2 ||
+      !range[0] ||
+      !range[1] ||
+      !validLogExportRange(params.start_timestamp, params.end_timestamp)
+    ) {
+      showError(t('请选择有效的起止时间，单次导出最多 1 个月'));
+      return;
+    }
+    if (![0, 2, 5, 6].includes(params.type)) {
+      showError(t('仅可导出消费、错误和退款日志'));
+      return;
+    }
+
+    setExporting(true);
+    try {
+      const downloaded = await downloadRequestLogs(API, isAdminUser, params);
+      if (downloaded) {
+        showSuccess(t('日志导出成功'));
+      } else {
+        showError(t('暂无日志可下载'));
+      }
+    } catch {
+      showError(t('导出日志失败'));
+    } finally {
+      setExporting(false);
+    }
+  };
+
   // Load logs function
   const loadLogs = async (startIdx, pageSize, customLogType = null) => {
     setLoading(true);
 
-    let url = '';
-    const {
-      username,
-      token_name,
-      model_name,
-      start_timestamp,
-      end_timestamp,
-      channel,
-      group,
-      request_id,
-      logType: formLogType,
-    } = getFormValues();
-
-    const currentLogType =
-      customLogType !== null
-        ? customLogType
-        : formLogType !== undefined
-          ? formLogType
-          : logType;
-
-    let localStartTimestamp = Date.parse(start_timestamp) / 1000;
-    let localEndTimestamp = Date.parse(end_timestamp) / 1000;
-    if (isAdminUser) {
-      url = `/api/log/?p=${startIdx}&page_size=${pageSize}&type=${currentLogType}&username=${username}&token_name=${token_name}&model_name=${model_name}&start_timestamp=${localStartTimestamp}&end_timestamp=${localEndTimestamp}&channel=${channel}&group=${group}&request_id=${request_id}`;
-    } else {
-      url = `/api/log/self/?p=${startIdx}&page_size=${pageSize}&type=${currentLogType}&token_name=${token_name}&model_name=${model_name}&start_timestamp=${localStartTimestamp}&end_timestamp=${localEndTimestamp}&group=${group}&request_id=${request_id}`;
-    }
-    url = encodeURI(url);
-    const res = await API.get(url);
+    const params = logQueryParams(getFormValues(), isAdminUser);
+    const res = await API.get(isAdminUser ? '/api/log/' : '/api/log/self', {
+      params: {
+        ...params,
+        type: customLogType ?? params.type,
+        p: startIdx,
+        page_size: pageSize,
+      },
+    });
     const { success, message, data } = res.data;
     if (success) {
       const newPageData = data.items;
@@ -895,6 +915,8 @@ export const useLogsData = () => {
     paramOverrideTarget,
 
     // Functions
+    exportLogs,
+    exporting,
     loadLogs,
     handlePageChange,
     handlePageSizeChange,

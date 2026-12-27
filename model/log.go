@@ -245,47 +245,94 @@ func RecordTaskBillingLog(params RecordTaskBillingLogParams) {
 	}
 }
 
-func GetAllLogs(logType int, startTimestamp int64, endTimestamp int64, modelName string, username string, tokenName string, startIdx int, num int, channel int, group string, requestId string) (logs []*Log, total int64, err error) {
-	var tx *gorm.DB
-	if logType == LogTypeUnknown {
-		tx = LOG_DB
+type LogFilter struct {
+	Admin                                            bool
+	UserID                                           int
+	Type                                             int
+	Start, End                                       int64
+	ModelName, Username, TokenName, Group, RequestID string
+	Channel                                          int
+}
+
+// Keep the list and CSV export on the same role-scoped query.
+func (f LogFilter) query() (*gorm.DB, error) {
+	tx := LOG_DB.Model(&Log{})
+	if f.Admin {
+		if f.Username != "" {
+			tx = tx.Where("logs.username = ?", f.Username)
+		}
+		if f.Channel != 0 {
+			tx = tx.Where("logs.channel_id = ?", f.Channel)
+		}
+		if f.ModelName != "" {
+			tx = tx.Where("logs.model_name LIKE ?", f.ModelName)
+		}
 	} else {
-		tx = LOG_DB.Where("logs.type = ?", logType)
+		if f.UserID <= 0 {
+			return nil, errors.New("无效的用户 ID")
+		}
+		tx = tx.Where("logs.user_id = ?", f.UserID)
+		if f.ModelName != "" {
+			pattern, err := sanitizeLikePattern(f.ModelName)
+			if err != nil {
+				return nil, err
+			}
+			tx = tx.Where("logs.model_name LIKE ? ESCAPE '!'", pattern)
+		}
 	}
+	if f.Type != LogTypeUnknown {
+		tx = tx.Where("logs.type = ?", f.Type)
+	}
+	if f.TokenName != "" {
+		tx = tx.Where("logs.token_name = ?", f.TokenName)
+	}
+	if f.RequestID != "" {
+		tx = tx.Where("logs.request_id = ?", f.RequestID)
+	}
+	if f.Start != 0 {
+		tx = tx.Where("logs.created_at >= ?", f.Start)
+	}
+	if f.End != 0 {
+		tx = tx.Where("logs.created_at <= ?", f.End)
+	}
+	if f.Group != "" {
+		tx = tx.Where(&Log{Group: f.Group})
+	}
+	return tx, nil
+}
 
-	if modelName != "" {
-		tx = tx.Where("logs.model_name like ?", modelName)
-	}
-	if username != "" {
-		tx = tx.Where("logs.username = ?", username)
-	}
-	if tokenName != "" {
-		tx = tx.Where("logs.token_name = ?", tokenName)
-	}
-	if requestId != "" {
-		tx = tx.Where("logs.request_id = ?", requestId)
-	}
-	if startTimestamp != 0 {
-		tx = tx.Where("logs.created_at >= ?", startTimestamp)
-	}
-	if endTimestamp != 0 {
-		tx = tx.Where("logs.created_at <= ?", endTimestamp)
-	}
-	if channel != 0 {
-		tx = tx.Where("logs.channel_id = ?", channel)
-	}
-	if group != "" {
-		tx = tx.Where("logs."+logGroupCol+" = ?", group)
-	}
-	err = tx.Model(&Log{}).Count(&total).Error
+const logSearchCountLimit = 10000
+
+func (f LogFilter) List(startIdx, num int) ([]*Log, int64, error) {
+	tx, err := f.query()
 	if err != nil {
 		return nil, 0, err
 	}
-	err = tx.Order("logs.id desc").Limit(num).Offset(startIdx).Find(&logs).Error
+	var total int64
+	var logs []*Log
+	count := tx.Session(&gorm.Session{})
+	if !f.Admin {
+		count = count.Limit(logSearchCountLimit)
+	}
+	if err = count.Count(&total).Error; err == nil {
+		err = tx.Order("logs.id desc").Limit(num).Offset(startIdx).Find(&logs).Error
+	}
 	if err != nil {
+		if !f.Admin {
+			common.SysError("failed to search user logs: " + err.Error())
+			err = errors.New("查询日志失败")
+		}
 		return nil, 0, err
 	}
+	if f.Admin {
+		err = fillLogChannelNames(logs)
+	} else {
+		formatUserLogs(logs, startIdx)
+	}
+	return logs, total, err
+}
 
+func fillLogChannelNames(logs []*Log) error {
 	channelIds := types.NewSet[int]()
 	for _, log := range logs {
 		if log.ChannelId != 0 {
@@ -313,8 +360,8 @@ func GetAllLogs(logType int, startTimestamp int64, endTimestamp int64, modelName
 			}
 		} else {
 			// Bulk query channels from DB
-			if err = DB.Table("channels").Select("id, name").Where("id IN ?", channelIds.Items()).Find(&channels).Error; err != nil {
-				return logs, total, err
+			if err := DB.Table("channels").Select("id, name").Where("id IN ?", channelIds.Items()).Find(&channels).Error; err != nil {
+				return err
 			}
 		}
 		channelMap := make(map[int]string, len(channels))
@@ -326,54 +373,38 @@ func GetAllLogs(logType int, startTimestamp int64, endTimestamp int64, modelName
 		}
 	}
 
-	return logs, total, err
+	return nil
 }
 
-const logSearchCountLimit = 10000
-
-func GetUserLogs(userId int, logType int, startTimestamp int64, endTimestamp int64, modelName string, tokenName string, startIdx int, num int, group string, requestId string) (logs []*Log, total int64, err error) {
-	var tx *gorm.DB
-	if logType == LogTypeUnknown {
-		tx = LOG_DB.Where("logs.user_id = ?", userId)
-	} else {
-		tx = LOG_DB.Where("logs.user_id = ? and logs.type = ?", userId, logType)
+// WalkRequestLogs pages by ID so new requests cannot shift subsequent batches.
+func (f LogFilter) WalkRequestLogs(ctx context.Context, visit func([]*Log) error) error {
+	tx, err := f.query()
+	if err != nil {
+		return err
 	}
-
-	if modelName != "" {
-		modelNamePattern, err := sanitizeLikePattern(modelName)
-		if err != nil {
-			return nil, 0, err
+	const batchSize = 500
+	tx = tx.Where("logs.type IN ?", []int{LogTypeConsume, LogTypeError, LogTypeRefund}).
+		Order("logs.id DESC").Limit(batchSize).WithContext(ctx)
+	beforeID := 0
+	for {
+		page := tx
+		if beforeID != 0 {
+			page = tx.Where("logs.id < ?", beforeID)
 		}
-		tx = tx.Where("logs.model_name LIKE ? ESCAPE '!'", modelNamePattern)
+		var logs []*Log
+		if err := page.Find(&logs).Error; err != nil || len(logs) == 0 {
+			return err
+		}
+		beforeID = logs[len(logs)-1].Id
+		if f.Admin {
+			if err := fillLogChannelNames(logs); err != nil {
+				return err
+			}
+		}
+		if err := visit(logs); err != nil || len(logs) < batchSize {
+			return err
+		}
 	}
-	if tokenName != "" {
-		tx = tx.Where("logs.token_name = ?", tokenName)
-	}
-	if requestId != "" {
-		tx = tx.Where("logs.request_id = ?", requestId)
-	}
-	if startTimestamp != 0 {
-		tx = tx.Where("logs.created_at >= ?", startTimestamp)
-	}
-	if endTimestamp != 0 {
-		tx = tx.Where("logs.created_at <= ?", endTimestamp)
-	}
-	if group != "" {
-		tx = tx.Where("logs."+logGroupCol+" = ?", group)
-	}
-	err = tx.Model(&Log{}).Limit(logSearchCountLimit).Count(&total).Error
-	if err != nil {
-		common.SysError("failed to count user logs: " + err.Error())
-		return nil, 0, errors.New("查询日志失败")
-	}
-	err = tx.Order("logs.id desc").Limit(num).Offset(startIdx).Find(&logs).Error
-	if err != nil {
-		common.SysError("failed to search user logs: " + err.Error())
-		return nil, 0, errors.New("查询日志失败")
-	}
-
-	formatUserLogs(logs, startIdx)
-	return logs, total, err
 }
 
 type Stat struct {

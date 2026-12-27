@@ -18,8 +18,8 @@ For commercial licensing, please contact support@quantumnous.com
 */
 
 import React from 'react';
-import { Button, Form } from '@douyinfe/semi-ui';
-import { IconSearch } from '@douyinfe/semi-icons';
+import { Button, Form, Tooltip } from '@douyinfe/semi-ui';
+import { IconDownload, IconSearch } from '@douyinfe/semi-icons';
 
 import { DATE_RANGE_PRESETS } from '../../../constants/console.constants';
 
@@ -27,6 +27,8 @@ const LogsFilters = ({
   formInitValues,
   setFormApi,
   refresh,
+  exportLogs,
+  exporting,
   setShowColumnSelector,
   formApi,
   setLogType,
@@ -152,7 +154,7 @@ const LogsFilters = ({
             </Form.Select>
           </div>
 
-          <div className='flex gap-2 w-full sm:w-auto justify-end'>
+          <div className='flex flex-wrap gap-2 w-full sm:w-auto justify-end'>
             <Button
               type='tertiary'
               htmlType='submit'
@@ -183,6 +185,17 @@ const LogsFilters = ({
             >
               {t('列设置')}
             </Button>
+            <Tooltip content={t('按筛选条件导出消费、错误和退款日志，单次最多 1 个月（UTC+8）')}>
+              <Button
+                icon={<IconDownload />}
+                htmlType='button'
+                loading={exporting}
+                onClick={exportLogs}
+                size='small'
+              >
+                {t('导出请求日志')}
+              </Button>
+            </Tooltip>
           </div>
         </div>
       </div>
