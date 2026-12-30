@@ -14,6 +14,8 @@ def test_magi25_tariff_and_endpoints():
     assert rule["billing_mode"] == "per_second"
     assert rule["base_price"] == rule["dimensions"]["price"] == 0.4
     assert rule["reference_video"] == {"mode": "same_output", "default_seconds": 30, "max_seconds": 30}
+    for name in ("magi-2-1080p", model):
+        assert "单段 4～30 秒" in config["model_description_overrides"][name]
     assert "50 图＋10 视频＋10 音频" in config["model_description_overrides"][model]
     assert set(json.loads(importer._endpoints_json_for_model(model, "视频"))) == {"openai-video", "seedance-ark"}
 

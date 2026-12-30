@@ -2257,7 +2257,7 @@ _CANVAS_PUBLIC_MODELS = {'sd-2-5-4k', 'sd-2-5-flash', 'sd-2-5-flash-480p', 'happ
 _CANVAS_PUBLIC_MODELS |= set(_HAPPYWAN_PRICES_CNY) | {"sd-2-0-mini-480p"}
 _SCOPED_PUBLIC_MODELS = {"omni-flash-1.2", "nano-banana-2.1", "nano-banana-2-lite", "nano-banana-3", "muse-spark"} | _CANVAS_PUBLIC_MODELS | set(_KLING_4_PRICE_PER_SECOND_CNY) | set(_MAGI_2_PRICES_CNY) | set(TARGET_PRICES)
 _SCOPED_PUBLIC_MODELS |= set(DECEMBER_PRICES)
-_MAGI_2_DESCRIPTION = "Magi-2 1080P 视频生成模型，支持文生、图生、首尾帧及多模态参考，生成 4～30 秒视频；支持 16:9、9:16、1:1、4:3、3:4、21:9，最多 10 图、5 视频、5 音频，共 20 份参考素材。视频和音频各自累计不超过 30 秒，单段 2～30 秒。支持 OpenAI 视频与 Ark 任务格式。"
+_MAGI_2_DESCRIPTION = "Magi-2 1080P 视频生成模型，支持文生、图生、首尾帧及多模态参考，生成 4～30 秒视频；支持 16:9、9:16、1:1、4:3、3:4、21:9，最多 10 图、5 视频、5 音频，共 20 份参考素材。视频和音频各自累计不超过 30 秒，单段 4～30 秒。支持 OpenAI 视频与 Ark 任务格式。"
 
 
 def _build_magi_2_group_trace(model_name: str) -> Dict[str, Dict[str, Any]]:
@@ -4565,7 +4565,7 @@ def command_generate_config(args: argparse.Namespace) -> int:
         "vendor_rules": copy.deepcopy(DEFAULT_VENDOR_RULES),
         "model_description_overrides": {
             "magi-2-1080p": _MAGI_2_DESCRIPTION,
-            "magi-2.5-1080p": "Magi-2.5 1080P 视频生成模型。支持文生视频、图生视频、首尾帧和多模态参考。分辨率：1080P。画幅：16:9、9:16、1:1、4:3、3:4、21:9。支持 OpenAI 视频与 Ark 任务格式。输出时长：4～30 秒。素材参考：文本、首尾帧、最多 50 图＋10 视频＋10 音频，合计不超过 70 份。视频和音频各自累计不超过 30 秒，单段 2～30 秒。",
+            "magi-2.5-1080p": "Magi-2.5 1080P 视频生成模型。支持文生视频、图生视频、首尾帧和多模态参考。分辨率：1080P。画幅：16:9、9:16、1:1、4:3、3:4、21:9。支持 OpenAI 视频与 Ark 任务格式。输出时长：4～30 秒。素材参考：文本、首尾帧、最多 50 图＋10 视频＋10 音频，合计不超过 70 份。视频和音频各自累计不超过 30 秒，单段 4～30 秒。",
             **_MUSE_DESCRIPTIONS,
             **_GATEWAY_MODEL_DESCRIPTIONS,
             "sora-2": "Sora 2，openai最新的视频生成模型比之前的系统更加物理精准、逼真，并且更易于控制。它还支持同步对话和音效。default/stable/official支持4s/8s/12s，720x1280。",
@@ -4589,6 +4589,7 @@ def command_generate_config(args: argparse.Namespace) -> int:
             "gpt-image-2.5-sunburst": "GPT Image 2.5 Sunburst 是 OpenAI 注重画质与编辑精度的图像生成和编辑模型，支持灵活的图像尺寸和高保真图像输入，擅长精确编辑与保持参考主体。",
             "gpt-image-2.5-sunburst-2k": "GPT Image 2.5 Sunburst 2K 是 OpenAI 注重画质与编辑精度的图像生成和编辑模型，支持 2K 图像尺寸和高保真图像输入，擅长精确编辑与保持参考主体。",
             "gpt-image-2.5-sunburst-4k": "GPT Image 2.5 Sunburst 4K 是 OpenAI 注重画质与编辑精度的图像生成和编辑模型，支持 4K 图像尺寸和高保真图像输入，擅长精确编辑与保持参考主体。",
+            "gpt-6.3-astra": "GPT-6.3 Astra，支持 OpenAI Chat Completions 和 Responses 接口，可用于多轮对话、推理与代码生成。",
             "gpt-6-astra": "GPT-6 Astra 是 OpenAI 面向高难度实际工作的旗舰大语言模型，擅长复杂推理、编程、计算机操作、科研分析和多步骤智能体任务，并能以更少的输出 Token 完成部分复杂工作。",
             "gpt-6-sol": "GPT-6 Sol 是 OpenAI 面向编程与智能体工作流的高性能大语言模型，适合多步骤开发、工具调用和日常专业工作，兼顾任务处理能力、速度与成本。",
             "gpt-6.1-sol": "GPT-6.1 Sol 是 OpenAI 面向复杂实际工作与智能体任务的高性能大语言模型，以更低成本提供接近 GPT-6 Astra 的能力，适合编程、推理和多步骤工具调用。",
