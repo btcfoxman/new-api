@@ -32,8 +32,14 @@ def test_reverse_prices_are_ceiled_at_two_decimals():
     expected = [0.18, 0.12, 0.12, 0.24, 0.23, 0.40, 0.95, 2.48, 0.36, 0.71, 1.89, 3.30, 0.24, 0.48, 0.29, 0.55, 0.24, 0.48, 0.18, 0.33, 0.66, 0.36]
     assert [policy.reverse_price(v) for v in policy.TARGET_PRICES.values()] == expected
 
+def test_kling_720_final_tariff_survives_policy_and_group_conversion():
+    check_kling_price("kling-4.0", .40)
+
 def test_kling_1080_final_tariff_survives_policy_and_group_conversion():
-    name = "kling-4.0-1080p"
+    check_kling_price("kling-4.0-1080p", .65)
+
+def check_kling_price(name, price):
+
     cfg = policy.apply_config({"pricing": {}}, vendor)
     assert policy.apply_config(deepcopy(cfg), vendor) == cfg
     raw = {"GroupRatio": json.dumps({"default": 2}),
@@ -43,8 +49,8 @@ def test_kling_1080_final_tariff_survives_policy_and_group_conversion():
                "reference_video": policy.reference_rule(name)}}})}
     changed, report = price_only.build_changes(raw, cfg, [name])
     rule = changed["ModelPriceByGroup"][name]["default"]
-    assert report[0]["public_price_per_second"] == .65
-    assert changed["ModelPrice"][name] == rule["base_price"] == rule["dimensions"]["price"] == .325
+    assert report[0]["public_price_per_second"] == price
+    assert changed["ModelPrice"][name] == rule["base_price"] == rule["dimensions"]["price"] == price / 2
     assert rule["reference_video"] == policy.reference_rule(name)
     assert changed["ModelPrice"]["other"] == 7
 
