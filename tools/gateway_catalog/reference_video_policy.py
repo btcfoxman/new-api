@@ -24,7 +24,7 @@ TARGET_PRICES = {
 }
 
 # Later explicit final tariffs supersede the historical discount-derived prices.
-FINAL_PUBLIC_PRICES = {"kling-4.0-1080p": 0.65, **UPDATED_PRICES}
+FINAL_PUBLIC_PRICES = {"kling-4.0": 0.40, "kling-4.0-1080p": 0.65, **UPDATED_PRICES}
 
 # Vidu Q4 currently accepts images/audio only. The user deferred reference-video
 # billing until an actual video-reference route and supported limit are available.

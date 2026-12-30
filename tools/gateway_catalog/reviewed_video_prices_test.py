@@ -117,7 +117,7 @@ def test_reviewed_rollout_preview_then_apply_preserves_unrelated_data(scoped_dat
         "sd-2-0-fast": .24, "sd-2-0-mini": .23, "sd-2-0": .40, "sd-2-0-1080p": .95,
         "sd-2-0-4k": 2.48, "sd-2-5-480p": .36, "sd-2-5": .65, "sd-2-5-1080p": 1.6,
         "sd-2-5-4k": 2.52, "sd-2-5-flash-480p": .22, "sd-2-5-flash": .42,
-        "kling-4.0": .29, "kling-4.0-1080p": .65, "vidu-q4-540p": .24, "vidu-q4": .48,
+        "kling-4.0": .40, "kling-4.0-1080p": .65, "vidu-q4-540p": .24, "vidu-q4": .48,
         "happywan-480p": .18, "happywan": .33, "happywan-1080p": .66, "magi-2-1080p": .36}
     for name, price in expected.items():
         rule = after["options"]["ModelPriceByGroup"][name]["default"]
