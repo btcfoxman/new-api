@@ -19,6 +19,7 @@ include_models:
 - seedream-5.5
 - sd-music-1.0-preview
 - magi-2-1080p
+- magi-2.5-1080p
 - muse-video
 - sd3d-3.0
 - tripo-p2
@@ -141,6 +142,7 @@ model_description_overrides:
   seedream-5.0-pro: Sdream 5.0 Pro 图片生成，支持文本和图片参考，分辨率可选 1.5K、2K。
   seedream-5.5: Sdream 5.5 图片生成，支持文本和图片参考，分辨率可选 1.5K、2K。
   sd-music-1.0-preview: Sd Music 1.0 Preview 文本生成音乐，纯文本提示词 1～4000 字符，单首时长 30～360 秒。
+  magi-2.5-1080p: "Magi-2.5 1080P 视频生成模型。支持文生视频、图生视频、首尾帧和多模态参考。分辨率：1080P。画幅：16:9、9:16、1:1、4:3、3:4、21:9。支持 OpenAI 视频与 Ark 任务格式。输出时长：4～30 秒。素材参考：文本、首尾帧、最多 50 图＋10 视频＋10 音频，合计不超过 70 份。视频和音频各自累计不超过 30 秒，单段 2～30 秒。"
   magi-2-1080p: Magi-2 1080P 视频生成模型。分辨率：1080P。画幅：16:9、9:16、1:1、4:3、3:4、21:9。支持 OpenAI
     视频与 Ark 任务格式。输出时长：4～30 秒。素材参考：文本、首尾帧、最多 10 图＋5 视频＋5 音频，合计不超过 20 份；视频和音频各自累计不超过
     30 秒，单段 2～30 秒。
@@ -171,6 +173,18 @@ model_description_overrides:
   sora-2: Sora 2。分辨率：720X1280。支持同步音频生成。输出时长：4/8/12 秒。素材参考：文本或参考图片生成；不支持参考音频或参考视频输入。
   gpt-image-2-2k: GPT Image 2 2K 是我们最先进的图像生成模型，支持快速、高质量的图像生成和编辑。它支持 2K 图像尺寸和高保真图像输入。
   gpt-image-2-4k: GPT Image 2 4K 是我们最先进的图像生成模型，支持快速、高质量的图像生成和编辑。它支持 4K 图像尺寸和高保真图像输入。
+  gpt-image-2.6: GPT Image 2.6，支持文本生成图片与参考图编辑。
+  gpt-image-2.6-2k: GPT Image 2.6 2K，支持文本生成图片与参考图编辑。
+  gpt-image-2.6-4k: GPT Image 2.6 4K，支持文本生成图片与参考图编辑。
+  gpt-image-2.6-flare: GPT Image 2.6 Flare，支持文本生成图片与参考图编辑。
+  gpt-image-2.6-flare-2k: GPT Image 2.6 Flare 2K，支持文本生成图片与参考图编辑。
+  gpt-image-2.6-flare-4k: GPT Image 2.6 Flare 4K，支持文本生成图片与参考图编辑。
+  gpt-image-2.6-sunburst: GPT Image 2.6 Sunburst，支持文本生成图片与参考图编辑。
+  gpt-image-2.6-sunburst-2k: GPT Image 2.6 Sunburst 2K，支持文本生成图片与参考图编辑。
+  gpt-image-2.6-sunburst-4k: GPT Image 2.6 Sunburst 4K，支持文本生成图片与参考图编辑。
+  gpt-6.1-terra: GPT-6.1 Terra，支持文本对话、代码生成和多轮推理。
+  gpt-6.2-astra: GPT-6.2 Astra，支持文本对话、代码生成和多轮推理。
+  gpt-6.2-sol: GPT-6.2 Sol，支持文本对话、代码生成和多轮推理。
   gpt-image-2.5-flare: GPT Image 2.5 Flare 是 OpenAI 面向快速、高质量图像生成和编辑的轻量模型，支持灵活的图像尺寸和高保真图像输入，并提升了精确编辑和主体保持能力。
   gpt-image-2.5-flare-2k: GPT Image 2.5 Flare 2K 是 OpenAI 面向快速、高质量图像生成和编辑的轻量模型，支持
     2K 图像尺寸和高保真图像输入，并提升了精确编辑和主体保持能力。
@@ -590,6 +604,18 @@ pricing:
         dimensions:
           mode: per_call
           price: 0.225
+    magi-2.5-1080p:
+      default:
+        billing_mode: per_second
+        base_price: 0.4
+        ignore_other_ratios: true
+        dimensions:
+          mode: per_second
+          price: 0.4
+        reference_video:
+          mode: same_output
+          default_seconds: 30
+          max_seconds: 30
     magi-2-1080p:
       default:
         billing_mode: per_second

@@ -1761,7 +1761,7 @@ def _infer_model_tag(model_name: str) -> str:
         return '3D'
     if name in DECEMBER_PRICES:
         return '视频' if name in DECEMBER_VIDEO_PRICES else '绘画'
-    if name == "magi-2-1080p":
+    if name in {"magi-2-1080p", "magi-2.5-1080p"}:
         return "视频"
     if name.startswith("minimax-h3") or name == "hailuo-2.3":
         return "视频"
@@ -1872,7 +1872,7 @@ def _endpoints_json_for_model(model_name: str, tag: str) -> str:
             or name.startswith("wan-3.0")
             or name in {"gemini-omni", "omni-flash-1.2"}
             or name == "muse-video"
-            or name == "magi-2-1080p"
+            or name in {"magi-2-1080p", "magi-2.5-1080p"}
             or name.startswith("happyhorse-1.1")
             or name in {"happywan", "happywan-480p", "happywan-1080p"}
             or name.startswith("minimax-h3")
@@ -2251,7 +2251,7 @@ _KLING_4_PRICE_PER_SECOND_CNY = {
 }
 _KLING_4_DEFAULT_CHANNEL_NAME = "LLM-default"
 
-_MAGI_2_PRICES_CNY = {"magi-2-1080p": 0.5}
+_MAGI_2_PRICES_CNY = {"magi-2-1080p": 0.5, "magi-2.5-1080p": 0.4}
 _HAPPYWAN_PRICES_CNY = {"happywan-480p": 0.23, "happywan": 0.47, "happywan-1080p": 0.84}
 _CANVAS_PUBLIC_MODELS = {'sd-2-5-4k', 'sd-2-5-flash', 'sd-2-5-flash-480p', 'happyhorse-1.1', 'happyhorse-1.1-1080p', 'wan-3.0-prime', 'wan-3.0-prime-1080p', 'seedream-5.0-flash', 'seedream-5.0-pro', 'seedream-5.5', 'sd-music-1.0-preview'}
 _CANVAS_PUBLIC_MODELS |= set(_HAPPYWAN_PRICES_CNY) | {"sd-2-0-mini-480p"}
@@ -2386,6 +2386,9 @@ _GPT_IMAGE_2_FIXED_PRICE_PER_CALL_CNY_BY_MODEL = {
     "gpt-image-2": 0.06,
     "gpt-image-2-2k": 0.12,
     "gpt-image-2-4k": 0.28,
+    **{f"gpt-image-2.6{family}{tier}": price
+       for family in ("", "-flare", "-sunburst")
+       for tier, price in (("", 0.08), ("-2k", 0.16), ("-4k", 0.3))},
     "gpt-image-2.5-flare": 0.08,
     "gpt-image-2.5-flare-2k": 0.16,
     "gpt-image-2.5-flare-4k": 0.3,
@@ -2403,6 +2406,15 @@ _GPT_6_OFFICIAL_STANDARD_USD_PER_MILLION = {
     "gpt-6-luna": {"input": 0.1, "cached_input": 0.01, "cache_writes": 0.125, "output": 0.5},
 }
 _GPT_6_PUBLIC_MARKUP = 3.6
+# Gateway ratios for routed tiers, independent of official USD price lookups.
+_CODEX_TEXT_RATIOS = {
+    "gpt-6.1-terra": (1.5, 5.0), "gpt-6.2-sol": (4.0, 5.0),
+    "gpt-6.2-astra": (3.75, 4.8),
+}
+_SCOPED_PUBLIC_MODELS.update(_CODEX_TEXT_RATIOS)
+_SCOPED_PUBLIC_MODELS.add("gpt-6.1-sol")
+_SCOPED_PUBLIC_MODELS.update(n for n in _GPT_IMAGE_2_FIXED_PRICE_PER_CALL_CNY_BY_MODEL if n.startswith("gpt-image-2.6"))
+
 _HAPPYHORSE_AGGREGATE_DEFAULT_PRICE_PER_SECOND_CNY = 0.3
 _HAPPYHORSE_DEFAULT_PRICE_PER_SECOND_CNY = 0.35
 _HAPPYHORSE_STABLE_PRICE_PER_SECOND_CNY = 0.5
@@ -2573,6 +2585,11 @@ def _build_viduq3_turbo_group_trace(model_name: str) -> Dict[str, Dict[str, Any]
 
 def _build_gpt_6_group_trace(model_name: str, markup: float = _GPT_6_PUBLIC_MARKUP) -> Dict[str, Dict[str, Any]]:
     normalized_model = str(model_name or "").strip().lower()
+    if normalized_model in _CODEX_TEXT_RATIOS:
+        ratio, completion = _CODEX_TEXT_RATIOS[normalized_model]
+        return {"default": {"billing_mode": "per_token", "base_price": ratio, "final_price": ratio,
+                            "source": f"manual/codex2api ({normalized_model})",
+                            "token_price_ratios": {"completion": completion, "cache": 0.1, "cache_creation": 1.25}}}
     official = _GPT_6_OFFICIAL_STANDARD_USD_PER_MILLION.get(normalized_model)
     if official is None:
         return {}
@@ -2602,7 +2619,7 @@ def _build_gpt_image_2_group_trace(model_name: str) -> Dict[str, Dict[str, Any]]
     price = _GPT_IMAGE_2_FIXED_PRICE_PER_CALL_CNY_BY_MODEL.get(normalized_model)
     if price is None:
         return {}
-    source = "manual/codex2api" if normalized_model.startswith("gpt-image-2.5-") else "openai"
+    source = "manual/codex2api" if normalized_model.startswith(("gpt-image-2.5-", "gpt-image-2.6")) else "openai"
     return {
         "default": {
             "billing_mode": "per_call",
@@ -3647,6 +3664,15 @@ def _scope_kling_4_plan(plan: Dict[str, Any], only_models: Sequence[str], channe
             option: {key: value for key, value in values.items() if key in token_models}
             for option, values in billing.get(f"token_ratio_{stage}", {}).items()
         } if token_models else {}
+    # Adding a Codex route to an already priced token model must not reprice other channels.
+    for model in token_models & (set(_CODEX_TEXT_RATIOS) | {"gpt-6.1-sol"}):
+        if model in billing["model_ratio_before"]:
+            billing["model_ratio_after"][model] = billing["model_ratio_before"][model]
+            for option, ratios in billing["token_ratio_before"].items():
+                if model in ratios:
+                    billing["token_ratio_after"][option][model] = ratios[model]
+                else:
+                    billing["token_ratio_after"][option].pop(model, None)
     scoped["scope"]["token_models"] = sorted(token_models)
     billing["task_price_patch_models"] = []
     scoped["litellm"]["standard_models"] = sorted(selected)
@@ -4539,11 +4565,24 @@ def command_generate_config(args: argparse.Namespace) -> int:
         "vendor_rules": copy.deepcopy(DEFAULT_VENDOR_RULES),
         "model_description_overrides": {
             "magi-2-1080p": _MAGI_2_DESCRIPTION,
+            "magi-2.5-1080p": "Magi-2.5 1080P 视频生成模型。支持文生视频、图生视频、首尾帧和多模态参考。分辨率：1080P。画幅：16:9、9:16、1:1、4:3、3:4、21:9。支持 OpenAI 视频与 Ark 任务格式。输出时长：4～30 秒。素材参考：文本、首尾帧、最多 50 图＋10 视频＋10 音频，合计不超过 70 份。视频和音频各自累计不超过 30 秒，单段 2～30 秒。",
             **_MUSE_DESCRIPTIONS,
             **_GATEWAY_MODEL_DESCRIPTIONS,
             "sora-2": "Sora 2，openai最新的视频生成模型比之前的系统更加物理精准、逼真，并且更易于控制。它还支持同步对话和音效。default/stable/official支持4s/8s/12s，720x1280。",
             "gpt-image-2-2k": "GPT Image 2 2K 是我们最先进的图像生成模型，支持快速、高质量的图像生成和编辑。它支持 2K 图像尺寸和高保真图像输入。",
             "gpt-image-2-4k": "GPT Image 2 4K 是我们最先进的图像生成模型，支持快速、高质量的图像生成和编辑。它支持 4K 图像尺寸和高保真图像输入。",
+            "gpt-image-2.6": "GPT Image 2.6，支持文本生成图片与参考图编辑。",
+            "gpt-image-2.6-2k": "GPT Image 2.6 2K，支持文本生成图片与参考图编辑。",
+            "gpt-image-2.6-4k": "GPT Image 2.6 4K，支持文本生成图片与参考图编辑。",
+            "gpt-image-2.6-flare": "GPT Image 2.6 Flare，支持文本生成图片与参考图编辑。",
+            "gpt-image-2.6-flare-2k": "GPT Image 2.6 Flare 2K，支持文本生成图片与参考图编辑。",
+            "gpt-image-2.6-flare-4k": "GPT Image 2.6 Flare 4K，支持文本生成图片与参考图编辑。",
+            "gpt-image-2.6-sunburst": "GPT Image 2.6 Sunburst，支持文本生成图片与参考图编辑。",
+            "gpt-image-2.6-sunburst-2k": "GPT Image 2.6 Sunburst 2K，支持文本生成图片与参考图编辑。",
+            "gpt-image-2.6-sunburst-4k": "GPT Image 2.6 Sunburst 4K，支持文本生成图片与参考图编辑。",
+            "gpt-6.1-terra": "GPT-6.1 Terra，支持文本对话、代码生成和多轮推理。",
+            "gpt-6.2-astra": "GPT-6.2 Astra，支持文本对话、代码生成和多轮推理。",
+            "gpt-6.2-sol": "GPT-6.2 Sol，支持文本对话、代码生成和多轮推理。",
             "gpt-image-2.5-flare": "GPT Image 2.5 Flare 是 OpenAI 面向快速、高质量图像生成和编辑的轻量模型，支持灵活的图像尺寸和高保真图像输入，并提升了精确编辑和主体保持能力。",
             "gpt-image-2.5-flare-2k": "GPT Image 2.5 Flare 2K 是 OpenAI 面向快速、高质量图像生成和编辑的轻量模型，支持 2K 图像尺寸和高保真图像输入，并提升了精确编辑和主体保持能力。",
             "gpt-image-2.5-flare-4k": "GPT Image 2.5 Flare 4K 是 OpenAI 面向快速、高质量图像生成和编辑的轻量模型，支持 4K 图像尺寸和高保真图像输入，并提升了精确编辑和主体保持能力。",
@@ -4698,6 +4737,7 @@ def command_generate_config(args: argparse.Namespace) -> int:
                       "dimensions": {"mode": "resolution", "resolution_prices": {"1k": price, "2k": price}}}}
                    for model, price in _BANANA_IMAGE_PUBLIC_PRICES.items()},
                 "magi-2-1080p": {"default": {"billing_mode": "per_second", "base_price": 0.5, "ignore_other_ratios": True, "dimensions": {"mode": "per_second", "price": 0.5}}},
+                "magi-2.5-1080p": {"default": {"billing_mode": "per_second", "base_price": 0.4, "ignore_other_ratios": True, "dimensions": {"mode": "per_second", "price": 0.4}}},
                 **{model: {"default": {"billing_mode": mode, "base_price": price,
                                       **({"ignore_other_ratios": True} if mode == "per_second" else {}),
                                       "dimensions": {"mode": mode, "price": price}}}

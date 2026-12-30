@@ -49,7 +49,7 @@ def reference_enabled(name, vendor=""):
     if legacy_doubao(name):
         return False
     name = str(name).lower()
-    return name == "muse-video-2" or name in {'pixverse-v7','pixverse-v7-480p','pixverse-v7-1080p','pixverse-v7-2k'} or name == "magi-2-1080p" or name.startswith("sd-2-") or name.startswith("kling-4.0") or (
+    return name == "muse-video-2" or name in {'pixverse-v7','pixverse-v7-480p','pixverse-v7-1080p','pixverse-v7-2k'} or name in {"magi-2-1080p", "magi-2.5-1080p"} or name.startswith("sd-2-") or name.startswith("kling-4.0") or (
         name.startswith("happywan") and str(vendor).lower() == "alibaba")
 
 
@@ -64,7 +64,7 @@ REFERENCE_TOTAL_SECONDS = (
     # https://kling.ai/document-api/api/usage-guide/kling-4-0
     # Five video references share a combined 30-second limit.
     ("kling-4.0", 30),
-    ("magi-2-1080p", 30),
+    ("magi-2-1080p", 30), ("magi-2.5-1080p", 30),
 )
 
 
