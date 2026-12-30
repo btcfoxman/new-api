@@ -27,5 +27,5 @@ def test_codex_public_models():
             name = "gpt-image-2.6" + family + tier
             assert name in importer._SCOPED_PUBLIC_MODELS
             assert importer._build_gpt_image_2_group_trace(name)["default"]["final_price"] == price
-    for name in ("gpt-6.1-sol", "gpt-6.1-terra", "gpt-6.2-sol", "gpt-6.2-astra"):
+    for name in ("gpt-6.1-sol", "gpt-6.1-terra", "gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.3-astra"):
         assert importer._build_gpt_6_group_trace(name)["default"]["billing_mode"] == "per_token"

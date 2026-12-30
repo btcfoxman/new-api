@@ -2409,7 +2409,7 @@ _GPT_6_PUBLIC_MARKUP = 3.6
 # Gateway ratios for routed tiers, independent of official USD price lookups.
 _CODEX_TEXT_RATIOS = {
     "gpt-6.1-terra": (1.5, 5.0), "gpt-6.2-sol": (4.0, 5.0),
-    "gpt-6.2-astra": (3.75, 4.8),
+    "gpt-6.2-astra": (3.75, 4.8), "gpt-6.3-astra": (3.75, 4.8),
 }
 _SCOPED_PUBLIC_MODELS.update(_CODEX_TEXT_RATIOS)
 _SCOPED_PUBLIC_MODELS.add("gpt-6.1-sol")
@@ -2589,7 +2589,7 @@ def _build_gpt_6_group_trace(model_name: str, markup: float = _GPT_6_PUBLIC_MARK
         ratio, completion = _CODEX_TEXT_RATIOS[normalized_model]
         return {"default": {"billing_mode": "per_token", "base_price": ratio, "final_price": ratio,
                             "source": f"manual/codex2api ({normalized_model})",
-                            "token_price_ratios": {"completion": completion, "cache": 0.1, "cache_creation": 1.25}}}
+                            "token_price_ratios": {"completion": completion, "cache": 0.1, "cache_creation": 1.2 if normalized_model == "gpt-6.3-astra" else 1.25}}}
     official = _GPT_6_OFFICIAL_STANDARD_USD_PER_MILLION.get(normalized_model)
     if official is None:
         return {}
