@@ -114,6 +114,18 @@ def test_video_metadata_has_idempotent_duration_and_reference_details(model):
     assert enrich_video_description("nano-banana-3","图片说明")=="图片说明"
 
 
+@pytest.mark.parametrize("model", [
+    "wan-3.0", "wan-3.0-480p", "wan-3.0-1080p", "wan-3.0-prime", "wan-3.0-prime-1080p",
+])
+def test_wan_output_duration_survives_description_refresh(model):
+    from video_model_descriptions import enrich_video_description
+    config = yaml.safe_load(Path(__file__).with_name("config.yaml").read_text(encoding="utf-8-sig"))
+    description = config["model_description_overrides"][model]
+    assert "输出时长：4～30 秒。" in description
+    old_range = "4～15 秒" if "prime" in model else "2～30 秒"
+    assert enrich_video_description(model, description.replace("4～30 秒", old_range)) == description
+
+
 def test_video_description_has_one_duration_and_reference_section():
     from video_model_descriptions import enrich_video_description
     before = "HappyWan 视频生成，固定 720p，时长 4～45 秒。支持文生、首尾帧及多模态参考；最多 50 张图、10 段视频、10 段音频，共 70 份素材。支持 OpenAI、Ark 与 HappyWan 官方（DashScope）兼容接口；参考视频输出同价。输出时长：4～45 秒。素材参考：文本、首尾帧、最多 50 张图＋10 段视频＋10 段音频，共 70 份素材。"

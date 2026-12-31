@@ -51,9 +51,9 @@ def video_capability(model):
             return "5～15 秒", "1～9 张参考图与文本提示词"
         return "5～15 秒", "文本、首帧图片、多张参考图；视频编辑模式可输入视频与参考图"
     if name.startswith("wan-3.0-prime"):
-        return "4～15 秒", "文本、图片、视频及音频参考"
+        return "4～30 秒", "文本、图片、视频及音频参考"
     if name.startswith("wan-3.0"):
-        return "2～30 秒", "文本、最多 10 张参考图、5 段参考视频及 5 段参考音频"
+        return "4～30 秒", "文本、最多 10 张参考图、5 段参考视频及 5 段参考音频"
     if name == "magi-2.5-1080p":
         return "4～30 秒", "文本、首尾帧、最多 50 图＋10 视频＋10 音频，合计不超过 70 份。视频和音频各自累计不超过 30 秒，单段 4～30 秒"
     if name.startswith("magi-2"):
